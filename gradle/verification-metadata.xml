@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Dependency verification, deliberately limited to the GrowthBook Java SDK (ADR 0001, docs/design/e5-providers.md P3).
+  It is the only dependency resolved from JitPack, so it is the only one whose bytes are pinned here. Everything else
+  comes from Maven Central / the Gradle plugin portal and is trusted by the regex below (trust = no verification),
+  i.e. this file does NOT verify the rest of the dependency graph.
+  Do not regenerate with the write-verification-metadata option: that would pin the whole graph.
+-->
+<verification-metadata xmlns="https://schema.gradle.org/dependency-verification"
+                       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                       xsi:schemaLocation="https://schema.gradle.org/dependency-verification https://schema.gradle.org/dependency-verification/dependency-verification-1.3.xsd">
+   <configuration>
+      <verify-metadata>true</verify-metadata>
+      <verify-signatures>false</verify-signatures>
+      <trusted-artifacts>
+         <trust group="^(?!com[.]github[.]growthbook[.]growthbook-sdk-java$).*" regex="true"
+                reason="Only the JitPack-hosted GrowthBook SDK is checksum-pinned; everything else is trusted unverified"/>
+      </trusted-artifacts>
+   </configuration>
+   <components>
+      <component group="com.github.growthbook.growthbook-sdk-java" name="lib" version="0.13.0">
+         <artifact name="lib-0.13.0.jar">
+            <sha256 value="788cd1ef63602da06db0a1d40fbdfd5247a88c2863731212d7194faebe8d1792" origin="JitPack, matches the ADR 0001 POC download"/>
+         </artifact>
+         <artifact name="lib-0.13.0.module">
+            <sha256 value="395aed08b3c9f62ae9079e5f99a409d21b0a1228d5f6d8ce39fbb04090a1c90f" origin="JitPack"/>
+         </artifact>
+         <artifact name="lib-0.13.0.pom">
+            <sha256 value="e282a5befa4a8e891ee7b923ab4405f597831f29670d72377fb5c58a100c3507" origin="JitPack"/>
+         </artifact>
+      </component>
+   </components>
+</verification-metadata>
