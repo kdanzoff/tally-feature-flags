@@ -1,0 +1,84 @@
+# Usage
+
+## Create a runtime
+
+A runtime owns one provider and one OpenFeature domain. Register provider factories explicitly (no reflection, no classpath scanning) and create runtimes from the factory:
+
+```kotlin
+val factory = FeatureToggleRuntimeFactory.builder()
+    .register(PostHogProviderFactory())      // keyed by PostHogProviderConfiguration
+    .build()                                 // at least one factory is required
+
+val runtime = factory.create(
+    FeatureToggleConfiguration(domain = "checkout"),
+    PostHogProviderConfiguration(projectApiKey = apiKey),
+)
+runtime.initialize()
+```
+
+- `create` returns an *uninitialized* runtime (`CREATED`). It throws `FeatureToggleInitializationException` if no factory is registered for the configuration's class, if the provider factory fails, or if the provider is not an `OpenFeatureManagedProvider`.
+- The factory is immutable and can create any number of independent runtimes; `register` returns a new builder and rejects a duplicate configuration type.
+- `domain` must match `[A-Za-z0-9._-]{1,128}`.
+- From Java, Kotlin default arguments on `FeatureToggle` methods are unavailable: pass every argument (`null` for no context).
+
+## Evaluate
+
+```kotlin
+val toggles: FeatureToggle = runtime.featureToggle
+toggles.isEnabled(FeatureKey("new-checkout"), defaultValue = false)
+toggles.getString(FeatureKey("banner"), "none")
+toggles.getInt(FeatureKey("page-size"), 20)
+toggles.getLong(FeatureKey("max-bytes"), 1_000_000L)
+toggles.getDouble(FeatureKey("rate"), 0.5)
+toggles.getObject(FeatureKey("layout"), FeatureValue.NullValue)
+```
+
+Defaults when omitted: `false`, `""`, `0`, `0L`, `0.0`, and no context. `getObject` requires an explicit default `FeatureValue`.
+
+### Evaluation never throws; the caller default is authoritative
+
+Whenever a value cannot be produced (flag missing, type mismatch, provider error, targeting key missing, runtime not `READY`, runtime closed, provider unreachable) the value you passed as `defaultValue` is returned. Provider and runtime problems are never thrown from `FeatureToggle` methods. Invalid *input* is the exception: an invalid `FeatureKey` or `FeatureContext` throws at construction, before any evaluation. Tally itself does not log; the reason for a fallback is not surfaced through `FeatureToggle` (the port-level `EvaluationResult` carries it internally).
+
+## Context
+
+```kotlin
+FeatureContext(
+    targetingKey = "user-42",
+    attributes = mapOf("plan" to "pro", "beta" to true, "groups" to mapOf("company" to "acme")),
+)
+```
+
+Contexts are validated and deep-copied on construction. Use `FeatureContext.EMPTY` or `null` for none.
+
+### Precedence
+
+1. The runtime's **default context** (`FeatureToggleConfiguration.defaultContext`, or `tally.context.attributes` in Boot) is the base.
+2. The **invocation context** passed to a call is merged on top: its targeting key (when non-null) and every attribute it defines replace the default's. Replacement is per top-level attribute; nested maps are not merged.
+3. The merged result is handed to OpenFeature as the *invocation* context, the highest OpenFeature precedence. Tally never sets the OpenFeature global or client context, so nothing below it can interfere. No `ThreadLocal` is used.
+
+The Boot `tally.context.*` properties can only define attributes, not a default targeting key.
+
+## Lifecycle
+
+States of `FeatureToggleRuntime.state`: `CREATED -> INITIALIZING -> READY -> CLOSING -> CLOSED`.
+
+| Call | Behaviour |
+|---|---|
+| `initialize()` | `CREATED`: binds the provider and waits at most `initialization.timeout` (default 10 s). Second call while `READY`: no-op. Calling in `INITIALIZING`, `CLOSING` or `CLOSED` throws `FeatureToggleStateException`. |
+| failed or timed-out initialization, `failFast = true` (default) | Resources are released, the state becomes `CLOSED` and `FeatureToggleInitializationException` is thrown. |
+| failed or timed-out initialization, `failFast = false` | No exception: the runtime becomes `READY`, `OpenFeatureRuntime.initializationError` holds the cause, and evaluations return the caller defaults. |
+| `close()` | Idempotent and thread-safe. Releases only this runtime's domain and provider (never a global shutdown). If releasing fails, one `FeatureToggleException` with suppressed causes is thrown after everything was released. |
+
+Outside `READY`, `featureToggle` returns caller defaults. This is enforced by Tally, because vendor SDKs keep answering after close. `FeatureToggleRuntime` is `AutoCloseable`, so `use { }` works. In Spring the container calls `initialize` and `close` for you.
+
+## Several runtimes
+
+Each runtime has its own provider, domain and (for the providers) vendor client; closing one leaves the others working. Use a distinct `domain` per runtime for readability; uniqueness is guaranteed by the random suffix.
+
+## Structured values
+
+`getObject` returns a `FeatureValue`. Convert with `toPlain()` (`null`, `String`, `Boolean`, `Double`, `Map`, `List`). All numbers are doubles. An OpenFeature `Instant` is mapped to its ISO-8601 string.
+
+## Mapping notes
+
+Context attribute types map to OpenFeature as: `Int`, `Long` within `Int` range -> integer; `Long` outside it -> double (precision above 2^53 is lost); `Float` -> double; `Instant`, `List`, `Map` -> OpenFeature instant, list, structure.
