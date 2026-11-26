@@ -1,0 +1,108 @@
+{
+  "groups": [
+    {
+      "name": "tally",
+      "type": "io.github.kdanzoff.tally.spring.boot4.TallyProperties"
+    }
+  ],
+  "properties": [
+    {
+      "name": "tally.enabled",
+      "type": "java.lang.Boolean",
+      "description": "Master switch: when false no Tally bean is registered.",
+      "defaultValue": true
+    },
+    {
+      "name": "tally.provider",
+      "type": "java.lang.String",
+      "description": "Selected provider: growthbook or posthog. Required unless the application defines a ProviderConfiguration bean."
+    },
+    {
+      "name": "tally.domain",
+      "type": "java.lang.String",
+      "description": "Unique OpenFeature domain of this runtime (1..128 characters of [A-Za-z0-9._-]). Required."
+    },
+    {
+      "name": "tally.initialization.fail-fast",
+      "type": "java.lang.Boolean",
+      "description": "Whether a failed initialization aborts the application context.",
+      "defaultValue": true
+    },
+    {
+      "name": "tally.initialization.timeout",
+      "type": "java.time.Duration",
+      "description": "Maximum time to wait for initialization.",
+      "defaultValue": "10s"
+    },
+    {
+      "name": "tally.context.attributes",
+      "type": "java.util.Map<java.lang.String,java.lang.String>",
+      "description": "Attributes merged under every invocation context."
+    },
+    {
+      "name": "tally.growthbook.client-key",
+      "type": "java.lang.String",
+      "description": "GrowthBook SDK client key (secret, never logged)."
+    },
+    {
+      "name": "tally.growthbook.api-host",
+      "type": "java.lang.String",
+      "description": "GrowthBook CDN / API base URL.",
+      "defaultValue": "https://cdn.growthbook.io"
+    },
+    {
+      "name": "tally.growthbook.decryption-key",
+      "type": "java.lang.String",
+      "description": "Key for encrypted feature payloads (secret, never logged)."
+    },
+    {
+      "name": "tally.growthbook.refresh-interval",
+      "type": "java.time.Duration",
+      "description": "Background feature refresh interval (at least 1s).",
+      "defaultValue": "60s"
+    },
+    {
+      "name": "tally.growthbook.request-timeout",
+      "type": "java.time.Duration",
+      "description": "Upper bound for the initial feature fetch.",
+      "defaultValue": "10s"
+    },
+    {
+      "name": "tally.posthog.project-api-key",
+      "type": "java.lang.String",
+      "description": "PostHog project API key (secret, never logged)."
+    },
+    {
+      "name": "tally.posthog.host",
+      "type": "java.lang.String",
+      "description": "PostHog ingestion host (absolute http/https URL without credentials).",
+      "defaultValue": "https://us.i.posthog.com"
+    },
+    {
+      "name": "tally.posthog.default-distinct-id",
+      "type": "java.lang.String",
+      "description": "Distinct id used when the evaluation context has no targeting key."
+    },
+    {
+      "name": "tally.posthog.send-feature-flag-events",
+      "type": "java.lang.Boolean",
+      "description": "Whether PostHog captures a $feature_flag_called event per evaluation.",
+      "defaultValue": true
+    }
+  ],
+  "hints": [
+    {
+      "name": "tally.provider",
+      "values": [
+        {
+          "value": "posthog",
+          "description": "PostHog (module tallyff-provider-posthog)."
+        },
+        {
+          "value": "growthbook",
+          "description": "GrowthBook (module tallyff-provider-growthbook, plus the GrowthBook Java SDK)."
+        }
+      ]
+    }
+  ]
+}

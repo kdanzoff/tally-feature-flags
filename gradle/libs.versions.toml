@@ -15,6 +15,11 @@ okhttp = "5.4.0"
 commons-math3 = "3.6.1"
 jetbrains-annotations = "24.0.0"
 slf4j = "2.0.7"
+# Spring Framework 6.2.x line (latest patch on Maven Central): the spring module compiles against it and works with 7.x too.
+spring-framework = "6.2.19"
+# Boot generations are never on one classpath (docs/design/e6-spring.md S7).
+spring-boot-3 = "3.5.16"
+spring-boot-4 = "4.2.0"
 detekt = "1.23.8"
 ktlint-gradle = "14.2.0"
 maven-publish-plugin = "0.37.0"
@@ -36,6 +41,22 @@ commons-math3 = { module = "org.apache.commons:commons-math3", version.ref = "co
 jetbrains-annotations = { module = "org.jetbrains:annotations", version.ref = "jetbrains-annotations" }
 slf4j-api = { module = "org.slf4j:slf4j-api", version.ref = "slf4j" }
 archunit-junit5 = { module = "com.tngtech.archunit:archunit-junit5", version.ref = "archunit" }
+
+spring-framework-bom = { module = "org.springframework:spring-framework-bom", version.ref = "spring-framework" }
+spring-context = { module = "org.springframework:spring-context", version.ref = "spring-framework" }
+
+boot3-bom = { module = "org.springframework.boot:spring-boot-dependencies", version.ref = "spring-boot-3" }
+boot3-core = { module = "org.springframework.boot:spring-boot", version.ref = "spring-boot-3" }
+boot3-autoconfigure = { module = "org.springframework.boot:spring-boot-autoconfigure", version.ref = "spring-boot-3" }
+boot3-test = { module = "org.springframework.boot:spring-boot-test", version.ref = "spring-boot-3" }
+
+# Boot 4 is modularized; verified in the 4.2.0 jars: SpringBootVersion and @ConfigurationProperties/@EnableConfigurationProperties
+# are in spring-boot, @AutoConfiguration and ConditionalOn* in spring-boot-autoconfigure, ApplicationContextRunner and
+# FilteredClassLoader in spring-boot-test.
+boot4-bom = { module = "org.springframework.boot:spring-boot-dependencies", version.ref = "spring-boot-4" }
+boot4-core = { module = "org.springframework.boot:spring-boot", version.ref = "spring-boot-4" }
+boot4-autoconfigure = { module = "org.springframework.boot:spring-boot-autoconfigure", version.ref = "spring-boot-4" }
+boot4-test = { module = "org.springframework.boot:spring-boot-test", version.ref = "spring-boot-4" }
 
 # Build-logic only: Gradle plugin artifacts used by the convention plugins.
 kotlin-gradle-plugin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", version.ref = "kotlin" }
