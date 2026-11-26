@@ -9,7 +9,7 @@ Unified Kotlin/JVM API for feature-flag evaluation. Tally adapts [OpenFeature Ja
 
 ## Status
 
-Versions are tagged up to **v0.6.0** (E1 to E6), but **nothing is published to Maven Central yet**. The coordinates below are the *intended* ones: they will resolve only after the first real release. Until then, build from source (`./gradlew build`, JDK 21) or use `publishToMavenLocal`. Quality work, samples and these docs are the 0.7.0 epic; `1.0.0` is the V1 definition of done. See [`docs/PLAN.md`](docs/PLAN.md) and [`docs/STATUS.md`](docs/STATUS.md).
+Versions are tagged up to **v0.7.0** (epics E1 to E7: core, OpenFeature adapter, PostHog and GrowthBook providers, Spring / Spring Boot 3 and 4, architecture and concurrency test suites, samples, docs), but **nothing is published to Maven Central yet**. The coordinates below are the *intended* ones: they will resolve only after the first real release. Until then, build from source (`./gradlew build`, JDK 21) or use `publishToMavenLocal`. `1.0.0` is the V1 definition of done. See [`docs/PLAN.md`](docs/PLAN.md) and [`docs/STATUS.md`](docs/STATUS.md).
 
 ## Modules and coordinates
 
