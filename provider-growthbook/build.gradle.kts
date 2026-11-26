@@ -1,5 +1,6 @@
 plugins {
     id("togglebox.library-conventions")
+    id("togglebox.publish-conventions")
 }
 
 dependencies {
