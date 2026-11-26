@@ -35,5 +35,7 @@ include(
     ":spring-boot-4-starter",
     ":samples:kotlin-standalone",
     ":samples:spring-framework",
-    ":samples:spring-boot",
+    ":samples:spring-boot-3",
+    ":samples:spring-boot-4",
+    ":quality-tests",
 )
