@@ -7,24 +7,35 @@ _Last updated: 2026-11-26_
 
 ## Where we are
 
-- **Current epic:** E1 — Project bootstrap, tooling & release pipeline → release `0.1.0` (issue #1)
-- **Branch:** `integration-01-bootstrap` (from `develop`)
-- **Next action:** E1 PR `integration-01-bootstrap` → `develop` is open; after maintainer review/merge and the secrets setup, run `scripts/prepare-release.sh 0.1.0` on `develop`, PR `develop` → `main` (= release 0.1.0), then `scripts/next-snapshot.sh 0.2.0` and start E2 (POC gate, `integration-02-poc`).
+- **Current epic:** E2 — Feasibility POC (gate) → minor `0.2.0` (issue #2). E1 is merged in `develop` (PR #59, tag-only `v0.1.0`).
+- **Branch:** `integration-02-poc`
+- **Next action:** maintainer must decide the **GrowthBook distribution question** (below); then write the ADR (#23), open the PR `integration-02-poc` → `develop`.
 
-## Epic E1 progress
+## Epic E2 progress
 
 | Issue | Task | State |
 |---|---|---|
-| #8 | Gradle multi-module skeleton | done (`./gradlew build` green) |
-| #9 | Wrapper (Gradle 9.9.2, sha256 pinned) + version catalog | done |
-| #10 | Convention plugin (`build-logic`) | done |
-| #11 | ktlint + detekt | done |
-| #12 | CI build workflow | done (committed) |
-| #13 | CONTRIBUTING, PR template, commit lint | done (committed) |
-| #14 | Dependabot | done (committed) |
-| #15 | Maven Publish + POM (vanniktech plugin 0.37.0, Apache-2.0) | done |
-| #16 | GPG signing + Central Portal | done in code; **maintainer must verify namespace, create token + GPG key + `release` env secrets** (docs/RELEASING.md) |
-| #17 | Release workflow develop→main | done (not yet exercised on GitHub) |
+| #18 | PostHog POC | done — `POSTHOG: GO-WITH-CONDITIONS` (`docs/poc/posthog.md`) |
+| #19 | GrowthBook audit | done (`docs/poc/growthbook.md`) |
+| #20 | GrowthBook isolation gate | done — safe API exists; 320k concurrent evals, 0 cross-talk |
+| #21 | Value types / lifecycle POC | done for both providers |
+| #22 | Dependencies verification | done (`docs/poc/dependencies.md`) |
+| #23 | ADR go/no-go | **blocked on maintainer decision** |
+
+## GATE result (needs maintainer decision)
+
+Safety passes: `GrowthBookClient.evalFeature(key, type, UserContext)` is stateless per call (the legacy `setAttributes` pattern leaks: 20661/64000 wrong). **But** the official Java SDK
+(`com.github.growthbook.growthbook-sdk-java:lib` 0.13.0) is published on **JitPack only, not Maven Central**, and spec/AGENTS forbid JitPack without approval. The existing community
+OpenFeature Java provider is unusable (JitPack-only, stale, static singleton); GrowthBook's Kotlin provider targets OpenFeature Kotlin and is stateful. We would write our own provider.
+Options are in the E2 discussion/ADR; the PoC build downloads the jar from jitpack.io with a sha256 pin (POC only, never to be published).
+
+## E2 findings that impact later epics
+
+- Run Gradle on **JDK 21** (`JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64`): detekt 1.23.8 cannot parse JDK 25's version string (hits as soon as a module has Kotlin sources).
+- PostHog provider `posthog-server-openfeature:0.1.3` shutdown does NOT close the PostHog client; Togglebox must close it. Numbers are only readable from variant keys; payload must be object/array.
+- OpenFeature Java 1.23.0: no per-domain unbind; `OpenFeatureAPI.createIsolated()` exists but is experimental → E4 decision.
+- Override `FeatureProvider.initialize(ctx, domain)`, not the deprecated `initialize(ctx)` (warnings-as-errors).
+- GrowthBook numbers arrive as `Double` (erased); provider converts. Init has no timeout option (use `initializeAsync().get(timeout)`).
 
 Epics: E1 0.1.0 · E2 POC gate 0.2.0 · E3 Core 0.3.0 · E4 OpenFeature 0.4.0 · E5 Providers 0.5.0 · E6 Spring 0.6.0 · E7 Quality/docs 0.7.0 · 1.0.0 = V1 DoD. See `docs/PLAN.md`.
 

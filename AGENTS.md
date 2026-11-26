@@ -76,12 +76,12 @@ When in doubt, start one tier lower and escalate only if the result is inadequat
 ## Commands
 
 ```
-./gradlew build            # compile + test + checks
+./gradlew build            # compile + test + checks (run Gradle on JDK 21: JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64)
 ./gradlew test
 ./gradlew :core:test
 ```
 
-(The wrapper is added in epic 0.)
+
 
 ## Definition of done for any issue
 
