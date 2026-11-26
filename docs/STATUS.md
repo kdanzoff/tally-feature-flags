@@ -42,6 +42,11 @@ Epics: E1 0.1.0 · E2 POC gate 0.2.0 · E3 Core 0.3.0 · E4 OpenFeature 0.4.0 ·
 - Spec §2.3 `FeatureEvaluationOptions.defaultOnError` — decide in E3.
 - GrowthBook feasibility is a hard gate in E2; if it fails E5 ships PostHog only.
 
+## Tags vs releases
+
+`v0.1.0` is a **tag only** on the E1 merge commit in `develop` (5efacb0; version there is still `0.1.0-SNAPSHOT`). Nothing is published to Maven Central yet.
+The maintainer will say when to do a real release. At that point the tag must be **deleted and recreated** on the release commit first (`git tag -d v0.1.0 && git push origin :refs/tags/v0.1.0`), because `release.yml` refuses to run when the tag already exists. Do not release or tag further epics without the maintainer's go.
+
 ## CI / GitHub Actions policy (temporary)
 
 GitHub Actions credits are exhausted, so **all workflows are disabled** (Actions tab → workflow → Disable, or API `PUT /repos/kdanzoff/togglebox/actions/workflows/{id}/disable`).
