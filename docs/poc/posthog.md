@@ -108,3 +108,15 @@ cache (default 1000 entries, 5 min, keyed by distinctId+groups+person props+grou
 
 ## 7. Environment finding (not PostHog related)
 `./gradlew build` fails in `:poc:posthog:detekt` when Gradle runs on the machine's default JDK 25 (`25.0.5.1`: detekt 1.23.8 cannot parse the version string). `:core` etc. pass only because they have no Kotlin sources yet. With `JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64` the full build is green. Fix before E3 (run Gradle on JDK 21 or upgrade detekt).
+
+## Productised in E5 (issues #41, #42)
+
+Module `provider-posthog` (`io.github.kdanzoff.tally.provider.posthog.{configuration,lifecycle}`): `PostHogProviderConfiguration` (validated, redacted `toString`),
+`PostHogProviderFactory`, `PostHogManagedProvider` (owns the PostHog client and the OpenFeature `PostHogProvider`; `close()` closes the client exactly once,
+idempotent; the upstream provider's `shutdown()` does not). PostHog/OkHttp/Gson are `implementation` only (runtime scope in the POM, no type in any public signature).
+
+Contract deviations declared in `PostHogContractTest`: `NUMBER_ONLY_FROM_VARIANT`, `TRANSPORT_FAILURE_AS_FLAG_NOT_FOUND`. Encoding of ContractFlags in the mock
+(`MockPostHogServer` KDoc): numbers are variant keys (`"42"`, `"2.5"`), the object is the flag payload (JSON object), the plan flag's variant depends on
+`person_properties.plan`, `contract-missing` is absent. Findings: the SDK (`posthog-server` 2.24.2) exposes no request/connect timeout, so the configuration has no
+`requestTimeout`; `groups`/`groupProperties` reach the server as `groups`/`group_properties` and never as person properties (asserted by
+`PostHogManagedProviderTest`).

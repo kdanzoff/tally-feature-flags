@@ -185,3 +185,22 @@ OpenFeatureProviderPocTest > all value types resolve through OpenFeatureAPI with
 OpenFeatureProviderPocTest > initializeAsync allows a caller side timeout while blocking initialize does not() PASSED
 BUILD SUCCESSFUL
 ```
+
+## Productised in E5 (issues #43, #44)
+
+Module `provider-growthbook` (`io.github.kdanzoff.tally.provider.growthbook.{configuration,adapter,lifecycle}`). Promoted from the POC: the
+`PocGrowthBookProvider` evaluation path (only `GrowthBookClient.evalFeature(key, type, UserContext)`, never `setAttributes`), the loopback
+`FeatureServer`, the 32 x 2000 isolation test (now run through the provider), refresh, shutdown/thread and two-domain tests. The legacy
+leak demonstration stays here, not in the module.
+
+- SDK scope: `compileOnly` + `testImplementation`; the published POM and Gradle module metadata of `tallyff-provider-growthbook` list only
+  `tallyff-openfeature` and `kotlin-stdlib` (no GrowthBook SDK, no JitPack). Consumers add JitPack (restricted to group
+  `com.github.growthbook.growthbook-sdk-java`) and `com.github.growthbook.growthbook-sdk-java:lib:0.13.0` themselves;
+  `GrowthBookProviderFactory.create` fails with an actionable `FeatureToggleInitializationException` otherwise (tested, including with an
+  isolated class loader that lacks the SDK).
+- Initialization is bounded with `initializeAsync().get(requestTimeout)`; on failure/timeout the client is shut down. The SDK has no
+  per-request socket timeout, so `requestTimeout` only bounds the initial fetch. `refreshInterval` maps to `swrTtlSeconds` (whole seconds >= 1).
+  The SDK's on-disk cache is disabled.
+- Contract suite (`GrowthBookContractTest`), no declared deviations. Encoding of `ContractFlags` in the features payload: `contract-enabled|color|limit|ratio`
+  = feature with `defaultValue` only; `contract-payload` = `defaultValue` object; `contract-plan` = `defaultValue` fallback + one rule per plan
+  `{"condition":{"plan":"<p>"},"force":"<value>"}`; `contract-missing` absent. Unreachable endpoint: `initialize` fails (not lazy).

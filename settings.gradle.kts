@@ -10,6 +10,13 @@ pluginManagement {
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
+        // The ONLY JitPack use (ADR 0001): the GrowthBook Java SDK is not on Maven Central. Content is restricted to that
+        // group and that group is resolved from nowhere else; its artifacts are checksum-pinned in
+        // gradle/verification-metadata.xml.
+        exclusiveContent {
+            forRepository { maven("https://jitpack.io") }
+            filter { includeGroup("com.github.growthbook.growthbook-sdk-java") }
+        }
         mavenCentral()
     }
 }
@@ -29,6 +36,4 @@ include(
     ":samples:kotlin-standalone",
     ":samples:spring-framework",
     ":samples:spring-boot",
-    ":poc:posthog",
-    ":poc:growthbook",
 )
