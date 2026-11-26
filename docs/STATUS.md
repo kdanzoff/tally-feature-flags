@@ -42,6 +42,12 @@ Epics: E1 0.1.0 · E2 POC gate 0.2.0 · E3 Core 0.3.0 · E4 OpenFeature 0.4.0 ·
 - Spec §2.3 `FeatureEvaluationOptions.defaultOnError` — decide in E3.
 - GrowthBook feasibility is a hard gate in E2; if it fails E5 ships PostHog only.
 
+## CI / GitHub Actions policy (temporary)
+
+GitHub Actions credits are exhausted, so **all workflows are disabled** (Actions tab → workflow → Disable, or API `PUT /repos/kdanzoff/togglebox/actions/workflows/{id}/disable`).
+Triggers were reduced: `ci.yml` runs on push to `develop` (i.e. when an epic is merged) + manual; `commit-lint` and `release-dry-run` only on PRs into `main`; `release.yml` on push to `main`.
+Until re-enabled, verify locally with `./gradlew build --no-daemon` before merging. **When credits are available: re-enable the workflows** (and consider making the repo public, where runners are free).
+
 ## Environment gotchas
 
 - `gh` CLI is not installed: use the GitHub REST API with `curl`/Python. Token is in `~/.gh-token` (path outside the repo). **Never write it to a file, a git remote URL or logs**; for git push use `git -c http.extraheader="Authorization: Basic <base64 user:token>"` built in memory.

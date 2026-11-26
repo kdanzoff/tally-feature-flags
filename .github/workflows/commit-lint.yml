@@ -1,7 +1,14 @@
 name: Commit lint
 
 on:
+  # Credit-saving policy: only release PRs (into main) and manual runs.
   pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: commit-lint-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read

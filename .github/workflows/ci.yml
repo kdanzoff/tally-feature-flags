@@ -1,10 +1,15 @@
 name: CI
 
 on:
-  pull_request:
-    branches: [develop, main]
+  # Credit-saving policy: no run on every PR/push to integration branches.
+  # CI runs when something is merged into develop (and can be started manually).
   push:
-    branches: ['integration-*']
+    branches: [develop]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
