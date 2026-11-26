@@ -7,20 +7,9 @@ _Last updated: 2026-11-26_
 
 ## Where we are
 
-- **Current epic:** E2 — Feasibility POC (gate) → minor `0.2.0` (issue #2). E1 is merged in `develop` (PR #59, tag-only `v0.1.0`).
-- **Branch:** `integration-02-poc`
-- **Next action:** E2 PR `integration-02-poc` → `develop` is open. After the maintainer merges it, start E3 (`integration-03-core`). No release/tag without the maintainer's go.
-
-## Epic E2 progress
-
-| Issue | Task | State |
-|---|---|---|
-| #18 | PostHog POC | done — `POSTHOG: GO-WITH-CONDITIONS` (`docs/poc/posthog.md`) |
-| #19 | GrowthBook audit | done (`docs/poc/growthbook.md`) |
-| #20 | GrowthBook isolation gate | done — safe API exists; 320k concurrent evals, 0 cross-talk |
-| #21 | Value types / lifecycle POC | done for both providers |
-| #22 | Dependencies verification | done (`docs/poc/dependencies.md`) |
-| #23 | ADR go/no-go | done — `docs/adr/0001-feasibility.md` (GO with conditions) |
+- **Current epic:** E3 — Domain & Core → minor `0.3.0` (issue #3). E1/E2 merged; tags `v0.1.0`, `v0.2.0` are tag-only (no Central release).
+- **Branch:** `integration-03-core`. Core implemented per `docs/design/e3-core.md` (42 tests, ArchUnit, runtime classpath = kotlin-stdlib only).
+- **Next action:** merge E3 PR, tag `v0.3.0`, then the maintainer-requested **rename togglebox → tally** (repo, packages, artifacts, `tally.*`), then E4 (`integration-04-openfeature`).
 
 ## GATE result
 
