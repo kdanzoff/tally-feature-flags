@@ -1,0 +1,78 @@
+# Configuration reference
+
+## Programmatic (`core`)
+
+`FeatureToggleConfiguration(domain, defaultContext = FeatureContext.EMPTY, initialization = InitializationSettings())`
+
+| Field | Default | Notes |
+|---|---|---|
+| `domain` | required | `[A-Za-z0-9._-]`, 1 to 128 characters |
+| `defaultContext` | empty | merged under every invocation context |
+| `initialization.failFast` | `true` | `false`: failed start-up does not throw, defaults are returned |
+| `initialization.timeout` | 10 s | must be positive |
+
+Invalid values throw `FeatureToggleInitializationException`.
+
+### `PostHogProviderConfiguration`
+
+| Field | Default | Notes |
+|---|---|---|
+| `projectApiKey` | required | non-blank; redacted in `toString` |
+| `host` | `https://us.i.posthog.com` | absolute http/https URL without credentials; EU cloud: `https://eu.i.posthog.com` |
+| `defaultDistinctId` | `null` | used when the context has no targeting key; `null` means such evaluations return the caller default |
+| `sendFeatureFlagEvents` | `true` | PostHog captures a `$feature_flag_called` event per evaluation |
+
+### `GrowthBookProviderConfiguration`
+
+| Field | Default | Notes |
+|---|---|---|
+| `clientKey` | required | non-blank; redacted in `toString` |
+| `apiHost` | `https://cdn.growthbook.io` | absolute http/https URL; features are fetched from `<apiHost>/api/features/<clientKey>` |
+| `decryptionKey` | `null` | for encrypted payloads; non-blank when set; redacted |
+| `refreshInterval` | 60 s | background refresh (stale-while-revalidate TTL); at least 1 s, fractions truncated |
+| `requestTimeout` | 10 s | bounds only the **initial** fetch (including SDK retries); background refreshes are not bounded; must be positive |
+
+## Spring Boot properties (`tally.*`)
+
+Identical in the Boot 3 and Boot 4 modules (same names and defaults), with hand-written configuration metadata for IDE completion. Only the selected provider's block is read and validated.
+
+| Property | Default | Description |
+|---|---|---|
+| `tally.enabled` | `true` | Master switch; `false` registers nothing |
+| `tally.provider` | none | `growthbook` or `posthog`. Required while enabled, unless you define your own `ProviderConfiguration` (and runtime factory) beans |
+| `tally.domain` | none | Required. Unique OpenFeature domain, `[A-Za-z0-9._-]{1,128}` |
+| `tally.initialization.fail-fast` | `true` | A failed initialization aborts context start-up |
+| `tally.initialization.timeout` | 10 s | Duration (`10s`, `PT10S`) |
+| `tally.context.attributes.<name>` | empty | Default attributes merged under every invocation context |
+| `tally.posthog.project-api-key` | none | Required for `posthog`. Secret |
+| `tally.posthog.host` | `https://us.i.posthog.com` | |
+| `tally.posthog.default-distinct-id` | none | Distinct id when the context has no targeting key |
+| `tally.posthog.send-feature-flag-events` | `true` | |
+| `tally.growthbook.client-key` | none | Required for `growthbook`. Secret |
+| `tally.growthbook.api-host` | `https://cdn.growthbook.io` | |
+| `tally.growthbook.decryption-key` | none | Secret |
+| `tally.growthbook.refresh-interval` | 60 s | |
+| `tally.growthbook.request-timeout` | 10 s | Initial fetch only |
+
+Unset optional values fall back to the provider configuration classes' own defaults, so the table above is the single source of truth. Secrets are redacted in every `toString` and never appear in failure messages. Use environment placeholders (`${POSTHOG_API_KEY}`), never literal keys in committed files.
+
+Example (`application.yml`):
+
+```yaml
+tally:
+  provider: growthbook
+  domain: checkout
+  initialization:
+    fail-fast: true
+    timeout: 10s
+  context:
+    attributes:
+      region: eu
+  growthbook:
+    client-key: ${GROWTHBOOK_CLIENT_KEY}
+    request-timeout: 5s
+```
+
+Version differences, accurate to the code: in Boot 3 `tally.initialization.timeout` is nullable and falls back to the core default (10 s); in Boot 4 it defaults to 10 s directly. Boot 4 `tally.context.attributes` is a `Map<String, String>`; Boot 3's is `Map<String, Any>`.
+
+Failure messages: a missing or unknown `tally.provider`, a missing provider module on the classpath, a missing `tally.domain`, or a blank key each fail context start-up with a message naming the property to fix.
