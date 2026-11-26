@@ -9,10 +9,11 @@ _Last updated: 2026-11-26_
 
 - **Project name: Tally.** GitHub repo `kdanzoff/tally-feature-flags` (renamed from togglebox; `kdanzoff/tally` is an unrelated repo, never touch it). Maven artifacts `io.github.kdanzoff:tallyff-*`, packages `io.github.kdanzoff.tally`, config prefix `tally.*`. Local working dir is still `/data/teebo/Projects/Togglebox`.
 - **Done & merged:** E1 (v0.1.0), E2 (v0.2.0), E3 core (v0.3.0), rename (v0.3.1). All tags are tag-only (no Central release; maintainer says when).
-- **Current epic:** E4 — OpenFeature adapter → `0.4.0` (issue #4), branch `integration-04-openfeature`; implemented (core 42 + openfeature 37 tests green on JDK 21), PR open for maintainer review. Do not merge/tag without the maintainer's go.
-- **Next epic:** E5 — Providers & composition → `0.5.0` (issue #5), branch `integration-05-providers`, from `develop` after E4 is merged. GrowthBook SDK: JitPack exception per ADR 0001 (compileOnly + exclusiveContent).
-- Design docs: `docs/design/e3-core.md`, `docs/design/e4-openfeature.md`; ADRs 0001–0003.
-- Known accepted limits (ADR 0003): one `domain -> NoOpProvider` entry remains in OpenFeature's global registry per closed runtime; `setProviderAndWait` holds the API write lock while a provider initializes.
+- **Current epic:** E5 — Providers & composition → `0.5.0` (issue #5), branch `integration-05-providers`; implemented (core 42, openfeature 66, provider-posthog 36, provider-growthbook 41 tests green on JDK 21), PR open for maintainer review. Do not merge/tag without the maintainer's go. Merged tags so far: v0.1.0–v0.4.0 (+v0.3.1), all tag-only.
+- **Next epic:** E6 — Spring & Spring Boot 3/4 → `0.6.0` (issue #6), branch `integration-06-spring` from `develop` after E5 is merged. Design docs: `docs/design/e3-core.md`, `e4-openfeature.md`, `e5-providers.md`; ADRs 0001–0003.
+- Usage today: `FeatureToggleRuntimeFactory.builder().register(PostHogProviderFactory()).build().create(FeatureToggleConfiguration(...), PostHogProviderConfiguration(...))` then `runtime.initialize()`; GrowthBook users must add JitPack + `com.github.growthbook.growthbook-sdk-java:lib:0.13.0` themselves (compileOnly, ADR 0001).
+- Throwaway `poc/` modules were removed in E5 (code at tag `v0.2.0`; evidence in `docs/poc/`).
+- Accepted limits: one `domain -> NoOp` entry per closed runtime (ADR 0003); GrowthBook `requestTimeout` only bounds the initial fetch; PostHog has no request timeout setting; only the GrowthBook SDK is checksum-verified (`gradle/verification-metadata.xml`); providers tested only against mock servers.
 
 ## GATE result
 
