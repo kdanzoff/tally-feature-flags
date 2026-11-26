@@ -1,0 +1,46 @@
+name: Commit lint
+
+on:
+  # Credit-saving policy: only release PRs (into main) and manual runs.
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: commit-lint-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  conventional-commits:
+    name: Validate commit subjects
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out pull request head
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha }}
+
+      - name: Validate Conventional Commit subjects
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          set -u
+          pattern='^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([a-z0-9-]+\))?!?: .+'
+          range="origin/${BASE_REF}..HEAD"
+          failed=0
+          while IFS= read -r subject; do
+            [ -z "$subject" ] && continue
+            if ! printf '%s\n' "$subject" | grep -Eq "$pattern"; then
+              echo "::error::Commit subject does not follow Conventional Commits: $subject"
+              failed=1
+            fi
+          done < <(git log --no-merges --format=%s "$range")
+          if [ "$failed" -ne 0 ]; then
+            echo "Expected: <type>(<scope>): <subject>, e.g. 'feat(core): add flag context'"
+            exit 1
+          fi
+          echo "All commit subjects in $range are valid."

@@ -1,6 +1,8 @@
 # AGENTS.md — Togglebox
 
 Instructions for AI coding agents (Claude Code, Codex, etc.) working in this repository.
+
+> **Start here: read `docs/STATUS.md`** (current epic, next action, blockers, gotchas). Update it in the same commit as your work.
 Humans: see `README.md` and `docs/PLAN.md`. The authoritative spec is `docs/specs/SPECS.md`.
 
 ## Project
@@ -53,6 +55,8 @@ Fixes after a release are patch versions (`0.2.1`).
 `<type>(<scope>): <subject>` — types: `feat fix docs style refactor perf test build ci chore revert`.
 Scopes: `core openfeature growthbook posthog spring boot3 boot4 samples build ci docs`.
 Imperative, lowercase subject, no trailing period. Reference issues: `Refs #12` / `Closes #12` in the footer.
+Subagents never commit; the lead reviews then commits one commit per issue once the epic's sub-tasks are done.
+When the epic is complete, push the `integration-*` branch and open the PR into `develop` (never merge it yourself).
 Breaking change: `feat(core)!:` plus a `BREAKING CHANGE:` footer. Document any public API change.
 
 ### Model usage (project-wide rule)
@@ -81,4 +85,4 @@ When in doubt, start one tier lower and escalate only if the result is inadequat
 
 ## Definition of done for any issue
 
-Compiles, tests added and passing, architecture checks passing, docs updated, no new dependency in `core`.
+Compiles, tests added and passing, architecture checks passing, docs updated (including `docs/STATUS.md`), no new dependency in `core`.
