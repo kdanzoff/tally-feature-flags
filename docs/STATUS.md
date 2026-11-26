@@ -9,8 +9,10 @@ _Last updated: 2026-11-26_
 
 - **Project name: Tally.** GitHub repo `kdanzoff/tally-feature-flags` (renamed from togglebox; `kdanzoff/tally` is an unrelated repo, never touch it). Maven artifacts `io.github.kdanzoff:tallyff-*`, packages `io.github.kdanzoff.tally`, config prefix `tally.*`. Local working dir is still `/data/teebo/Projects/Togglebox`.
 - **Done & merged:** E1 (v0.1.0), E2 (v0.2.0), E3 core (v0.3.0), rename (v0.3.1). All tags are tag-only (no Central release; maintainer says when).
-- **Next epic:** E4 — OpenFeature adapter → `0.4.0` (issue #4), branch `integration-04-openfeature`.
-- Decisions to apply in E4 are in `docs/adr/0001-feasibility.md` (conditions table) and `docs/design/e3-core.md`.
+- **Current epic:** E4 — OpenFeature adapter → `0.4.0` (issue #4), branch `integration-04-openfeature`; implemented (core 42 + openfeature 37 tests green on JDK 21), PR open for maintainer review. Do not merge/tag without the maintainer's go.
+- **Next epic:** E5 — Providers & composition → `0.5.0` (issue #5), branch `integration-05-providers`, from `develop` after E4 is merged. GrowthBook SDK: JitPack exception per ADR 0001 (compileOnly + exclusiveContent).
+- Design docs: `docs/design/e3-core.md`, `docs/design/e4-openfeature.md`; ADRs 0001–0003.
+- Known accepted limits (ADR 0003): one `domain -> NoOpProvider` entry remains in OpenFeature's global registry per closed runtime; `setProviderAndWait` holds the API write lock while a provider initializes.
 
 ## GATE result
 

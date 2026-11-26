@@ -4,6 +4,7 @@ junit = "5.14.4"
 junit-platform = "1.14.4"
 mockk = "1.14.12"
 archunit = "1.5.1"
+openfeature-sdk = "1.23.0"
 detekt = "1.23.8"
 ktlint-gradle = "14.2.0"
 maven-publish-plugin = "0.37.0"
@@ -14,6 +15,7 @@ junit-bom = { module = "org.junit:junit-bom", version.ref = "junit" }
 junit-jupiter = { module = "org.junit.jupiter:junit-jupiter", version.ref = "junit" }
 junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher", version.ref = "junit-platform" }
 mockk = { module = "io.mockk:mockk", version.ref = "mockk" }
+openfeature-sdk = { module = "dev.openfeature:sdk", version.ref = "openfeature-sdk" }
 archunit-junit5 = { module = "com.tngtech.archunit:archunit-junit5", version.ref = "archunit" }
 
 # Build-logic only: Gradle plugin artifacts used by the convention plugins.
