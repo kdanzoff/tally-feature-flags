@@ -45,7 +45,7 @@ archunit-junit5 = { module = "com.tngtech.archunit:archunit-junit5", version.ref
 spring-framework-bom = { module = "org.springframework:spring-framework-bom", version.ref = "spring-framework" }
 spring-context = { module = "org.springframework:spring-context", version.ref = "spring-framework" }
 
-spring-boot-3-bom = { module = "org.springframework.boot:spring-boot-dependencies", version.ref = "spring-boot-3" }
+boot3-bom = { module = "org.springframework.boot:spring-boot-dependencies", version.ref = "spring-boot-3" }
 boot3-core = { module = "org.springframework.boot:spring-boot", version.ref = "spring-boot-3" }
 boot3-autoconfigure = { module = "org.springframework.boot:spring-boot-autoconfigure", version.ref = "spring-boot-3" }
 boot3-test = { module = "org.springframework.boot:spring-boot-test", version.ref = "spring-boot-3" }
@@ -53,7 +53,7 @@ boot3-test = { module = "org.springframework.boot:spring-boot-test", version.ref
 # Boot 4 is modularized; verified in the 4.2.0 jars: SpringBootVersion and @ConfigurationProperties/@EnableConfigurationProperties
 # are in spring-boot, @AutoConfiguration and ConditionalOn* in spring-boot-autoconfigure, ApplicationContextRunner and
 # FilteredClassLoader in spring-boot-test.
-spring-boot-4-bom = { module = "org.springframework.boot:spring-boot-dependencies", version.ref = "spring-boot-4" }
+boot4-bom = { module = "org.springframework.boot:spring-boot-dependencies", version.ref = "spring-boot-4" }
 boot4-core = { module = "org.springframework.boot:spring-boot", version.ref = "spring-boot-4" }
 boot4-autoconfigure = { module = "org.springframework.boot:spring-boot-autoconfigure", version.ref = "spring-boot-4" }
 boot4-test = { module = "org.springframework.boot:spring-boot-test", version.ref = "spring-boot-4" }
