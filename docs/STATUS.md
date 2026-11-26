@@ -9,7 +9,7 @@ _Last updated: 2026-11-26_
 
 - **Current epic:** E2 — Feasibility POC (gate) → minor `0.2.0` (issue #2). E1 is merged in `develop` (PR #59, tag-only `v0.1.0`).
 - **Branch:** `integration-02-poc`
-- **Next action:** maintainer must decide the **GrowthBook distribution question** (below); then write the ADR (#23), open the PR `integration-02-poc` → `develop`.
+- **Next action:** E2 PR `integration-02-poc` → `develop` is open. After the maintainer merges it, start E3 (`integration-03-core`). No release/tag without the maintainer's go.
 
 ## Epic E2 progress
 
@@ -20,14 +20,11 @@ _Last updated: 2026-11-26_
 | #20 | GrowthBook isolation gate | done — safe API exists; 320k concurrent evals, 0 cross-talk |
 | #21 | Value types / lifecycle POC | done for both providers |
 | #22 | Dependencies verification | done (`docs/poc/dependencies.md`) |
-| #23 | ADR go/no-go | **blocked on maintainer decision** |
+| #23 | ADR go/no-go | done — `docs/adr/0001-feasibility.md` (GO with conditions) |
 
-## GATE result (needs maintainer decision)
+## GATE result
 
-Safety passes: `GrowthBookClient.evalFeature(key, type, UserContext)` is stateless per call (the legacy `setAttributes` pattern leaks: 20661/64000 wrong). **But** the official Java SDK
-(`com.github.growthbook.growthbook-sdk-java:lib` 0.13.0) is published on **JitPack only, not Maven Central**, and spec/AGENTS forbid JitPack without approval. The existing community
-OpenFeature Java provider is unusable (JitPack-only, stale, static singleton); GrowthBook's Kotlin provider targets OpenFeature Kotlin and is stateful. We would write our own provider.
-Options are in the E2 discussion/ADR; the PoC build downloads the jar from jitpack.io with a sha256 pin (POC only, never to be published).
+**GO with conditions** (ADR 0001). GrowthBook safe via `GrowthBookClient.evalFeature(..., UserContext)`. Maintainer approved a narrow JitPack exception: GrowthBook Java SDK only, `compileOnly` + `exclusiveContent`, users add JitPack themselves; ask upstream to publish on Central.
 
 ## E2 findings that impact later epics
 
