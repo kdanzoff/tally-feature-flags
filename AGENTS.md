@@ -45,7 +45,8 @@ feat|fix|chore|docs/...   optional short-lived branches off an integration branc
 ```
 
 Flow: issue branch/commits → `integration-*` → PR to `develop` (when the epic is done) → PR `develop` → `main` = release.
-First release: `0.1.0`. Semantic Versioning.
+Semantic Versioning. **Each epic = one minor version**: E1 = `0.1.0`, E2 = `0.2.0`, … E7 = `0.7.0`; `1.0.0` = V1 Definition of Done.
+Fixes after a release are patch versions (`0.2.1`).
 
 ### Commits — Conventional Commits
 
@@ -56,9 +57,17 @@ Breaking change: `feat(core)!:` plus a `BREAKING CHANGE:` footer. Document any p
 
 ### Model usage (project-wide rule)
 
-Purely mechanical tasks that need no reasoning (bulk file creation, renames, scripted API calls such as
-creating issues/labels, formatting, boilerplate scaffolding, copying templates) are delegated to a
-**Haiku subagent at medium effort**. Design, API shape, concurrency, provider analysis and review stay on the main model.
+Principle: **use the cheapest model (fewest tokens) that can do the job well. The more a task requires reasoning, the more capable the model.**
+
+| Task type | Model |
+|---|---|
+| Mechanical, no reasoning: bulk file creation, renames, scripted API calls (issues/labels), formatting, boilerplate, copying templates, running builds and reporting output | **Haiku, medium effort** (lowest-cost tier) |
+| Standard implementation from a clear plan: writing code/tests for a well-specified issue, mappers, config classes | **Sonnet** (base tier) |
+| Deep reasoning: architecture, API shape, concurrency/isolation analysis, provider feasibility, security, reviews, resolving ambiguity | **Opus / the most capable model** |
+
+A high-cost model is reserved for deep thinking: it **produces the plan** (design, steps, acceptance criteria, pitfalls) and then
+**delegates implementation** to the lower-cost models above, then reviews the result. It does not write boilerplate itself.
+When in doubt, start one tier lower and escalate only if the result is inadequate.
 
 ## Commands
 
