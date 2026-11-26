@@ -1,0 +1,27 @@
+# Extends detekt's default configuration (buildUponDefaultConfig = true).
+build:
+  maxIssues: 0
+
+style:
+  MaxLineLength:
+    maxLineLength: 140
+  WildcardImport:
+    active: true
+  ReturnCount:
+    max: 3
+  UnusedPrivateMember:
+    active: true
+
+complexity:
+  LongParameterList:
+    functionThreshold: 8
+    constructorThreshold: 10
+    ignoreDefaultParameters: true
+  TooManyFunctions:
+    active: true
+    thresholdInFiles: 20
+    thresholdInClasses: 20
+
+naming:
+  FunctionNaming:
+    ignoreAnnotated: ['Test']
