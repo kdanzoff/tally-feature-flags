@@ -13,7 +13,7 @@ We never reimplement flag engines; we adapt them.
 
 - Group: `io.github.kdanzoff` — base package: `io.github.kdanzoff.togglebox`
 - Artifacts: `togglebox-core`, `togglebox-openfeature`, `togglebox-provider-growthbook`, `togglebox-provider-posthog`, `togglebox-spring`, `togglebox-spring-boot-{3,4}-{autoconfigure,starter}`
-- Java/Kotlin toolchain 21, Gradle Kotlin DSL, version catalog `gradle/libs.versions.toml` (no dynamic versions, no JitPack)
+- Java/Kotlin toolchain 21, Gradle Kotlin DSL, version catalog `gradle/libs.versions.toml` (no dynamic versions; no JitPack, with ONE approved exception: the GrowthBook Java SDK, `compileOnly` + `exclusiveContent`, see `docs/adr/0001-feasibility.md`)
 - Config property prefix: `togglebox.*` (the spec's `switchkit` is a leftover placeholder name)
 
 ## Architecture rules (non-negotiable)
@@ -76,12 +76,12 @@ When in doubt, start one tier lower and escalate only if the result is inadequat
 ## Commands
 
 ```
-./gradlew build            # compile + test + checks
+./gradlew build            # compile + test + checks (run Gradle on JDK 21: JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64)
 ./gradlew test
 ./gradlew :core:test
 ```
 
-(The wrapper is added in epic 0.)
+
 
 ## Definition of done for any issue
 

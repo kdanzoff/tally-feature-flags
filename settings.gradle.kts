@@ -29,4 +29,6 @@ include(
     ":samples:kotlin-standalone",
     ":samples:spring-framework",
     ":samples:spring-boot",
+    ":poc:posthog",
+    ":poc:growthbook",
 )
