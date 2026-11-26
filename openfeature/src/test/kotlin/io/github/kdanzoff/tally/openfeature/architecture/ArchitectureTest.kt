@@ -9,7 +9,11 @@ import kotlin.test.Test
 class ArchitectureTest {
     private val root = "io.github.kdanzoff.tally.openfeature"
     private val imported: JavaClasses =
-        ClassFileImporter().withImportOption(ImportOption.DoNotIncludeTests()).importPackages(root)
+        ClassFileImporter()
+            .withImportOption(ImportOption.DoNotIncludeTests())
+            // The shared contract suite (java-test-fixtures) is test code that lives under the same package root.
+            .withImportOption { location -> !location.contains("testFixtures") && !location.contains("test-fixtures") }
+            .importPackages(root)
 
     @Test
     fun `classes were imported`() {
