@@ -1,4 +1,4 @@
-# AGENTS.md — Togglebox
+# AGENTS.md — Tally
 
 Instructions for AI coding agents (Claude Code, Codex, etc.) working in this repository.
 
@@ -11,10 +11,11 @@ Kotlin/JVM library giving a unified API for feature-flag evaluation on top of
 **OpenFeature Java**, with **GrowthBook** and **PostHog** providers and **Spring / Spring Boot 3 & 4** integration.
 We never reimplement flag engines; we adapt them.
 
-- Group: `io.github.kdanzoff` — base package: `io.github.kdanzoff.togglebox`
-- Artifacts: `togglebox-core`, `togglebox-openfeature`, `togglebox-provider-growthbook`, `togglebox-provider-posthog`, `togglebox-spring`, `togglebox-spring-boot-{3,4}-{autoconfigure,starter}`
+- Naming: project **Tally**; GitHub repo `kdanzoff/tally-feature-flags` (`kdanzoff/tally` is an unrelated repo — never touch it); Maven artifacts `tallyff-*`; packages `io.github.kdanzoff.tally`; config prefix `tally.*`
+- Group: `io.github.kdanzoff` — base package: `io.github.kdanzoff.tally`
+- Artifacts: `tallyff-core`, `tallyff-openfeature`, `tallyff-provider-growthbook`, `tallyff-provider-posthog`, `tallyff-spring`, `tallyff-spring-boot-{3,4}-{autoconfigure,starter}`
 - Java/Kotlin toolchain 21, Gradle Kotlin DSL, version catalog `gradle/libs.versions.toml` (no dynamic versions; no JitPack, with ONE approved exception: the GrowthBook Java SDK, `compileOnly` + `exclusiveContent`, see `docs/adr/0001-feasibility.md`)
-- Config property prefix: `togglebox.*` (the spec's `switchkit` is a leftover placeholder name)
+- Config property prefix: `tally.*` (the spec's `switchkit` is a leftover placeholder name)
 
 ## Architecture rules (non-negotiable)
 

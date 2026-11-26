@@ -73,13 +73,13 @@ jobs:
         env:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
-          url="https://repo1.maven.org/maven2/io/github/kdanzoff/togglebox-core/${VERSION}/togglebox-core-${VERSION}.pom"
+          url="https://repo1.maven.org/maven2/io/github/kdanzoff/tallyff-core/${VERSION}/tallyff-core-${VERSION}.pom"
           # Central sync can lag after publishing; poll up to ~20 minutes, then only warn.
           for _ in $(seq 1 40); do
             if curl -fsSI "$url" >/dev/null; then
-              echo "Found togglebox-core ${VERSION} on Maven Central"
+              echo "Found tallyff-core ${VERSION} on Maven Central"
               exit 0
             fi
             sleep 30
           done
-          echo "::warning::togglebox-core ${VERSION} not yet visible on Maven Central; check the Central Portal deployment"
+          echo "::warning::tallyff-core ${VERSION} not yet visible on Maven Central; check the Central Portal deployment"

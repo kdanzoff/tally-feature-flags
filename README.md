@@ -1,4 +1,4 @@
-# Togglebox
+# Tally
 
 Unified Kotlin/JVM API for feature-flag evaluation, built on OpenFeature Java, with GrowthBook and PostHog providers and Spring / Spring Boot integration.
 
@@ -9,7 +9,7 @@ Contributors and AI agents: read [`AGENTS.md`](AGENTS.md).
 ## Coordinates
 
 ```
-io.github.kdanzoff:togglebox-core:<version>
+io.github.kdanzoff:tallyff-core:<version>
 ```
 
 Not yet released: no version is available on Maven Central. Licensed under Apache-2.0 (see [`LICENSE`](LICENSE)).

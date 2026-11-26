@@ -14,7 +14,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "togglebox"
+rootProject.name = "tally"
 
 include(
     ":core",

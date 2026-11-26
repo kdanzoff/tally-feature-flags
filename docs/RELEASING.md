@@ -7,7 +7,7 @@ Each epic is one minor version (E1 = `0.1.0`, E2 = `0.2.0`, ...). `develop` carr
 1. Epic done: open a PR `integration-NN-slug` -> `develop` and merge it.
 2. On a clean, up-to-date `develop`: `scripts/prepare-release.sh X.Y.0`. It validates SemVer and the tree, sets `version=X.Y.0` in `gradle.properties` and creates the commit `chore(release): X.Y.0`. It does not push.
 3. `git push origin develop`, then open a PR `develop` -> `main`. The `Release dry run` workflow checks the version is not a SNAPSHOT and runs `./gradlew publishToMavenLocal`.
-4. Merge the PR. The `Release` workflow (environment `release`, may require approval) guards against SNAPSHOT versions and existing tags, runs `./gradlew build`, then `./gradlew publishAndReleaseToMavenCentral`, creates the tag `vX.Y.Z` and a GitHub Release with generated notes, and finally polls Maven Central for `togglebox-core`.
+4. Merge the PR. The `Release` workflow (environment `release`, may require approval) guards against SNAPSHOT versions and existing tags, runs `./gradlew build`, then `./gradlew publishAndReleaseToMavenCentral`, creates the tag `vX.Y.Z` and a GitHub Release with generated notes, and finally polls Maven Central for `tallyff-core`.
 5. After success, on `develop` (merge `main` back first if needed): `scripts/next-snapshot.sh X.(Y+1).0` creates `chore(release): start X.(Y+1).0-SNAPSHOT`; push it.
 
 Fixes after a release use patch versions (`X.Y.1`) via the same flow.
@@ -48,7 +48,7 @@ Never commit key material (`*.gpg` and `*.asc` are git-ignored).
 
 ## Local check
 
-`./gradlew publishToMavenLocal` produces artifacts `io.github.kdanzoff:togglebox-<module>:<version>` in `~/.m2` without any secrets. Remove them from `~/.m2/repository/io/github/kdanzoff` afterwards if desired.
+`./gradlew publishToMavenLocal` produces artifacts `io.github.kdanzoff:tally-<module>:<version>` in `~/.m2` without any secrets. Remove them from `~/.m2/repository/io/github/kdanzoff` afterwards if desired.
 
 ## Troubleshooting
 

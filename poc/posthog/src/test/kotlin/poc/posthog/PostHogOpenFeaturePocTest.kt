@@ -65,7 +65,7 @@ class PostHogOpenFeaturePocTest {
         return api.getClient(domain)
     }
 
-    private fun uniqueDomain() = "togglebox-poc-" + UUID.randomUUID()
+    private fun uniqueDomain() = "tally-poc-" + UUID.randomUUID()
 
     private fun ctx(
         key: String?,
@@ -326,7 +326,7 @@ class PostHogOpenFeaturePocTest {
         val closedEval = a.getStringDetails("tenant", "dflt", ctx("u2"))
         println("POC after closing client: value=${closedEval.value} errorCode=${closedEval.errorCode} msg=${closedEval.errorMessage}")
         // OBSERVED (posthog-server 2.24.2): close() stops the queue/poller but evaluateFlags still works
-        // remotely, so Togglebox must enforce its own CLOSED state; the SDK will not fail evaluations.
+        // remotely, so Tally must enforce its own CLOSED state; the SDK will not fail evaluations.
         assertTrue(closedEval.value == "dflt" || closedEval.value == "t:A")
         assertEquals("t:B", b.getStringValue("tenant", "d", ctx("u3")))
 

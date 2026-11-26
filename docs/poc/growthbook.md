@@ -133,7 +133,7 @@ no statics. Context mapping: `targetingKey` -> attribute `id` (overrides an `id`
 
 | Risk | Severity | Mitigation |
 |---|---|---|
-| Java SDK only on JitPack: consumers of `togglebox-provider-growthbook` on Central cannot resolve it transitively without adding JitPack; conflicts with the project rule "no JitPack" | **High** (policy) | See Recommendation, needs maintainer decision |
+| Java SDK only on JitPack: consumers of `tallyff-provider-growthbook` on Central cannot resolve it transitively without adding JitPack; conflicts with the project rule "no JitPack" | **High** (policy) | See Recommendation, needs maintainer decision |
 | SDK maintenance/stability: fast release cadence (0.11.2 -> 0.13.0 in 5 weeks), 0.x versioning, 22 open issues, 18 stars; API (`UserContext`, `GrowthBookClient`) changed over time; some classes marked INTERNAL | Medium | Pin exact version, contract tests, adapter isolates the SDK |
 | Heavy transitive tree (guava, okhttp 5, commons-math3) | Low/Medium | `implementation` scope in the provider module, document |
 | No init timeout, 15 s dead-host init | Low | Wrap with `initializeAsync().get(t)` and cancel |
@@ -146,7 +146,7 @@ no statics. Context mapping: `targetingKey` -> attribute `id` (overrides an `id`
 1. **GO** for GrowthBook in E5 using `GrowthBookClient` + `UserContext` behind our own OpenFeature Java provider (domain-scoped, owned client, idempotent shutdown).
    Never use the legacy `GrowthBook` class and never the Kotlin provider.
 2. **Condition 1 (maintainer decision, blocking E5 design, not E3/E4):** how to ship a Central artifact whose upstream SDK is JitPack-only. Options:
-   a. declare `growthbook-sdk-java` `compileOnly` in `togglebox-provider-growthbook` and require the user to add the JitPack repo plus the dependency (documented; the module still publishes cleanly to Central; matches the optional-integration pattern);
+   a. declare `growthbook-sdk-java` `compileOnly` in `tallyff-provider-growthbook` and require the user to add the JitPack repo plus the dependency (documented; the module still publishes cleanly to Central; matches the optional-integration pattern);
    b. depend on it normally and document the JitPack requirement (breaks transitive resolution for users without JitPack; conflicts with AGENTS.md);
    c. ask GrowthBook to publish to Central (open an upstream issue; the Kotlin SDK already is on Central);
    d. vendor/shade (MIT) a pinned copy: heavy maintenance. I recommend (a) now plus (c) in parallel. If none is acceptable, GrowthBook ships as "not on Central" or is dropped: the existing STATUS rule applies (E5 ships PostHog only).
