@@ -1,4 +1,4 @@
-# Contributing to Togglebox
+# Contributing to Tally
 
 Thanks for contributing. Humans and AI agents alike should read [`AGENTS.md`](AGENTS.md) for the architecture rules and definition of done, and [`docs/PLAN.md`](docs/PLAN.md) for the delivery plan and epic order.
 

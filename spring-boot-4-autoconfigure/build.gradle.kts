@@ -1,6 +1,6 @@
 plugins {
-    id("togglebox.library-conventions")
-    id("togglebox.publish-conventions")
+    id("tally.library-conventions")
+    id("tally.publish-conventions")
 }
 
 dependencies {

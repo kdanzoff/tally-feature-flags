@@ -1,6 +1,6 @@
 # E3 — Core design (decisions)
 
-Module `core`, base package `io.github.kdanzoff.togglebox.core`. Layout follows spec §4:
+Module `core`, base package `io.github.kdanzoff.tally.core`. Layout follows spec §4:
 `domain/{model,value,exception}`, `application/{api,port,service}`, `configuration/`.
 Kotlin stdlib only. Explicit API strict. No logging, no SDK, no Spring. Tests: kotlin-test + JUnit 5, hand-written fakes (MockK only if truly needed).
 
@@ -19,8 +19,8 @@ Kotlin stdlib only. Explicit API strict. No logging, no SDK, no Spring. Tests: k
 | C9 | `FeatureEvaluationService(port, defaultContext: FeatureContext = EMPTY) : FeatureToggle`. Constructor injection only. Per call: merge defaultContext + invocation context; delegate to the port; if port throws `FeatureProviderException` → return caller default (preserve nothing else, no logging in core). Other exceptions propagate (no blanket catch). |
 | C10 | `FeatureToggleRuntime` per spec §9 plus `val state: RuntimeState`. `enum RuntimeState {CREATED, INITIALIZING, READY, CLOSING, CLOSED}`. Public helper `RuntimeLifecycle` (thread-safe, AtomicReference-based): `beginInitialize()`, `markReady()`, `markInitializationFailed()`, `beginClose(): Boolean` (returns false if already closing/closed → idempotent close), `markClosed()`, `requireReady()`. Illegal transitions throw `FeatureToggleStateException`. `initialize()` called twice: second call is a no-op when READY, throws if CLOSED/CLOSING. Failed initialization: the runtime releases its resources, moves to CLOSED and throws `FeatureToggleInitializationException` (no extra FAILED state). |
 | C11 | **Evaluation outside READY**: a helper decorator `ReadyGuardedFeatureToggle(delegate, lifecycle)` (service package) returns the caller default when state != READY (SDKs keep evaluating after close — E2 finding; we enforce CLOSED ourselves). |
-| C12 | `configuration/`: `FeatureToggleConfiguration(domain: String, defaultContext: FeatureContext = EMPTY, initialization: InitializationSettings = InitializationSettings())`; `InitializationSettings(failFast: Boolean = true, timeout: java.time.Duration = 10s)`. Domain: non-blank, ≤ 128, `[A-Za-z0-9._-]+` else `FeatureToggleInitializationException`. Mirrors spec §12 `togglebox.*` keys. |
-| C13 | ArchUnit (`com.tngtech.archunit:archunit-junit5`, verify version on Central) test in `core/src/test`: classes in `io.github.kdanzoff.togglebox.core..` may only depend on `java..`, `kotlin..` and themselves; `domain..` must not depend on `application..` or `configuration..`; no cycles between `domain`, `application`, `configuration`; nothing depends on `org.springframework..`, `dev.openfeature..`, `io.growthbook..`, `com.posthog..`, `org.slf4j..`. |
+| C12 | `configuration/`: `FeatureToggleConfiguration(domain: String, defaultContext: FeatureContext = EMPTY, initialization: InitializationSettings = InitializationSettings())`; `InitializationSettings(failFast: Boolean = true, timeout: java.time.Duration = 10s)`. Domain: non-blank, ≤ 128, `[A-Za-z0-9._-]+` else `FeatureToggleInitializationException`. Mirrors spec §12 `tally.*` keys. |
+| C13 | ArchUnit (`com.tngtech.archunit:archunit-junit5`, verify version on Central) test in `core/src/test`: classes in `io.github.kdanzoff.tally.core..` may only depend on `java..`, `kotlin..` and themselves; `domain..` must not depend on `application..` or `configuration..`; no cycles between `domain`, `application`, `configuration`; nothing depends on `org.springframework..`, `dev.openfeature..`, `io.growthbook..`, `com.posthog..`, `org.slf4j..`. |
 
 ## Out of scope for E3
 OpenFeature types, composition factory (E5), Spring, logging, evaluation details/metrics API.

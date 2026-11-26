@@ -1,7 +1,7 @@
 import java.security.MessageDigest
 
 plugins {
-    id("togglebox.sample-conventions")
+    id("tally.sample-conventions")
 }
 
 // Throwaway feasibility POC (epic E2, issues #19-#21). Never published.

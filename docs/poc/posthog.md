@@ -13,7 +13,7 @@ is safe under concurrent per-invocation contexts, and its `shutdown()` does NOT 
 from source and by test). GO, with the conditions below (all are adapter-level work, none blocks Core).
 
 Conditions:
-1. Togglebox must own and close the `PostHogInterface` client itself (`close()`), and enforce its own CLOSED state: after
+1. Tally must own and close the `PostHogInterface` client itself (`close()`), and enforce its own CLOSED state: after
    `client.close()` the SDK still evaluates remotely (observed), so the provider will not start failing by itself.
 2. Provider is young (0.1.x, first release weeks before this POC) and pins `posthog-server:2.24.2`; the latest is 2.28.0
    (tests pass with 2.28.0 forced). Pin versions explicitly, track upgrades.
@@ -85,11 +85,11 @@ cache (default 1000 entries, 5 min, keyed by distinctId+groups+person props+grou
 ## 4. Lifecycle: what is global (from OpenFeature Java SDK 1.23.0 sources)
 
 - `OpenFeatureAPI.getInstance()` is a process-wide singleton: providers per domain, default provider, API hooks, global evaluation context, event handlers, transaction context propagator.
-- `OpenFeatureAPI.shutdown()` on the singleton shuts down **every** provider (all domains and the default), clears hooks, resets the global context and event handlers. Never call it from a Togglebox runtime close.
+- `OpenFeatureAPI.shutdown()` on the singleton shuts down **every** provider (all domains and the default), clears hooks, resets the global context and event handlers. Never call it from a Tally runtime close.
 - There is **no per-domain unbind/clear API**. `setProvider(domain, other)` replaces and shuts down the old provider (for PostHog: a no-op). A domain therefore stays registered until JVM exit or until rebinding it (our POC rebinds to `NoOpProvider`). Provider instances are tracked in a static weak registry (spec 1.8.4: a provider instance must not be bound to two API instances).
 - `OpenFeatureAPI.createIsolated()` (public, marked experimental/"subject to change" in 1.23.0) returns a fully isolated API (providers, hooks, context, events). `shutdown()` on it affects only that instance. This is the cleanest answer to spec §7.1 but is experimental; alternative is unique domain + explicit client close + rebind to NoOp.
 - The spec §7.1 rule "never replace the default provider / no global shutdown" is satisfiable: all tests use UUID domains, only call `shutdown()` on isolated instances, cleanup rebinds only our domains.
-- Closing the PostHog client is the only way to release PostHog resources (queue thread, poller, OkHttp dispatcher). After `close()` the SDK still answers `evaluateFlags` remotely (observed: value still returned), so Togglebox must gate evaluations by its own runtime state.
+- Closing the PostHog client is the only way to release PostHog resources (queue thread, poller, OkHttp dispatcher). After `close()` the SDK still answers `evaluateFlags` remotely (observed: value still returned), so Tally must gate evaluations by its own runtime state.
 - PostHog SDK has static mutable state worth knowing: `PostHogStateless.projectTokens` (non-synchronized set, only produces a warning log "already has a PostHog instance" if two clients share a token) and the optional uncaught-exception handler (process-wide, off by default; keep `captureUncaughtExceptions=false`).
 
 ## 5. Deviations from the spec

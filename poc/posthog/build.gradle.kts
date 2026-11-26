@@ -1,5 +1,5 @@
 plugins {
-    id("togglebox.sample-conventions")
+    id("tally.sample-conventions")
 }
 
 // Throwaway feasibility POC (epic E2). Never published. Versions are pinned inline on purpose:

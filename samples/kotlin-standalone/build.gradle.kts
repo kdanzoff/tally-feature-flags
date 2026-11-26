@@ -1,3 +1,3 @@
 plugins {
-    id("togglebox.sample-conventions")
+    id("tally.sample-conventions")
 }

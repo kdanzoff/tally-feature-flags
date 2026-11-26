@@ -1,4 +1,4 @@
-# Togglebox — Understanding & Delivery Plan
+# Tally — Understanding & Delivery Plan
 
 Source: `docs/specs/SPECS.md` (written with ChatGPT/Codex in mind; adapted here).
 
@@ -19,8 +19,8 @@ Key risk: **GrowthBook**. Its SDK is stateful (`setAttributes` then `feature`), 
 
 | # | Decision |
 |---|---|
-| D1 | Group `io.github.kdanzoff`, base package `io.github.kdanzoff.togglebox`, artifacts prefixed `togglebox-`. |
-| D2 | Config prefix is `togglebox.*` (spec's `switchkit` is a placeholder name). |
+| D1 | Group `io.github.kdanzoff`, base package `io.github.kdanzoff.tally`, artifacts prefixed `tally-`. |
+| D2 | Config prefix is `tally.*` (spec's `switchkit` is a placeholder name). |
 | D3 | Spec §2.3 `FeatureEvaluationOptions.defaultOnError` overlaps §10 "caller default is authoritative". To be resolved in the Core epic; default position: drop it unless a real use case appears (spec: "no unnecessary abstractions"). |
 | D4 | The spec lists publication last; the release pipeline is part of E1 since every `develop → main` merge is a release. |
 | D5 | Spec §19 "wait for validation between phases" is honoured at epic boundaries (PR `integration-* → develop`). |

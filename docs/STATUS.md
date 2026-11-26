@@ -1,15 +1,16 @@
 # STATUS — read this first
 
 Handoff file for any agent/model picking up the work. Keep it short and **update it in the same commit as the work**.
-Tasks and acceptance criteria live in GitHub issues (`kdanzoff/togglebox`); this file only says where we are.
+Tasks and acceptance criteria live in GitHub issues (`kdanzoff/tally-feature-flags`); this file only says where we are.
 
 _Last updated: 2026-11-26_
 
 ## Where we are
 
-- **Current epic:** E3 — Domain & Core → minor `0.3.0` (issue #3). E1/E2 merged; tags `v0.1.0`, `v0.2.0` are tag-only (no Central release).
-- **Branch:** `integration-03-core`. Core implemented per `docs/design/e3-core.md` (42 tests, ArchUnit, runtime classpath = kotlin-stdlib only).
-- **Next action:** merge E3 PR, tag `v0.3.0`, then the maintainer-requested **rename togglebox → tally** (repo, packages, artifacts, `tally.*`), then E4 (`integration-04-openfeature`).
+- **Project name: Tally.** GitHub repo `kdanzoff/tally-feature-flags` (renamed from togglebox; `kdanzoff/tally` is an unrelated repo, never touch it). Maven artifacts `io.github.kdanzoff:tallyff-*`, packages `io.github.kdanzoff.tally`, config prefix `tally.*`. Local working dir is still `/data/teebo/Projects/Togglebox`.
+- **Done & merged:** E1 (v0.1.0), E2 (v0.2.0), E3 core (v0.3.0), rename (v0.3.1). All tags are tag-only (no Central release; maintainer says when).
+- **Next epic:** E4 — OpenFeature adapter → `0.4.0` (issue #4), branch `integration-04-openfeature`.
+- Decisions to apply in E4 are in `docs/adr/0001-feasibility.md` (conditions table) and `docs/design/e3-core.md`.
 
 ## GATE result
 
@@ -18,7 +19,7 @@ _Last updated: 2026-11-26_
 ## E2 findings that impact later epics
 
 - Run Gradle on **JDK 21** (`JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64`): detekt 1.23.8 cannot parse JDK 25's version string (hits as soon as a module has Kotlin sources).
-- PostHog provider `posthog-server-openfeature:0.1.3` shutdown does NOT close the PostHog client; Togglebox must close it. Numbers are only readable from variant keys; payload must be object/array.
+- PostHog provider `posthog-server-openfeature:0.1.3` shutdown does NOT close the PostHog client; Tally must close it. Numbers are only readable from variant keys; payload must be object/array.
 - OpenFeature Java 1.23.0: no per-domain unbind; `OpenFeatureAPI.createIsolated()` exists but is experimental → E4 decision.
 - Override `FeatureProvider.initialize(ctx, domain)`, not the deprecated `initialize(ctx)` (warnings-as-errors).
 - GrowthBook numbers arrive as `Double` (erased); provider converts. Init has no timeout option (use `initializeAsync().get(timeout)`).
@@ -46,7 +47,7 @@ The maintainer will say when to do a real release. At that point the tag must be
 
 ## CI / GitHub Actions policy (temporary)
 
-GitHub Actions credits are exhausted, so **all workflows are disabled** (Actions tab → workflow → Disable, or API `PUT /repos/kdanzoff/togglebox/actions/workflows/{id}/disable`).
+GitHub Actions credits are exhausted, so **all workflows are disabled** (Actions tab → workflow → Disable, or API `PUT /repos/kdanzoff/tally-feature-flags/actions/workflows/{id}/disable`).
 Triggers were reduced: `ci.yml` runs on push to `develop` (i.e. when an epic is merged) + manual; `commit-lint` and `release-dry-run` only on PRs into `main`; `release.yml` on push to `main`.
 Until re-enabled, verify locally with `./gradlew build --no-daemon` before merging. **When credits are available: re-enable the workflows** (and consider making the repo public, where runners are free).
 
@@ -55,5 +56,5 @@ Until re-enabled, verify locally with `./gradlew build --no-daemon` before mergi
 - `gh` CLI is not installed: use the GitHub REST API with `curl`/Python. Token is in `~/.gh-token` (path outside the repo). **Never write it to a file, a git remote URL or logs**; for git push use `git -c http.extraheader="Authorization: Basic <base64 user:token>"` built in memory.
 - No system Gradle; the wrapper is generated from a downloaded, checksum-verified distribution (in the session scratchpad, not in the repo).
 - Machine JDK is 25; project toolchain is 21. Pinned: Gradle 9.9.2, Kotlin 2.4.21, JUnit 5.14.4, detekt 1.23.8, ktlint-gradle 14.2.0 (plugin resolution also uses the Gradle plugin portal).
-- Artifact ids: project names are `core`, `openfeature`...; the `togglebox-` prefix is applied by `togglebox.publish-conventions`.
-- Spec says `switchkit` for config prefix: we use `togglebox`.
+- Artifact ids: project names are `core`, `openfeature`...; the `tally-` prefix is applied by `tally.publish-conventions`.
+- Spec says `switchkit` for config prefix: we use `tally`.

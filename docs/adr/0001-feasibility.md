@@ -35,7 +35,7 @@ The spec/AGENTS rule "no JitPack" is relaxed for **one artifact only**:
 3. **Users who want GrowthBook add JitPack and the SDK themselves** (documented in E7 docs and the module README; `provider-growthbook` fails with a clear `FeatureToggleInitializationException` if the SDK is absent from the classpath).
 4. The jar is checksum-pinned (sha256 verification, as in the POC) so a moved tag cannot silently change the build.
 5. We ask upstream to publish the Java SDK on Maven Central; when they do, switch to a normal dependency and remove the exception.
-6. PostHog is unaffected and stays Central-only. The `togglebox-provider-posthog` and core stay free of JitPack.
+6. PostHog is unaffected and stays Central-only. The `tallyff-provider-posthog` and core stay free of JitPack.
 
 ## Conditions carried into the next epics
 
@@ -43,7 +43,7 @@ The spec/AGENTS rule "no JitPack" is relaxed for **one artifact only**:
 |---|---|
 | E3 Core | Run Gradle on JDK 21 (detekt 1.23.8 cannot parse JDK 25). Lifecycle must enforce its own CLOSED state: SDKs keep evaluating after `close()`. |
 | E4 OpenFeature | One domain per runtime. OpenFeature Java 1.23.0 has no per-domain unbind; decide between `OpenFeatureAPI.createIsolated()` (experimental) and tolerating registered domains. Never global `shutdown()`. Override `initialize(ctx, domain)`, not the deprecated overload (warnings are errors). |
-| E5 Providers | PostHog: Togglebox owns and closes the `PostHog` client (provider shutdown does not). Numbers readable only from variant keys; object payloads only object/array; transport failure surfaces as `FLAG_NOT_FOUND`. GrowthBook: numbers arrive as `Double` (convert), init has no timeout (use `initializeAsync().get(timeout)`), SDK documents concurrency as "still being refined" → keep the concurrency suite mandatory. |
+| E5 Providers | PostHog: Tally owns and closes the `PostHog` client (provider shutdown does not). Numbers readable only from variant keys; object payloads only object/array; transport failure surfaces as `FLAG_NOT_FOUND`. GrowthBook: numbers arrive as `Double` (convert), init has no timeout (use `initializeAsync().get(timeout)`), SDK documents concurrency as "still being refined" → keep the concurrency suite mandatory. |
 | E5 contract tests | Document vendor deviations (types, error codes) instead of hiding them. |
 | E7 Docs | Document the JitPack requirement for GrowthBook users and the numeric-flag caveat for PostHog. |
 
