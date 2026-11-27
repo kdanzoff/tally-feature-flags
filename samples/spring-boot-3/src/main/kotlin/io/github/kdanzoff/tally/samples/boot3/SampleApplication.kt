@@ -3,6 +3,7 @@ package io.github.kdanzoff.tally.samples.boot3
 import io.github.kdanzoff.tally.core.application.api.FeatureToggle
 import io.github.kdanzoff.tally.core.domain.model.FeatureContext
 import io.github.kdanzoff.tally.core.domain.model.FeatureKey
+import org.springframework.beans.factory.getBean
 import org.springframework.boot.SpringApplication
 import org.springframework.boot.autoconfigure.SpringBootApplication
 import org.springframework.stereotype.Service
@@ -21,6 +22,6 @@ class SampleApplication
 
 fun main() {
     SpringApplication.run(SampleApplication::class.java).use { ctx ->
-        println("new-checkout enabled: ${ctx.getBean(CheckoutService::class.java).newCheckoutEnabled("user-42")}")
+        println("new-checkout enabled: ${ctx.getBean<CheckoutService>().newCheckoutEnabled("user-42")}")
     }
 }

@@ -1,6 +1,7 @@
 plugins {
     id("tally.sample-conventions")
     application
+    kotlin("plugin.spring")
 }
 
 // Sample only: depends on project modules, never published. Boot 3 via its BOM; PostHog is the demo provider.
@@ -11,6 +12,7 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter")
 
     testImplementation(libs.boot3.test)
+    testImplementation(kotlin("test"))
 }
 
 application {
