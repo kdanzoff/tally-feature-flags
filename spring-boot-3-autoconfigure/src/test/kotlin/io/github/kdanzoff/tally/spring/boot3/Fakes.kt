@@ -20,6 +20,10 @@ class FakeConfig : ProviderConfiguration
 class FakeOpenFeatureProvider : FeatureProvider {
     override fun getMetadata(): Metadata = Metadata { "fake" }
 
+    /** The evaluation context of the last boolean evaluation. */
+    @Volatile
+    var lastContext: EvaluationContext? = null
+
     private fun <T : Any> resolved(value: T) =
         ProviderEvaluation
             .builder<T>()
@@ -31,7 +35,10 @@ class FakeOpenFeatureProvider : FeatureProvider {
         key: String,
         default: Boolean,
         ctx: EvaluationContext?,
-    ) = resolved(true)
+    ): ProviderEvaluation<Boolean> {
+        lastContext = ctx
+        return resolved(true)
+    }
 
     override fun getStringEvaluation(
         key: String,
@@ -62,6 +69,9 @@ class FakeManaged : OpenFeatureManagedProvider {
     override val featureProvider: FeatureProvider = FakeOpenFeatureProvider()
     override val providerId: String = "fake"
     val closes = AtomicInteger()
+
+    /** The wrapped fake OpenFeature provider. */
+    val provider: FakeOpenFeatureProvider get() = featureProvider as FakeOpenFeatureProvider
 
     override fun close() {
         closes.incrementAndGet()

@@ -36,14 +36,14 @@
     {
       "name": "tally.initialization.timeout",
       "type": "java.time.Duration",
-      "description": "Maximum time to wait for initialization.",
+      "description": "Maximum time to wait for initialization. When unset the core default (10s) applies.",
       "sourceType": "io.github.kdanzoff.tally.spring.boot3.TallyProperties",
       "defaultValue": "10s"
     },
     {
       "name": "tally.context.attributes",
       "type": "java.util.Map<java.lang.String,java.lang.Object>",
-      "description": "Default targeting attributes merged under every invocation context.",
+      "description": "Default targeting attributes merged under every invocation context. Values may be strings, booleans, numbers, lists or nested maps.",
       "sourceType": "io.github.kdanzoff.tally.spring.boot3.TallyProperties"
     },
     {
@@ -111,10 +111,12 @@
       "name": "tally.provider",
       "values": [
         {
-          "value": "growthbook"
+          "value": "growthbook",
+          "description": "GrowthBook (module tallyff-provider-growthbook, plus the GrowthBook Java SDK)."
         },
         {
-          "value": "posthog"
+          "value": "posthog",
+          "description": "PostHog (module tallyff-provider-posthog)."
         }
       ]
     }

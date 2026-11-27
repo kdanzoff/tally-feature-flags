@@ -4,100 +4,99 @@ import org.springframework.boot.context.properties.ConfigurationProperties
 import java.time.Duration
 
 /**
- * `tally.*` configuration properties (JavaBean binding, so no `kotlin-reflect` is needed at runtime).
+ * `tally.*` configuration properties. Plain mutable beans (JavaBean binding): no kotlin-reflect is needed. Secrets are
+ * redacted in every `toString`.
  *
- * Defaults mirror the core and provider configuration classes. Only the settings of the selected [provider] are used; the
- * other provider's block is ignored. Secrets (`client-key`, `decryption-key`, `project-api-key`) are redacted by every
- * `toString` and never appear in failure messages.
+ * Optional provider settings are `null` when unset; `null` means "use the provider configuration's own default", so the
+ * defaults can never drift from the provider modules.
  */
 @ConfigurationProperties(prefix = "tally")
 public class TallyProperties {
-    /** Master switch: when `false` no Tally bean is registered. */
+    /** Master switch. When `false` nothing is registered. */
     public var enabled: Boolean = true
 
-    /** Selected provider: `growthbook` or `posthog`. Required unless the application defines a `ProviderConfiguration` bean. */
+    /** Provider to use: `growthbook` or `posthog`. Required while Tally is enabled (unless you define your own beans). */
     public var provider: String? = null
 
-    /** Unique OpenFeature domain of this runtime (1..128 characters of `[A-Za-z0-9._-]`). Required. */
+    /** Unique OpenFeature domain of this runtime (1..128 characters of `[A-Za-z0-9._-]`). */
     public var domain: String? = null
 
     /** Start-up behaviour. */
     public val initialization: Initialization = Initialization()
 
-    /** Default evaluation context. */
+    /** Base evaluation context. */
     public val context: Context = Context()
 
-    /** GrowthBook settings (used when `tally.provider=growthbook`). */
+    /** GrowthBook settings (used only when `tally.provider=growthbook`). */
     public val growthbook: GrowthBook = GrowthBook()
 
-    /** PostHog settings (used when `tally.provider=posthog`). */
+    /** PostHog settings (used only when `tally.provider=posthog`). */
     public val posthog: PostHog = PostHog()
 
     override fun toString(): String = "TallyProperties(enabled=$enabled, provider=$provider, domain=$domain)"
 
     /** Start-up behaviour. */
     public class Initialization {
-        /** Whether a failed initialization aborts the application context (default `true`). */
+        /** Whether a failed initialization aborts the application context. */
         public var failFast: Boolean = true
 
         /** Maximum time to wait for initialization. */
-        public var timeout: Duration = Duration.ofSeconds(DEFAULT_TIMEOUT_SECONDS)
+        public var timeout: Duration? = null
 
         override fun toString(): String = "Initialization(failFast=$failFast, timeout=$timeout)"
-
-        private companion object {
-            const val DEFAULT_TIMEOUT_SECONDS: Long = 10
-        }
     }
 
-    /** Default evaluation context. */
+    /** Base evaluation context. */
     public class Context {
-        /** Attributes merged under every invocation context (values are not printed by `toString`). */
-        public var attributes: MutableMap<String, String> = LinkedHashMap()
+        /** Default targeting attributes merged under every invocation context. */
+        public val attributes: MutableMap<String, Any> = LinkedHashMap()
 
+        /** Never prints attribute names or values. */
         override fun toString(): String = "Context(attributes=${attributes.size})"
     }
 
     /** GrowthBook settings. */
     public class GrowthBook {
-        /** SDK client key (secret). */
+        /** GrowthBook SDK client key (secret). */
         public var clientKey: String? = null
 
-        /** GrowthBook CDN / API base URL; `null` keeps the provider default. */
+        /** Base URL of the GrowthBook CDN / API. Default: the GrowthBook cloud CDN. */
         public var apiHost: String? = null
 
-        /** Key for encrypted feature payloads (secret); `null` when not encrypted. */
+        /** Key for encrypted feature payloads (secret). */
         public var decryptionKey: String? = null
 
-        /** Background refresh interval; `null` keeps the provider default. */
+        /** Background refresh interval. Default: 60s. */
         public var refreshInterval: Duration? = null
 
-        /** Bound for the initial feature fetch; `null` keeps the provider default. */
+        /** Bound for the initial feature fetch. Default: 10s. */
         public var requestTimeout: Duration? = null
 
         override fun toString(): String =
-            "GrowthBook(clientKey=${redacted(clientKey)}, apiHost=$apiHost, decryptionKey=${redacted(decryptionKey)}, " +
+            "GrowthBook(clientKey=${redact(clientKey)}, apiHost=$apiHost, decryptionKey=${redact(decryptionKey)}, " +
                 "refreshInterval=$refreshInterval, requestTimeout=$requestTimeout)"
     }
 
     /** PostHog settings. */
     public class PostHog {
-        /** Project API key (secret). */
+        /** PostHog project API key (secret). */
         public var projectApiKey: String? = null
 
-        /** PostHog ingestion host; `null` keeps the provider default. */
+        /** PostHog ingestion host. Default: the PostHog US cloud. */
         public var host: String? = null
 
-        /** Distinct id used when the evaluation context has no targeting key; `null` returns the caller default. */
+        /** Distinct id used when an evaluation context has no targeting key. */
         public var defaultDistinctId: String? = null
 
         /** Whether PostHog captures a `$feature_flag_called` event per evaluation. */
         public var sendFeatureFlagEvents: Boolean = true
 
         override fun toString(): String =
-            "PostHog(projectApiKey=${redacted(projectApiKey)}, host=$host, " +
-                "defaultDistinctId=${redacted(defaultDistinctId)}, sendFeatureFlagEvents=$sendFeatureFlagEvents)"
+            "PostHog(projectApiKey=${redact(projectApiKey)}, host=$host, defaultDistinctId=${redact(defaultDistinctId)}, " +
+                "sendFeatureFlagEvents=$sendFeatureFlagEvents)"
+    }
+
+    private companion object {
+        fun redact(secret: String?): String = if (secret == null) "null" else "***"
     }
 }
-
-private fun redacted(value: String?): String = if (value == null) "null" else "<redacted>"

@@ -1,11 +1,13 @@
 package io.github.kdanzoff.tally.spring.boot3
 
+import dev.openfeature.sdk.EvaluationContext
 import io.github.kdanzoff.tally.core.application.api.FeatureToggle
 import io.github.kdanzoff.tally.core.application.api.FeatureToggleRuntime
 import io.github.kdanzoff.tally.core.application.api.RuntimeState
 import io.github.kdanzoff.tally.core.application.spi.ProviderConfiguration
 import io.github.kdanzoff.tally.core.configuration.FeatureToggleConfiguration
 import io.github.kdanzoff.tally.core.domain.exception.FeatureToggleInitializationException
+import io.github.kdanzoff.tally.core.domain.exception.InvalidFeatureContextException
 import io.github.kdanzoff.tally.core.domain.model.FeatureKey
 import io.github.kdanzoff.tally.openfeature.configuration.FeatureToggleRuntimeFactory
 import io.github.kdanzoff.tally.provider.growthbook.configuration.GrowthBookProviderConfiguration
@@ -14,9 +16,13 @@ import io.github.kdanzoff.tally.provider.posthog.configuration.PostHogProviderCo
 import io.github.kdanzoff.tally.provider.posthog.configuration.PostHogProviderFactory
 import org.springframework.boot.SpringBootVersion
 import org.springframework.boot.autoconfigure.AutoConfigurations
+import org.springframework.boot.env.YamlPropertySourceLoader
 import org.springframework.boot.test.context.FilteredClassLoader
 import org.springframework.boot.test.context.assertj.AssertableApplicationContext
 import org.springframework.boot.test.context.runner.ApplicationContextRunner
+import org.springframework.core.env.MapPropertySource
+import org.springframework.core.io.ByteArrayResource
+import java.util.Date
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -324,5 +330,102 @@ class TallyAutoConfigurationTest {
             "posthog.default-distinct-id",
             "posthog.send-feature-flag-events",
         ).forEach { assertTrue("\"tally.$it\"" in json, it) }
+    }
+
+    private fun ApplicationContextRunner.withYaml(yaml: String): ApplicationContextRunner =
+        withInitializer { ctx ->
+            YamlPropertySourceLoader()
+                .load("test-yaml", ByteArrayResource(yaml.trimIndent().toByteArray()))
+                .forEach { ctx.environment.propertySources.addFirst(it) }
+        }
+
+    private fun assertEvaluationContext(seen: EvaluationContext) {
+        assertEquals("gold", seen.getValue("tier").asString())
+        assertEquals(true, seen.getValue("beta").asBoolean())
+        assertEquals(42, seen.getValue("limit").asInteger())
+        assertEquals(1.5, seen.getValue("ratio").asDouble())
+        val geo = seen.getValue("geo").asStructure()
+        assertEquals("DE", geo.getValue("country").asString())
+        assertEquals(10115, geo.getValue("zip").asInteger())
+        assertEquals(
+            true,
+            geo
+                .getValue("flags")
+                .asStructure()
+                .getValue("vip")
+                .asBoolean(),
+        )
+        assertEquals(
+            listOf("admin", "dev"),
+            seen.getValue("roles").asList().map { it.asString() },
+        )
+    }
+
+    @Test
+    fun `yaml context attributes with nested maps lists numbers and booleans reach the evaluation context`() {
+        val factory = FakeFactory()
+        runner
+            .withFake(factory)
+            .withYaml(
+                """
+                tally:
+                  domain: boot3-attrs
+                  context:
+                    attributes:
+                      tier: gold
+                      beta: true
+                      limit: 42
+                      ratio: 1.5
+                      geo:
+                        country: DE
+                        zip: 10115
+                        flags:
+                          vip: true
+                      roles:
+                        - admin
+                        - dev
+                """,
+            ).run { ctx ->
+                assertTrue(ctx.startupFailure == null, "failure: ${ctx.startupFailure}")
+                val attributes = ctx.getBean(FeatureToggleConfiguration::class.java).defaultContext.attributes
+                assertEquals("gold", attributes["tier"])
+                assertEquals(true, attributes["beta"])
+                assertEquals(42, attributes["limit"])
+                assertEquals(1.5, attributes["ratio"])
+                assertEquals(mapOf("country" to "DE", "zip" to 10115, "flags" to mapOf("vip" to true)), attributes["geo"])
+                assertEquals(listOf("admin", "dev"), attributes["roles"])
+
+                assertTrue(ctx.getBean(FeatureToggle::class.java).isEnabled(flag, false))
+                assertEvaluationContext(
+                    assertNotNull(
+                        factory.created
+                            .single()
+                            .provider.lastContext,
+                    ),
+                )
+            }
+    }
+
+    @Test
+    fun `an unsupported yaml attribute type fails naming the path and never the value`() {
+        runner
+            .withFake()
+            .withInitializer { ctx ->
+                ctx.environment.propertySources.addFirst(
+                    MapPropertySource(
+                        "bad-attributes",
+                        mapOf(
+                            "tally.domain" to "boot3-bad-attr",
+                            "tally.context.attributes.outer.since" to Date(1_577_923_200_000L),
+                        ),
+                    ),
+                )
+            }.run { ctx ->
+                val failure = causes(ctx).filterIsInstance<FeatureToggleInitializationException>().first()
+                val message = failure.message.orEmpty()
+                assertTrue("tally.context.attributes" in message && "outer.since" in message, message)
+                assertFalse("2020" in message || "Jan" in message, message)
+                assertTrue(failure.cause is InvalidFeatureContextException)
+            }
     }
 }
