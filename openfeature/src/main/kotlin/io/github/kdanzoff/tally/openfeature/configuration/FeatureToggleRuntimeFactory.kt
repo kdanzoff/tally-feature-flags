@@ -32,25 +32,25 @@ public class FeatureToggleRuntimeFactory private constructor(
     /**
      * Creates an UNINITIALIZED runtime; call [FeatureToggleRuntime.initialize] (or let Spring do it) afterwards.
      *
-     * @throws FeatureToggleInitializationException if no factory is registered for the class of [provider] (the message
+     * @throws FeatureToggleInitializationException if no factory is registered for the class of [providerConfiguration] (the message
      *   names the class, never its content), if the registered factory fails, or if it does not produce an
      *   [OpenFeatureManagedProvider]. A provider that was already created is closed before the exception propagates.
      */
     public fun create(
         configuration: FeatureToggleConfiguration,
-        provider: ProviderConfiguration,
+        providerConfiguration: ProviderConfiguration,
     ): FeatureToggleRuntime {
-        val type = provider.javaClass
+        val type = providerConfiguration.javaClass
         val factory = factories[type] ?: throw unregistered(type)
-        val managed = createManaged(factory, provider)
+        val featureProvider = createManagedFeatureProvider(factory, providerConfiguration)
         return try {
-            OpenFeatureRuntime(configuration, requireOpenFeature(managed), api)
+            OpenFeatureRuntime(configuration, requireOpenFeature(featureProvider), api)
         } catch (
             @Suppress("TooGenericExceptionCaught") e: Exception,
         ) {
-            runCatching { managed.close() }.onFailure(e::addSuppressed)
+            runCatching { featureProvider.close() }.onFailure(e::addSuppressed)
             throw e as? FeatureToggleInitializationException
-                ?: FeatureToggleInitializationException("Could not create the runtime for provider '${managed.providerId}'", e)
+                ?: FeatureToggleInitializationException("Could not create the runtime for provider '${featureProvider.providerId}'", e)
         }
     }
 
@@ -66,13 +66,13 @@ public class FeatureToggleRuntimeFactory private constructor(
                 "Provider '${managed.providerId}' (${managed.javaClass.name}) is not an OpenFeatureManagedProvider",
             )
 
-    private fun createManaged(
+    private fun createManagedFeatureProvider(
         factory: FeatureProviderFactory<*>,
-        provider: ProviderConfiguration,
+        providerConfiguration: ProviderConfiguration,
     ): ManagedFeatureProvider =
         try {
             @Suppress("UNCHECKED_CAST") // safe: the registry key is the configuration class the factory was registered for
-            (factory as FeatureProviderFactory<ProviderConfiguration>).create(provider)
+            (factory as FeatureProviderFactory<ProviderConfiguration>).create(providerConfiguration)
         } catch (e: FeatureToggleInitializationException) {
             throw e
         } catch (

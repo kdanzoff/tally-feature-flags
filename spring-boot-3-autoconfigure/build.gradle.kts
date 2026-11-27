@@ -1,6 +1,7 @@
 plugins {
     id("tally.library-conventions")
     id("tally.publish-conventions")
+    kotlin("plugin.spring")
 }
 
 // Spring Boot 3.5.x auto-configuration. Boot and Spring are compileOnly (the application brings them); the Boot BOM only aligns
@@ -28,4 +29,5 @@ dependencies {
     testImplementation(project(":provider-growthbook"))
     testImplementation(testFixtures(project(":openfeature")))
     testImplementation(libs.archunit.junit5)
+    testImplementation(kotlin("test"))
 }

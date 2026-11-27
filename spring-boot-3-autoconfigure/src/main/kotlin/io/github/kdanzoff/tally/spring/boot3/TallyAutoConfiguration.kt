@@ -78,8 +78,8 @@ public class TallyAutoConfiguration {
     public fun tallyFeatureToggleRuntime(
         factory: FeatureToggleRuntimeFactory,
         configuration: FeatureToggleConfiguration,
-        provider: ProviderConfiguration,
-    ): FeatureToggleRuntime = factory.create(configuration, provider)
+        providerConfiguration: ProviderConfiguration,
+    ): FeatureToggleRuntime = factory.create(configuration, providerConfiguration)
 
     /** The evaluation entry point. */
     @Bean

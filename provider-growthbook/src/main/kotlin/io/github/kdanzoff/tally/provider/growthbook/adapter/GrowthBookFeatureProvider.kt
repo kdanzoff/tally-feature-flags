@@ -21,6 +21,7 @@ import java.util.concurrent.ExecutionException
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.TimeoutException
 import java.util.concurrent.atomic.AtomicBoolean
+import kotlin.math.round
 
 /**
  * OpenFeature Java [FeatureProvider] over ONE shared stateless [GrowthBookClient]. Internal: the SDK types never leave this module.
@@ -61,7 +62,7 @@ internal class GrowthBookFeatureProvider(
             try {
                 future.get(initializationTimeout.toMillis(), TimeUnit.MILLISECONDS)
             } catch (
-                @Suppress("SwallowedException") e: TimeoutException,
+                @Suppress("SwallowedException") _: TimeoutException,
             ) {
                 future.cancel(true)
                 fail(GeneralError("GrowthBook initialization timed out after $initializationTimeout"))
@@ -119,7 +120,7 @@ internal class GrowthBookFeatureProvider(
         key: String,
         default: Value,
         ctx: EvaluationContext?,
-    ): ProviderEvaluation<Value> = evaluate(key, default, ctx) { toValue(gson.toJsonTree(it)) }
+    ): ProviderEvaluation<Value> = evaluate(key, default, ctx) { gson.toJsonTree(it).toValue() }
 
     /** [convert] returns `null` when the raw SDK value does not have the requested type. */
     private fun <R : Any> evaluate(
@@ -131,7 +132,7 @@ internal class GrowthBookFeatureProvider(
         if (closed.get() || !ready) return error(default, ErrorCode.PROVIDER_NOT_READY, "provider not ready")
         return try {
             // The requested Class is not validated by the SDK and the value is erased anyway: ask for Any and convert ourselves.
-            val result = client.evalFeature(key, Any::class.java, toUserContext(ctx))
+            val result = client.evalFeature(key, Any::class.java, ctx.toUserContext())
             val raw: Any? = result.value
             val converted = raw?.let(convert)
             when {
@@ -152,7 +153,7 @@ internal class GrowthBookFeatureProvider(
         }
     }
 
-    private fun wholeInt(value: Double): Int? = value.takeIf { it == Math.rint(it) && it >= Int.MIN_VALUE && it <= Int.MAX_VALUE }?.toInt()
+    private fun wholeInt(value: Double): Int? = value.takeIf { it == round(it) && it >= Int.MIN_VALUE && it <= Int.MAX_VALUE }?.toInt()
 
     private fun reason(source: FeatureResultSource?): String =
         when (source) {
@@ -174,10 +175,10 @@ internal class GrowthBookFeatureProvider(
             .errorMessage(message)
             .build()
 
-    private fun toUserContext(ctx: EvaluationContext?): UserContext {
+    private fun EvaluationContext?.toUserContext(): UserContext {
         val attributes = JsonObject()
-        ctx?.asObjectMap()?.forEach { (name, value) -> attributes.add(name, gson.toJsonTree(plain(value))) }
-        ctx?.targetingKey?.let { attributes.addProperty(TARGETING_ATTRIBUTE, it) }
+        this?.asObjectMap()?.forEach { (name, value) -> attributes.add(name, gson.toJsonTree(plain(value))) }
+        this?.targetingKey?.let { attributes.addProperty(TARGETING_ATTRIBUTE, it) }
         return UserContext.builder().attributes(attributes).build()
     }
 
@@ -189,14 +190,14 @@ internal class GrowthBookFeatureProvider(
             else -> value
         }
 
-    private fun toValue(element: JsonElement): Value =
+    private fun JsonElement.toValue(): Value =
         when {
-            element.isJsonNull -> Value()
-            element.isJsonPrimitive && element.asJsonPrimitive.isBoolean -> Value(element.asBoolean)
-            element.isJsonPrimitive && element.asJsonPrimitive.isNumber -> Value(element.asDouble)
-            element.isJsonPrimitive -> Value(element.asString)
-            element.isJsonArray -> Value(element.asJsonArray.map(::toValue))
-            else -> Value(MutableStructure(element.asJsonObject.entrySet().associate { it.key to toValue(it.value) }))
+            isJsonNull -> Value()
+            isJsonPrimitive && asJsonPrimitive.isBoolean -> Value(asBoolean)
+            isJsonPrimitive && asJsonPrimitive.isNumber -> Value(asDouble)
+            isJsonPrimitive -> Value(asString)
+            isJsonArray -> Value(asJsonArray.map { it.toValue() })
+            else -> Value(MutableStructure(asJsonObject.entrySet().associate { it.key to it.value.toValue() }))
         }
 
     internal companion object {
