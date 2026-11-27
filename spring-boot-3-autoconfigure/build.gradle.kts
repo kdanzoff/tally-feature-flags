@@ -22,6 +22,8 @@ dependencies {
     testImplementation(libs.boot3.test)
     // AssertableApplicationContext (ApplicationContextRunner) has AssertJ in its supertypes; version managed by the Boot BOM.
     testImplementation("org.assertj:assertj-core")
+    // YAML binding tests (YamlPropertySourceLoader needs it); version managed by the Boot BOM.
+    testImplementation("org.yaml:snakeyaml")
     testImplementation(project(":provider-posthog"))
     testImplementation(project(":provider-growthbook"))
     testImplementation(testFixtures(project(":openfeature")))

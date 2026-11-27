@@ -34,7 +34,7 @@ Invalid values throw `FeatureToggleInitializationException`.
 
 ## Spring Boot properties (`tally.*`)
 
-Identical in the Boot 3 and Boot 4 modules (same names and defaults), with hand-written configuration metadata for IDE completion. Only the selected provider's block is read and validated.
+Identical in the Boot 3 and Boot 4 modules (same names, types, defaults and failure messages), with hand-written configuration metadata for IDE completion. Only the selected provider's block is read and validated.
 
 | Property | Default | Description |
 |---|---|---|
@@ -73,6 +73,6 @@ tally:
     request-timeout: 5s
 ```
 
-Version differences, accurate to the code: in Boot 3 `tally.initialization.timeout` is nullable and falls back to the core default (10 s); in Boot 4 it defaults to 10 s directly. Boot 4 `tally.context.attributes` is a `Map<String, String>`; Boot 3's is `Map<String, Any>`.
+`tally.initialization.timeout` is nullable in both modules: unset means the core default (10 s). `tally.context.attributes` is a `Map<String, Any>` in both: strings, booleans, numbers, lists (`roles: [admin, dev]` or YAML sequences) and nested maps are accepted. An unsupported value type fails start-up with a message naming the attribute path (for example `outer.since`), never the value.
 
 Failure messages: a missing or unknown `tally.provider`, a missing provider module on the classpath, a missing `tally.domain`, or a blank key each fail context start-up with a message naming the property to fix.

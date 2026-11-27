@@ -43,7 +43,7 @@ tally:
 
 The auto-configuration (registered through `AutoConfiguration.imports`) is active unless `tally.enabled=false`. It creates `FeatureToggleConfiguration`, `FeatureToggleRuntimeFactory`, `ProviderConfiguration`, `FeatureToggleRuntime` and `FeatureToggle`; every bean backs off to an application-defined bean of the same type, so you can supply your own `ProviderConfiguration` or `FeatureToggleRuntimeFactory`. The runtime is initialized on bean creation and closed with the context. Inject `FeatureToggle` where you need it.
 
-Provider selection is by `tally.provider`, and the provider's configuration is only wired when its module is on the classpath. If it is missing or `tally.provider` is unset or unknown, start-up fails with a message that says what to fix. Boot 4 additionally lets you contribute `TallyProviderRegistration` beans (`fun register(builder): builder`) to register extra provider factories.
+Provider selection is by `tally.provider`, and the provider's configuration is only wired when its module is on the classpath. If it is missing or `tally.provider` is unset or unknown, start-up fails with a message that says what to fix.
 
 Not provided (planned or out of scope for now): a `FailureAnalyzer` (the exception messages carry the information), Actuator/metrics.
 

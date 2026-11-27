@@ -7,8 +7,6 @@ plugins {
 // `platform` and never reaches the POM). Provider modules are compileOnly too and never required (docs/design/e6-spring.md S3).
 dependencies {
     api(project(":spring"))
-    api(project(":core"))
-    api(project(":openfeature"))
 
     compileOnly(platform(libs.boot4.bom))
     compileOnly(libs.boot4.core)
@@ -22,6 +20,8 @@ dependencies {
     testImplementation(libs.boot4.test)
     // AssertableApplicationContext extends AssertJ types; the version comes from the Boot BOM.
     testImplementation("org.assertj:assertj-core")
+    // YAML binding tests (YamlPropertySourceLoader needs it); version managed by the Boot BOM.
+    testImplementation("org.yaml:snakeyaml")
     testImplementation(libs.spring.context)
     testImplementation(project(":provider-posthog"))
     testImplementation(project(":provider-growthbook"))

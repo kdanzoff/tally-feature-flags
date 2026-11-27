@@ -6,6 +6,7 @@ import io.github.kdanzoff.tally.core.application.spi.ProviderConfiguration
 import io.github.kdanzoff.tally.core.configuration.FeatureToggleConfiguration
 import io.github.kdanzoff.tally.core.configuration.InitializationSettings
 import io.github.kdanzoff.tally.core.domain.exception.FeatureToggleInitializationException
+import io.github.kdanzoff.tally.core.domain.exception.InvalidFeatureContextException
 import io.github.kdanzoff.tally.core.domain.model.FeatureContext
 import io.github.kdanzoff.tally.openfeature.configuration.FeatureToggleRuntimeFactory
 import org.springframework.boot.autoconfigure.AutoConfiguration
@@ -38,7 +39,7 @@ public class TallyAutoConfiguration {
         val defaults = InitializationSettings()
         return FeatureToggleConfiguration(
             domain = domain,
-            defaultContext = FeatureContext(attributes = properties.context.attributes),
+            defaultContext = defaultContext(properties),
             initialization =
                 InitializationSettings(
                     failFast = properties.initialization.failFast,
@@ -46,6 +47,14 @@ public class TallyAutoConfiguration {
                 ),
         )
     }
+
+    /** Validation failures name the attribute path (never the value) and point at the property that holds it. */
+    private fun defaultContext(properties: TallyProperties): FeatureContext =
+        try {
+            FeatureContext(attributes = properties.context.attributes.mapValues { (_, value) -> normalize(value) as Any })
+        } catch (e: InvalidFeatureContextException) {
+            throw FeatureToggleInitializationException("Invalid tally.context.attributes: ${e.message}", e)
+        }
 
     /** Fallback: no factory registered for a provider. Always fails with an explanation. */
     @Bean
@@ -103,6 +112,25 @@ public class TallyAutoConfiguration {
     }
 
     private companion object {
+        /**
+         * Boot binds an indexed YAML/properties list (`a[0]`, `a[1]`) under a `Map<String, Any>` value as a map keyed `"0"`, `"1"`.
+         * Maps whose keys are exactly the consecutive indexes `0..n-1` are turned back into lists, recursively.
+         */
+        fun normalize(value: Any?): Any? =
+            when (value) {
+                is Map<*, *> -> {
+                    val entries = value.entries.associate { it.key.toString() to normalize(it.value) }
+                    val indexes = entries.keys.map { it.toIntOrNull() }
+                    if (entries.isNotEmpty() && indexes.none { it == null } && indexes.sortedBy { it } == List(entries.size) { it }) {
+                        entries.entries.sortedBy { it.key.toInt() }.map { it.value }
+                    } else {
+                        entries
+                    }
+                }
+                is List<*> -> value.map(::normalize)
+                else -> value
+            }
+
         /** Valid provider values: artifact id and a class that proves the module is present. */
         val PROVIDERS: Map<String, Pair<String, String>> =
             linkedMapOf(

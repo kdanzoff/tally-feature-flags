@@ -19,7 +19,7 @@ Scope: repository at the end of E7 (tag-only releases up to `v0.6.0`). Method: r
 
 ## Known inconsistencies (not security issues)
 
-- Boot 3 vs Boot 4 property types differ slightly: `tally.initialization.timeout` is nullable in Boot 3 (core default 10 s) but defaults to 10 s in Boot 4; `tally.context.attributes` is `Map<String, Any>` in Boot 3 and `Map<String, String>` in Boot 4. Behaviour is equivalent for YAML string values; to be aligned in 1.0.0 stabilisation.
+- ~~Boot 3 vs Boot 4 property types differ (`tally.initialization.timeout` nullability, `tally.context.attributes` type).~~ Fixed in 1.0.0 stabilisation: the Boot 4 properties and auto-configuration are now identical to Boot 3 (same classes apart from the package), with binding tests for nested attribute maps in both modules.
 - Boot properties file `spring-configuration-metadata.json` is hand-written (checked by a test).
 
 ## Verdict

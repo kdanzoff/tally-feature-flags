@@ -40,7 +40,7 @@ Key risk: **GrowthBook**. Its SDK is stateful (`setAttributes` then `feature`), 
 | E5 | Providers & composition | 0.5.0 | 3 |
 | E6 | Spring & Spring Boot 3/4 | 0.6.0 | 4 |
 | E7 | Quality, samples & docs | 0.7.0 | 5 |
-| — | V1 stabilisation (Definition of Done) | 1.0.0 | 20 |
+| — | V1 stabilisation (Definition of Done) | 0.8.0 (checklist, tag only) → 1.0.0 (real release) | 20 |
 
 Rule: **one epic = one minor version**; merging `develop` into `main` after an epic is a release. Post-release fixes are patches.
 E1 includes the Maven Central/GPG/release workflow so every later epic can ship. E2 de-risks everything: if GrowthBook fails the gate, E5 ships PostHog only and the GrowthBook tasks move to a later milestone.

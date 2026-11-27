@@ -1,11 +1,13 @@
 package io.github.kdanzoff.tally.spring.boot4
 
+import dev.openfeature.sdk.EvaluationContext
 import io.github.kdanzoff.tally.core.application.api.FeatureToggle
 import io.github.kdanzoff.tally.core.application.api.FeatureToggleRuntime
 import io.github.kdanzoff.tally.core.application.api.RuntimeState
 import io.github.kdanzoff.tally.core.application.spi.ProviderConfiguration
 import io.github.kdanzoff.tally.core.configuration.FeatureToggleConfiguration
 import io.github.kdanzoff.tally.core.domain.exception.FeatureToggleInitializationException
+import io.github.kdanzoff.tally.core.domain.exception.InvalidFeatureContextException
 import io.github.kdanzoff.tally.core.domain.model.FeatureKey
 import io.github.kdanzoff.tally.openfeature.configuration.FeatureToggleRuntimeFactory
 import io.github.kdanzoff.tally.provider.growthbook.configuration.GrowthBookProviderConfiguration
@@ -14,11 +16,15 @@ import io.github.kdanzoff.tally.provider.posthog.configuration.PostHogProviderCo
 import io.github.kdanzoff.tally.provider.posthog.configuration.PostHogProviderFactory
 import org.springframework.boot.SpringBootVersion
 import org.springframework.boot.autoconfigure.AutoConfigurations
+import org.springframework.boot.env.YamlPropertySourceLoader
 import org.springframework.boot.test.context.FilteredClassLoader
 import org.springframework.boot.test.context.assertj.AssertableApplicationContext
 import org.springframework.boot.test.context.runner.ApplicationContextRunner
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
+import org.springframework.core.env.MapPropertySource
+import org.springframework.core.io.ByteArrayResource
+import java.util.Date
 import java.util.concurrent.atomic.AtomicReference
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -140,8 +146,8 @@ class TallyAutoConfigurationTest {
     fun `unknown provider fails listing the valid values`() {
         runner().withPropertyValues("tally.domain=boot4-x", "tally.provider=nope").run { ctx ->
             val message = causes(ctx).filterIsInstance<FeatureToggleInitializationException>().first().message!!
-            assertTrue(message.contains("'posthog'") && message.contains("'growthbook'"), message)
-            assertFalse(message.contains("nope"), message)
+            assertTrue(message.contains("posthog") && message.contains("growthbook"), message)
+            assertTrue(message.contains("Unknown tally.provider 'nope'"), message)
         }
     }
 
@@ -258,7 +264,7 @@ class TallyAutoConfigurationTest {
                 val props = ctx.getBean(TallyProperties::class.java)
                 assertEquals(java.time.Duration.ofSeconds(30), props.growthbook.refreshInterval)
                 assertEquals(java.time.Duration.ofSeconds(3), props.initialization.timeout)
-                assertEquals(mapOf("plan" to "pro"), props.context.attributes)
+                assertEquals(mapOf<String, Any>("plan" to "pro"), props.context.attributes)
                 assertFalse(props.growthbook.toString().contains("dec-secret"))
                 assertFalse(props.growthbook.toString().contains("sdk-abc"))
             }
@@ -308,5 +314,104 @@ class TallyAutoConfigurationTest {
         // Guards the compileOnly provider wiring: the registrations create the real factories.
         assertNotNull(PostHogProviderFactory())
         assertNotNull(GrowthBookProviderFactory())
+    }
+
+    private fun ApplicationContextRunner.withYaml(yaml: String): ApplicationContextRunner =
+        withInitializer { ctx ->
+            YamlPropertySourceLoader()
+                .load("test-yaml", ByteArrayResource(yaml.trimIndent().toByteArray()))
+                .forEach { ctx.environment.propertySources.addFirst(it) }
+        }
+
+    private fun assertEvaluationContext(seen: EvaluationContext) {
+        assertEquals("gold", seen.getValue("tier").asString())
+        assertEquals(true, seen.getValue("beta").asBoolean())
+        assertEquals(42, seen.getValue("limit").asInteger())
+        assertEquals(1.5, seen.getValue("ratio").asDouble())
+        val geo = seen.getValue("geo").asStructure()
+        assertEquals("DE", geo.getValue("country").asString())
+        assertEquals(10115, geo.getValue("zip").asInteger())
+        assertEquals(
+            true,
+            geo
+                .getValue("flags")
+                .asStructure()
+                .getValue("vip")
+                .asBoolean(),
+        )
+        assertEquals(
+            listOf("admin", "dev"),
+            seen.getValue("roles").asList().map { it.asString() },
+        )
+    }
+
+    @Test
+    fun `yaml context attributes with nested maps lists numbers and booleans reach the evaluation context`() {
+        val factory = FakeFactory()
+        runner()
+            .withBean(FeatureToggleRuntimeFactory::class.java, { isolatedRuntimeFactory(factory) })
+            .withBean(ProviderConfiguration::class.java, { FakeConfig() })
+            .withYaml(
+                """
+                tally:
+                  domain: boot4-attrs
+                  context:
+                    attributes:
+                      tier: gold
+                      beta: true
+                      limit: 42
+                      ratio: 1.5
+                      geo:
+                        country: DE
+                        zip: 10115
+                        flags:
+                          vip: true
+                      roles:
+                        - admin
+                        - dev
+                """,
+            ).run { ctx ->
+                assertTrue(ctx.startupFailure == null, "failure: ${ctx.startupFailure}")
+                val attributes = ctx.getBean(FeatureToggleConfiguration::class.java).defaultContext.attributes
+                assertEquals("gold", attributes["tier"])
+                assertEquals(true, attributes["beta"])
+                assertEquals(42, attributes["limit"])
+                assertEquals(1.5, attributes["ratio"])
+                assertEquals(mapOf("country" to "DE", "zip" to 10115, "flags" to mapOf("vip" to true)), attributes["geo"])
+                assertEquals(listOf("admin", "dev"), attributes["roles"])
+
+                assertTrue(ctx.getBean(FeatureToggle::class.java).isEnabled(flag, false))
+                assertEvaluationContext(
+                    assertNotNull(
+                        factory.created
+                            .single()
+                            .provider.lastContext,
+                    ),
+                )
+            }
+    }
+
+    @Test
+    fun `an unsupported yaml attribute type fails naming the path and never the value`() {
+        runner()
+            .withBean(FeatureToggleRuntimeFactory::class.java, { isolatedRuntimeFactory(FakeFactory()) })
+            .withBean(ProviderConfiguration::class.java, { FakeConfig() })
+            .withInitializer { ctx ->
+                ctx.environment.propertySources.addFirst(
+                    MapPropertySource(
+                        "bad-attributes",
+                        mapOf(
+                            "tally.domain" to "boot4-bad-attr",
+                            "tally.context.attributes.outer.since" to Date(1_577_923_200_000L),
+                        ),
+                    ),
+                )
+            }.run { ctx ->
+                val failure = causes(ctx).filterIsInstance<FeatureToggleInitializationException>().first()
+                val message = failure.message.orEmpty()
+                assertTrue("tally.context.attributes" in message && "outer.since" in message, message)
+                assertFalse("2020" in message || "Jan" in message, message)
+                assertTrue(failure.cause is InvalidFeatureContextException)
+            }
     }
 }
