@@ -21,46 +21,45 @@ public class FeatureEvaluationService(
         key: FeatureKey,
         defaultValue: Boolean,
         context: FeatureContext?,
-    ): Boolean = evaluate(defaultValue) { evaluation.evaluate(key, defaultValue, merged(context)).value }
+    ): Boolean = resolve(key, defaultValue, context)
 
     override fun getString(
         key: FeatureKey,
         defaultValue: String,
         context: FeatureContext?,
-    ): String = evaluate(defaultValue) { evaluation.evaluate(key, defaultValue, merged(context)).value }
+    ): String = resolve(key, defaultValue, context)
 
     override fun getInt(
         key: FeatureKey,
         defaultValue: Int,
         context: FeatureContext?,
-    ): Int = evaluate(defaultValue) { evaluation.evaluate(key, defaultValue, merged(context)).value }
+    ): Int = resolve(key, defaultValue, context)
 
     override fun getLong(
         key: FeatureKey,
         defaultValue: Long,
         context: FeatureContext?,
-    ): Long = evaluate(defaultValue) { evaluation.evaluate(key, defaultValue, merged(context)).value }
+    ): Long = resolve(key, defaultValue, context)
 
     override fun getDouble(
         key: FeatureKey,
         defaultValue: Double,
         context: FeatureContext?,
-    ): Double = evaluate(defaultValue) { evaluation.evaluate(key, defaultValue, merged(context)).value }
+    ): Double = resolve(key, defaultValue, context)
 
     override fun getObject(
         key: FeatureKey,
         defaultValue: FeatureValue,
         context: FeatureContext?,
-    ): FeatureValue = evaluate(defaultValue) { evaluation.evaluate<FeatureValue>(key, defaultValue, merged(context)).value }
+    ): FeatureValue = resolve<FeatureValue>(key, defaultValue, context)
 
-    private fun merged(context: FeatureContext?): FeatureContext = defaultContext.merge(context)
-
-    private inline fun <T> evaluate(
+    private inline fun <reified T : Any> resolve(
+        key: FeatureKey,
         defaultValue: T,
-        block: () -> T,
+        context: FeatureContext?,
     ): T =
         try {
-            block()
+            evaluation.evaluate(key, defaultValue, defaultContext.merge(context)).value
         } catch (
             @Suppress("SwallowedException") expected: FeatureProviderException,
         ) {
