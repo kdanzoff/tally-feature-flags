@@ -18,7 +18,7 @@ returning `EvaluationResult<T>(value, reason, errorCode?, errorMessage?)`.
 
 - `EvaluationReason`: `RESOLVED`, `DEFAULTED`, `ERROR`.
 - `EvaluationErrorCode`: `FLAG_NOT_FOUND`, `TYPE_MISMATCH`, `PARSE_ERROR`, `TARGETING_KEY_MISSING`, `PROVIDER_NOT_READY`, `GENERAL`.
-- On failure the adapter puts the caller default into `value`; `FeatureEvaluationService` simply returns `result.value`.
+- On failure the adapter puts the caller default into `value`; `DefaultFeatureToggle` simply returns `result.value`.
 - `errorMessage` must never contain context values.
 
 Why a result object and not a bare value: the E2 feasibility work showed vendors report failures differently (e.g. PostHog reports a

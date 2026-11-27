@@ -3,7 +3,7 @@
 Status: accepted (maintainer decision).
 
 ## Context
-`core` was "Kotlin stdlib only". `FeatureEvaluationService` must fall back to the caller default on `FeatureProviderException`
+`core` was "Kotlin stdlib only". `DefaultFeatureToggle` must fall back to the caller default on `FeatureProviderException`
 while letting every other exception propagate; the stdlib `runCatching` cannot express this.
 
 ## Decision

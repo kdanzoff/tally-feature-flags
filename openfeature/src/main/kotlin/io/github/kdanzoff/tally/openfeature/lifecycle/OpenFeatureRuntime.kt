@@ -5,7 +5,7 @@ import dev.openfeature.sdk.OpenFeatureAPI
 import io.github.kdanzoff.tally.core.application.api.FeatureToggle
 import io.github.kdanzoff.tally.core.application.api.FeatureToggleRuntime
 import io.github.kdanzoff.tally.core.application.api.RuntimeState
-import io.github.kdanzoff.tally.core.application.service.FeatureEvaluationService
+import io.github.kdanzoff.tally.core.application.service.DefaultFeatureToggle
 import io.github.kdanzoff.tally.core.application.service.ReadyGuardedFeatureToggle
 import io.github.kdanzoff.tally.core.application.service.RuntimeLifecycle
 import io.github.kdanzoff.tally.core.configuration.FeatureToggleConfiguration
@@ -54,7 +54,7 @@ public class OpenFeatureRuntime
 
         override val featureToggle: FeatureToggle =
             ReadyGuardedFeatureToggle(
-                FeatureEvaluationService(OpenFeatureEvaluationAdapter(api.getClient(domain)), configuration.defaultContext),
+                DefaultFeatureToggle(OpenFeatureEvaluationAdapter(api.getClient(domain)), configuration.defaultContext),
                 lifecycle,
             )
 

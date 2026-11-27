@@ -1,6 +1,6 @@
 package io.github.kdanzoff.tally.core.application
 
-import io.github.kdanzoff.tally.core.application.service.FeatureEvaluationService
+import io.github.kdanzoff.tally.core.application.service.DefaultFeatureToggle
 import io.github.kdanzoff.tally.core.application.service.ReadyGuardedFeatureToggle
 import io.github.kdanzoff.tally.core.application.service.RuntimeLifecycle
 import io.github.kdanzoff.tally.core.domain.model.FeatureKey
@@ -24,7 +24,7 @@ class ReadyGuardedFeatureToggleTest {
                 )
         }
     private val lifecycle = RuntimeLifecycle()
-    private val toggle = ReadyGuardedFeatureToggle(FeatureEvaluationService(port), lifecycle)
+    private val toggle = ReadyGuardedFeatureToggle(DefaultFeatureToggle(port), lifecycle)
 
     private fun assertDefaults() {
         assertEquals(false, toggle.isEnabled(key, false))

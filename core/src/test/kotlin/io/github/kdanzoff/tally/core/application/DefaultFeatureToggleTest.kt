@@ -1,6 +1,6 @@
 package io.github.kdanzoff.tally.core.application
 
-import io.github.kdanzoff.tally.core.application.service.FeatureEvaluationService
+import io.github.kdanzoff.tally.core.application.service.DefaultFeatureToggle
 import io.github.kdanzoff.tally.core.domain.exception.FeatureProviderException
 import io.github.kdanzoff.tally.core.domain.exception.FeatureToggleStateException
 import io.github.kdanzoff.tally.core.domain.model.FeatureContext
@@ -11,7 +11,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertSame
 
-class FeatureEvaluationServiceTest {
+class DefaultFeatureToggleTest {
     private val key = FeatureKey("flag")
     private val evaluation = FakeFeatureEvaluation()
 
@@ -26,7 +26,7 @@ class FeatureEvaluationServiceTest {
                 "double" to 9.5,
                 "object" to FeatureValue.StringValue("o"),
             )
-        val svc = FeatureEvaluationService(evaluation)
+        val svc = DefaultFeatureToggle(evaluation)
         assertEquals(true, svc.isEnabled(key))
         assertEquals("s", svc.getString(key))
         assertEquals(7, svc.getInt(key))
@@ -39,7 +39,7 @@ class FeatureEvaluationServiceTest {
 
     @Test
     fun `propagates caller defaults to the evaluation`() {
-        val svc = FeatureEvaluationService(evaluation)
+        val svc = DefaultFeatureToggle(evaluation)
         assertEquals(true, svc.isEnabled(key, true))
         assertEquals("d", svc.getString(key, "d"))
         assertEquals(3, svc.getInt(key, 3))
@@ -51,7 +51,7 @@ class FeatureEvaluationServiceTest {
 
     @Test
     fun `kotlin defaults are false empty and zero`() {
-        val svc = FeatureEvaluationService(evaluation)
+        val svc = DefaultFeatureToggle(evaluation)
         assertEquals(false, svc.isEnabled(key))
         assertEquals("", svc.getString(key))
         assertEquals(0, svc.getInt(key))
@@ -61,15 +61,15 @@ class FeatureEvaluationServiceTest {
 
     @Test
     fun `invocation context wins over default context`() {
-        val svc = FeatureEvaluationService(evaluation, FeatureContext("base", mapOf("a" to 1, "b" to 2)))
+        val svc = DefaultFeatureToggle(evaluation, FeatureContext("base", mapOf("a" to 1, "b" to 2)))
         svc.isEnabled(key, false, FeatureContext("inv", mapOf("b" to 3)))
         assertEquals(FeatureContext("inv", mapOf("a" to 1, "b" to 3)), evaluation.calls.single().context)
     }
 
     @Test
     fun `default context is used when no invocation context and empty by default`() {
-        FeatureEvaluationService(evaluation, FeatureContext("base")).getString(key)
-        FeatureEvaluationService(evaluation).getString(key)
+        DefaultFeatureToggle(evaluation, FeatureContext("base")).getString(key)
+        DefaultFeatureToggle(evaluation).getString(key)
         assertEquals("base", evaluation.calls[0].context.targetingKey)
         assertSame(FeatureContext.EMPTY, evaluation.calls[1].context)
     }
@@ -77,7 +77,7 @@ class FeatureEvaluationServiceTest {
     @Test
     fun `provider exception yields caller default for every type`() {
         evaluation.failure = FeatureProviderException("boom", RuntimeException("cause"))
-        val svc = FeatureEvaluationService(evaluation)
+        val svc = DefaultFeatureToggle(evaluation)
         assertEquals(true, svc.isEnabled(key, true))
         assertEquals("d", svc.getString(key, "d"))
         assertEquals(3, svc.getInt(key, 3))
@@ -90,7 +90,7 @@ class FeatureEvaluationServiceTest {
     @Test
     fun `other exceptions propagate`() {
         evaluation.failure = IllegalStateException("bug")
-        val svc = FeatureEvaluationService(evaluation)
+        val svc = DefaultFeatureToggle(evaluation)
         assertFailsWith<IllegalStateException> { svc.isEnabled(key) }
         evaluation.failure = FeatureToggleStateException("x")
         assertFailsWith<FeatureToggleStateException> { svc.getString(key) }

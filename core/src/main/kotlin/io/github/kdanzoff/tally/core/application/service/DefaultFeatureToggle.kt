@@ -16,7 +16,7 @@ import io.github.kdanzoff.tally.core.domain.value.FeatureValue
  * delegates to the [evaluation] and returns the result value. A [FeatureProviderException] yields the caller default;
  * any other exception propagates. Performs no logging and no vendor-specific logic.
  */
-public class FeatureEvaluationService(
+public class DefaultFeatureToggle(
     private val evaluation: FeatureEvaluation,
     private val defaultContext: FeatureContext = FeatureContext.EMPTY,
 ) : FeatureToggle {
