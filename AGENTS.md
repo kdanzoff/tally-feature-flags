@@ -21,7 +21,7 @@ We never reimplement flag engines; we adapt them.
 
 Pragmatic DDD + Hexagonal. Dependencies point inward.
 
-- `core`: Kotlin stdlib only. No OpenFeature, vendor SDK, Spring, HTTP client or logging implementation.
+- `core`: Kotlin stdlib + kotlin-result only (ADR 0004). No OpenFeature, vendor SDK, Spring, HTTP client or logging implementation.
 - `openfeature`: core + OpenFeature Java SDK. Anti-corruption layer. Never merged into core.
 - `provider-growthbook` / `provider-posthog`: core + openfeature + vendor SDK. They must not depend on each other.
 - `spring*`: outermost layer. No Spring annotations in core, application code or provider modules.

@@ -50,14 +50,14 @@ class QualityArchitectureTest {
     }
 
     @Test
-    fun `core classes only use the jdk, kotlin and core`() {
+    fun `core classes only use the jdk, kotlin, kotlin-result and core`() {
         com.tngtech.archunit.lang.syntax.ArchRuleDefinition
             .classes()
             .that()
             .resideInAPackage("$ROOT.core..")
             .should()
             .onlyDependOnClassesThat()
-            .resideInAnyPackage("$ROOT.core..", "java..", "javax..", "kotlin..", "org.jetbrains..")
+            .resideInAnyPackage("$ROOT.core..", "java..", "javax..", "kotlin..", "org.jetbrains..", "com.github.michaelbull.result..")
             .check(Modules.all)
     }
 

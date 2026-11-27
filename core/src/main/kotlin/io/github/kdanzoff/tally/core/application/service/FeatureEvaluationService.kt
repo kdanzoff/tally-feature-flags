@@ -1,5 +1,8 @@
 package io.github.kdanzoff.tally.core.application.service
 
+import com.github.michaelbull.result.getOrThrow
+import com.github.michaelbull.result.recoverIf
+import com.github.michaelbull.result.runCatching
 import io.github.kdanzoff.tally.core.application.api.FeatureToggle
 import io.github.kdanzoff.tally.core.application.spi.FeatureEvaluation
 import io.github.kdanzoff.tally.core.application.spi.evaluate
@@ -58,11 +61,7 @@ public class FeatureEvaluationService(
         defaultValue: T,
         context: FeatureContext?,
     ): T =
-        try {
-            evaluation.evaluate(key, defaultValue, defaultContext.merge(context)).value
-        } catch (
-            @Suppress("SwallowedException") expected: FeatureProviderException,
-        ) {
-            defaultValue
-        }
+        runCatching { evaluation.evaluate(key, defaultValue, defaultContext.merge(context)).value }
+            .recoverIf({ it is FeatureProviderException }, { defaultValue })
+            .getOrThrow()
 }

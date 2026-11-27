@@ -1,5 +1,6 @@
 [versions]
 kotlin = "2.4.21"
+kotlin-result = "2.3.1"
 junit = "5.14.4"
 junit-platform = "1.14.4"
 mockk = "1.14.12"
@@ -25,6 +26,7 @@ ktlint-gradle = "14.2.0"
 maven-publish-plugin = "0.37.0"
 
 [libraries]
+kotlin-result = { module = "com.michael-bull.kotlin-result:kotlin-result", version.ref = "kotlin-result" }
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test-junit5", version.ref = "kotlin" }
 junit-bom = { module = "org.junit:junit-bom", version.ref = "junit" }
 junit-jupiter = { module = "org.junit.jupiter:junit-jupiter", version.ref = "junit" }

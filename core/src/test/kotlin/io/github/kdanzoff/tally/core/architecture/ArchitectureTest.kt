@@ -18,13 +18,13 @@ class ArchitectureTest {
     }
 
     @Test
-    fun `core depends only on jdk, kotlin and itself`() {
+    fun `core depends only on jdk, kotlin, kotlin-result and itself`() {
         classes()
             .that()
             .resideInAPackage("$root..")
             .should()
             .onlyDependOnClassesThat()
-            .resideInAnyPackage("$root..", "java..", "kotlin..", "org.jetbrains..")
+            .resideInAnyPackage("$root..", "java..", "kotlin..", "org.jetbrains..", "com.github.michaelbull.result..")
             .check(imported)
     }
 
