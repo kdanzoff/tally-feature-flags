@@ -2,6 +2,7 @@ package io.github.kdanzoff.tally.core.application.service
 
 import io.github.kdanzoff.tally.core.application.api.FeatureToggle
 import io.github.kdanzoff.tally.core.application.spi.FeatureEvaluation
+import io.github.kdanzoff.tally.core.application.spi.evaluate
 import io.github.kdanzoff.tally.core.domain.exception.FeatureProviderException
 import io.github.kdanzoff.tally.core.domain.model.FeatureContext
 import io.github.kdanzoff.tally.core.domain.model.FeatureKey
@@ -20,37 +21,37 @@ public class FeatureEvaluationService(
         key: FeatureKey,
         defaultValue: Boolean,
         context: FeatureContext?,
-    ): Boolean = evaluate(defaultValue) { evaluation.evaluateBoolean(key, defaultValue, merged(context)).value }
+    ): Boolean = evaluate(defaultValue) { evaluation.evaluate(key, defaultValue, merged(context)).value }
 
     override fun getString(
         key: FeatureKey,
         defaultValue: String,
         context: FeatureContext?,
-    ): String = evaluate(defaultValue) { evaluation.evaluateString(key, defaultValue, merged(context)).value }
+    ): String = evaluate(defaultValue) { evaluation.evaluate(key, defaultValue, merged(context)).value }
 
     override fun getInt(
         key: FeatureKey,
         defaultValue: Int,
         context: FeatureContext?,
-    ): Int = evaluate(defaultValue) { evaluation.evaluateInt(key, defaultValue, merged(context)).value }
+    ): Int = evaluate(defaultValue) { evaluation.evaluate(key, defaultValue, merged(context)).value }
 
     override fun getLong(
         key: FeatureKey,
         defaultValue: Long,
         context: FeatureContext?,
-    ): Long = evaluate(defaultValue) { evaluation.evaluateLong(key, defaultValue, merged(context)).value }
+    ): Long = evaluate(defaultValue) { evaluation.evaluate(key, defaultValue, merged(context)).value }
 
     override fun getDouble(
         key: FeatureKey,
         defaultValue: Double,
         context: FeatureContext?,
-    ): Double = evaluate(defaultValue) { evaluation.evaluateDouble(key, defaultValue, merged(context)).value }
+    ): Double = evaluate(defaultValue) { evaluation.evaluate(key, defaultValue, merged(context)).value }
 
     override fun getObject(
         key: FeatureKey,
         defaultValue: FeatureValue,
         context: FeatureContext?,
-    ): FeatureValue = evaluate(defaultValue) { evaluation.evaluateObject(key, defaultValue, merged(context)).value }
+    ): FeatureValue = evaluate(defaultValue) { evaluation.evaluate<FeatureValue>(key, defaultValue, merged(context)).value }
 
     private fun merged(context: FeatureContext?): FeatureContext = defaultContext.merge(context)
 

@@ -3,6 +3,7 @@ package io.github.kdanzoff.tally.openfeature.lifecycle
 import dev.openfeature.sdk.ImmutableContext
 import dev.openfeature.sdk.OpenFeatureAPI
 import dev.openfeature.sdk.Value
+import io.github.kdanzoff.tally.core.application.spi.evaluate
 import io.github.kdanzoff.tally.core.configuration.FeatureToggleConfiguration
 import io.github.kdanzoff.tally.core.domain.model.FeatureContext
 import io.github.kdanzoff.tally.core.domain.model.FeatureKey
@@ -101,14 +102,14 @@ class DomainIsolationTest {
 
             // Invocation context given: it wins over both.
             val adapter = OpenFeatureEvaluationAdapter(client)
-            adapter.evaluateBoolean(flag, false, FeatureContext("inv-user", mapOf("plan" to "invocation")))
+            adapter.evaluate(flag, false, FeatureContext("inv-user", mapOf("plan" to "invocation")))
             assertEquals("inv-user", seen?.targetingKey)
             assertEquals("invocation", seen?.getValue("plan")?.asString())
             assertEquals("c", seen?.getValue("c")?.asString())
             assertEquals("g", seen?.getValue("g")?.asString())
 
             // No invocation attribute: client beats global.
-            adapter.evaluateBoolean(flag, false, FeatureContext.EMPTY)
+            adapter.evaluate(flag, false, FeatureContext.EMPTY)
             assertEquals("client", seen?.getValue("plan")?.asString())
             assertEquals("client-user", seen?.targetingKey)
         } finally {

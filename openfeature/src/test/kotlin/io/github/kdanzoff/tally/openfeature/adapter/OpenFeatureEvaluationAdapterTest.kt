@@ -9,6 +9,9 @@ import dev.openfeature.sdk.providers.memory.Flag
 import dev.openfeature.sdk.providers.memory.InMemoryProvider
 import io.github.kdanzoff.tally.core.application.spi.EvaluationErrorCode
 import io.github.kdanzoff.tally.core.application.spi.EvaluationReason
+import io.github.kdanzoff.tally.core.application.spi.EvaluationRequest
+import io.github.kdanzoff.tally.core.application.spi.FeatureType
+import io.github.kdanzoff.tally.core.application.spi.evaluate
 import io.github.kdanzoff.tally.core.domain.exception.FeatureProviderException
 import io.github.kdanzoff.tally.core.domain.model.FeatureContext
 import io.github.kdanzoff.tally.core.domain.model.FeatureKey
@@ -58,20 +61,20 @@ class OpenFeatureEvaluationAdapterTest {
     @Test
     fun `resolves every type from the in-memory provider`() {
         val a = memory()
-        assertEquals(true, a.evaluateBoolean(key("bool"), false, ctx).value)
-        assertEquals("hello", a.evaluateString(key("str"), "d", ctx).value)
-        assertEquals(42, a.evaluateInt(key("int"), 0, ctx).value)
-        assertEquals(2.5, a.evaluateDouble(key("dbl"), 0.0, ctx).value)
+        assertEquals(true, a.evaluate(key("bool"), false, ctx).value)
+        assertEquals("hello", a.evaluate(key("str"), "d", ctx).value)
+        assertEquals(42, a.evaluate(key("int"), 0, ctx).value)
+        assertEquals(2.5, a.evaluate(key("dbl"), 0.0, ctx).value)
         assertEquals(
             FeatureValue.ObjectValue(mapOf("a" to FeatureValue.NumberValue(1.0))),
-            a.evaluateObject(key("obj"), FeatureValue.NullValue, ctx).value,
+            a.evaluate<FeatureValue>(key("obj"), FeatureValue.NullValue, ctx).value,
         )
-        assertEquals(EvaluationReason.RESOLVED, a.evaluateBoolean(key("bool"), false, ctx).reason)
+        assertEquals(EvaluationReason.RESOLVED, a.evaluate(key("bool"), false, ctx).reason)
     }
 
     @Test
     fun `missing flag yields caller default with FLAG_NOT_FOUND`() {
-        val r = memory().evaluateString(key("nope"), "dflt", ctx)
+        val r = memory().evaluate(key("nope"), "dflt", ctx)
         assertEquals("dflt", r.value)
         assertEquals(EvaluationReason.ERROR, r.reason)
         assertEquals(EvaluationErrorCode.FLAG_NOT_FOUND, r.errorCode)
@@ -79,7 +82,7 @@ class OpenFeatureEvaluationAdapterTest {
 
     @Test
     fun `type mismatch yields caller default with TYPE_MISMATCH`() {
-        val r = memory().evaluateInt(key("str"), 7, ctx)
+        val r = memory().evaluate(key("str"), 7, ctx)
         assertEquals(7, r.value)
         assertEquals(EvaluationErrorCode.TYPE_MISMATCH, r.errorCode)
     }
@@ -101,16 +104,16 @@ class OpenFeatureEvaluationAdapterTest {
         for ((of, tally) in expected) {
             val client = scriptedClient(of)
             val a = OpenFeatureEvaluationAdapter(client)
-            val b = a.evaluateBoolean(key("k"), true, ctx)
+            val b = a.evaluate(key("k"), true, ctx)
             assertEquals(true, b.value, "default kept for $of")
             assertEquals(EvaluationReason.ERROR, b.reason)
             assertEquals(tally, b.errorCode, "mapping of $of")
             assertFalse(b.errorMessage!!.contains("secret-provider-text"))
-            assertEquals(5, a.evaluateInt(key("k"), 5, ctx).value)
-            assertEquals(5L, a.evaluateLong(key("k"), 5L, ctx).value)
-            assertEquals(5.5, a.evaluateDouble(key("k"), 5.5, ctx).value)
-            assertEquals("d", a.evaluateString(key("k"), "d", ctx).value)
-            assertEquals(FeatureValue.NullValue, a.evaluateObject(key("k"), FeatureValue.NullValue, ctx).value)
+            assertEquals(5, a.evaluate(key("k"), 5, ctx).value)
+            assertEquals(5L, a.evaluate(key("k"), 5L, ctx).value)
+            assertEquals(5.5, a.evaluate(key("k"), 5.5, ctx).value)
+            assertEquals("d", a.evaluate(key("k"), "d", ctx).value)
+            assertEquals(FeatureValue.NullValue, a.evaluate<FeatureValue>(key("k"), FeatureValue.NullValue, ctx).value)
         }
     }
 
@@ -122,7 +125,7 @@ class OpenFeatureEvaluationAdapterTest {
 
     @Test
     fun `default reason without error is DEFAULTED`() {
-        val r = adapterFor(ScriptedProvider()).evaluateString(key("k"), "d", ctx)
+        val r = adapterFor(ScriptedProvider()).evaluate(key("k"), "d", ctx)
         assertEquals("d", r.value)
         assertEquals(EvaluationReason.DEFAULTED, r.reason)
         assertNull(r.errorCode)
@@ -131,7 +134,7 @@ class OpenFeatureEvaluationAdapterTest {
     @Test
     fun `error messages never contain context values`() {
         val secret = FeatureContext("user-secret-key", mapOf("email" to "alice@example.com"))
-        val r = adapterFor(ScriptedProvider(errorCode = ErrorCode.GENERAL)).evaluateString(key("k"), "d", secret)
+        val r = adapterFor(ScriptedProvider(errorCode = ErrorCode.GENERAL)).evaluate(key("k"), "d", secret)
         val msg = assertNotNull(r.errorMessage)
         assertFalse(msg.contains("alice") || msg.contains("user-secret-key") || msg.contains("secret-provider-text"))
     }
@@ -139,12 +142,12 @@ class OpenFeatureEvaluationAdapterTest {
     @Test
     fun `long converts exactly from double evaluations`() {
         val a = adapterFor(ScriptedProvider { k, _ -> mapOf("whole" to 3_000_000_000.0, "frac" to 1.5, "huge" to 1.0e19)[k] })
-        assertEquals(3_000_000_000L, a.evaluateLong(key("whole"), 1L, ctx).value)
-        assertEquals(EvaluationReason.RESOLVED, a.evaluateLong(key("whole"), 1L, ctx).reason)
-        val frac = a.evaluateLong(key("frac"), 9L, ctx)
+        assertEquals(3_000_000_000L, a.evaluate(key("whole"), 1L, ctx).value)
+        assertEquals(EvaluationReason.RESOLVED, a.evaluate(key("whole"), 1L, ctx).reason)
+        val frac = a.evaluate(key("frac"), 9L, ctx)
         assertEquals(9L, frac.value)
         assertEquals(EvaluationErrorCode.TYPE_MISMATCH, frac.errorCode)
-        val huge = a.evaluateLong(key("huge"), 9L, ctx)
+        val huge = a.evaluate(key("huge"), 9L, ctx)
         assertEquals(9L, huge.value)
         assertEquals(EvaluationErrorCode.TYPE_MISMATCH, huge.errorCode)
     }
@@ -154,7 +157,7 @@ class OpenFeatureEvaluationAdapterTest {
         val boom = FatalError("fatal")
         val client =
             Proxy.newProxyInstance(javaClass.classLoader, arrayOf(Client::class.java)) { _, _, _ -> throw boom } as Client
-        val ex = assertFailsWith<FeatureProviderException> { OpenFeatureEvaluationAdapter(client).evaluateBoolean(key("k"), true, ctx) }
+        val ex = assertFailsWith<FeatureProviderException> { OpenFeatureEvaluationAdapter(client).evaluate(key("k"), true, ctx) }
         assertSame(boom, ex.cause)
         assertTrue(ex.message!!.contains("'k'"))
     }
@@ -169,8 +172,32 @@ class OpenFeatureEvaluationAdapterTest {
                     true
                 },
             )
-        a.evaluateBoolean(key("k"), false, FeatureContext("u9", mapOf("plan" to "pro")))
+        a.evaluate(key("k"), false, FeatureContext("u9", mapOf("plan" to "pro")))
         assertEquals("u9", seen?.targetingKey)
         assertEquals("pro", seen?.getValue("plan")?.asString())
+    }
+
+    @Test
+    fun `dispatches an explicit request for each of the six types`() {
+        val a = memory()
+
+        fun <T : Any> req(
+            name: String,
+            default: T,
+            type: FeatureType<T>,
+        ) = EvaluationRequest(key(name), default, ctx, type)
+        assertEquals(true, a.evaluate(req("bool", false, FeatureType.BooleanType)).value)
+        assertEquals("hello", a.evaluate(req("str", "d", FeatureType.StringType)).value)
+        assertEquals(42, a.evaluate(req("int", 0, FeatureType.IntType)).value)
+        assertEquals(2.5, a.evaluate(req("dbl", 0.0, FeatureType.DoubleType)).value)
+        assertEquals(
+            FeatureValue.ObjectValue(mapOf("a" to FeatureValue.NumberValue(1.0))),
+            a.evaluate(req("obj", FeatureValue.NullValue, FeatureType.ObjectType)).value,
+        )
+        // missing flag keeps the typed default
+        assertEquals(7, a.evaluate(req("missing", 7, FeatureType.IntType)).value)
+        val long = adapterFor(ScriptedProvider { _, _ -> 12.0 }).evaluate(req("l", 1L, FeatureType.LongType))
+        assertEquals(12L, long.value)
+        assertEquals(EvaluationReason.RESOLVED, long.reason)
     }
 }

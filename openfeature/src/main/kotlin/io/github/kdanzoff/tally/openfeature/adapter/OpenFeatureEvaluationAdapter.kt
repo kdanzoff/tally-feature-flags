@@ -7,8 +7,10 @@ import dev.openfeature.sdk.Reason
 import dev.openfeature.sdk.exceptions.OpenFeatureError
 import io.github.kdanzoff.tally.core.application.spi.EvaluationErrorCode
 import io.github.kdanzoff.tally.core.application.spi.EvaluationReason
+import io.github.kdanzoff.tally.core.application.spi.EvaluationRequest
 import io.github.kdanzoff.tally.core.application.spi.EvaluationResult
 import io.github.kdanzoff.tally.core.application.spi.FeatureEvaluation
+import io.github.kdanzoff.tally.core.application.spi.FeatureType
 import io.github.kdanzoff.tally.core.domain.exception.FeatureProviderException
 import io.github.kdanzoff.tally.core.domain.model.FeatureContext
 import io.github.kdanzoff.tally.core.domain.model.FeatureKey
@@ -32,28 +34,45 @@ import kotlin.math.round
 public class OpenFeatureEvaluationAdapter(
     private val client: Client,
 ) : FeatureEvaluation {
-    override fun evaluateBoolean(
+    @Suppress("UNCHECKED_CAST") // each branch returns EvaluationResult<X> for exactly the X that request.type names
+    override fun <T : Any> evaluate(request: EvaluationRequest<T>): EvaluationResult<T> {
+        val key = request.key
+        val default = request.defaultValue
+        val context = request.context
+        val result: EvaluationResult<*> =
+            when (request.type) {
+                FeatureType.BooleanType -> bool(key, default as Boolean, context)
+                FeatureType.StringType -> string(key, default as String, context)
+                FeatureType.IntType -> int(key, default as Int, context)
+                FeatureType.LongType -> long(key, default as Long, context)
+                FeatureType.DoubleType -> double(key, default as Double, context)
+                FeatureType.ObjectType -> obj(key, default as FeatureValue, context)
+            }
+        return result as EvaluationResult<T>
+    }
+
+    private fun bool(
         key: FeatureKey,
         defaultValue: Boolean,
         context: FeatureContext,
     ): EvaluationResult<Boolean> =
         evaluate(key, defaultValue) { client.getBooleanDetails(key.value, defaultValue, ContextMapper.toOpenFeature(context)) }
 
-    override fun evaluateString(
+    private fun string(
         key: FeatureKey,
         defaultValue: String,
         context: FeatureContext,
     ): EvaluationResult<String> =
         evaluate(key, defaultValue) { client.getStringDetails(key.value, defaultValue, ContextMapper.toOpenFeature(context)) }
 
-    override fun evaluateInt(
+    private fun int(
         key: FeatureKey,
         defaultValue: Int,
         context: FeatureContext,
     ): EvaluationResult<Int> =
         evaluate(key, defaultValue) { client.getIntegerDetails(key.value, defaultValue, ContextMapper.toOpenFeature(context)) }
 
-    override fun evaluateLong(
+    private fun long(
         key: FeatureKey,
         defaultValue: Long,
         context: FeatureContext,
@@ -73,14 +92,14 @@ public class OpenFeatureEvaluationAdapter(
         }
     }
 
-    override fun evaluateDouble(
+    private fun double(
         key: FeatureKey,
         defaultValue: Double,
         context: FeatureContext,
     ): EvaluationResult<Double> =
         evaluate(key, defaultValue) { client.getDoubleDetails(key.value, defaultValue, ContextMapper.toOpenFeature(context)) }
 
-    override fun evaluateObject(
+    private fun obj(
         key: FeatureKey,
         defaultValue: FeatureValue,
         context: FeatureContext,
