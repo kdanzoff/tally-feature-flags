@@ -22,6 +22,9 @@
          <artifact name="lib-0.13.0.jar">
             <sha256 value="788cd1ef63602da06db0a1d40fbdfd5247a88c2863731212d7194faebe8d1792" origin="JitPack, matches the ADR 0001 POC download"/>
          </artifact>
+         <artifact name="lib-0.13.0-sources.jar">
+            <sha256 value="7451b55b80755818e9d0d112ae558d346a4324da1f02575eee7ec8ccd2acde30" origin="JitPack (fetched twice, identical); needed when an IDE downloads sources"/>
+         </artifact>
          <artifact name="lib-0.13.0.module">
             <sha256 value="395aed08b3c9f62ae9079e5f99a409d21b0a1228d5f6d8ce39fbb04090a1c90f" origin="JitPack"/>
          </artifact>
