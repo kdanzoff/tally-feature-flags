@@ -35,3 +35,13 @@ An adapter may also throw `FeatureProviderException`; the service maps that to t
 ## Amendment (post-0.7.0) — naming
 
 The evaluation interface `FeatureEvaluationPort` is renamed `FeatureEvaluation` and the package `application.port` becomes `application.spi` (maintainer preference: no `Port` suffix). Pure rename, no behaviour change; nothing was published to Central.
+
+## Amendment (post-0.7.0) — single evaluation method
+
+The six typed methods of `FeatureEvaluation` are replaced by one: `fun <T : Any> evaluate(request: EvaluationRequest<T>): EvaluationResult<T>`.
+`EvaluationRequest(key, defaultValue, context, type)` carries a `FeatureType<T>`, a sealed class with six singletons
+(`BooleanType`, `StringType`, `IntType`, `LongType`, `DoubleType`, `ObjectType`); `FeatureType.forClass(KClass)` maps a class to its type and throws
+`IllegalArgumentException` for unsupported classes. A reified extension `FeatureEvaluation.evaluate(key, default, context)` keeps Kotlin call sites short
+(for structured flags pass `evaluate<FeatureValue>(...)`, since the type is otherwise inferred from the concrete default). The method is not `inline`, so Java
+code and adapters can implement it. Behaviour is unchanged: error/default semantics, `FeatureProviderException` mapping, `Long` via exact double conversion.
+`FeatureToggle` and `FeatureKey` are unchanged. Adapters dispatch with an exhaustive `when (request.type)` and confine the one unchecked cast to the result.

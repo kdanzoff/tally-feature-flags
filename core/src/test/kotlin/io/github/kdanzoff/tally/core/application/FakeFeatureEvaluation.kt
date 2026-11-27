@@ -1,11 +1,12 @@
 package io.github.kdanzoff.tally.core.application
 
 import io.github.kdanzoff.tally.core.application.spi.EvaluationReason
+import io.github.kdanzoff.tally.core.application.spi.EvaluationRequest
 import io.github.kdanzoff.tally.core.application.spi.EvaluationResult
 import io.github.kdanzoff.tally.core.application.spi.FeatureEvaluation
+import io.github.kdanzoff.tally.core.application.spi.FeatureType
 import io.github.kdanzoff.tally.core.domain.model.FeatureContext
 import io.github.kdanzoff.tally.core.domain.model.FeatureKey
-import io.github.kdanzoff.tally.core.domain.value.FeatureValue
 
 /** Hand-written fake: records calls; returns [answer] (default: echoes `defaultValue` * marker) or throws [failure]. */
 class FakeFeatureEvaluation : FeatureEvaluation {
@@ -21,54 +22,22 @@ class FakeFeatureEvaluation : FeatureEvaluation {
     var overrides: Map<String, Any?> = emptyMap()
 
     @Suppress("UNCHECKED_CAST")
-    private fun <T> respond(
-        method: String,
-        key: FeatureKey,
-        defaultValue: T,
-        context: FeatureContext,
-    ): EvaluationResult<T> {
-        calls += Call(method, key, defaultValue, context)
+    override fun <T : Any> evaluate(request: EvaluationRequest<T>): EvaluationResult<T> {
+        val method =
+            when (request.type) {
+                FeatureType.BooleanType -> "boolean"
+                FeatureType.StringType -> "string"
+                FeatureType.IntType -> "int"
+                FeatureType.LongType -> "long"
+                FeatureType.DoubleType -> "double"
+                FeatureType.ObjectType -> "object"
+            }
+        calls += Call(method, request.key, request.defaultValue, request.context)
         failure?.let { throw it }
         return if (method in overrides) {
             EvaluationResult(overrides[method] as T, EvaluationReason.RESOLVED)
         } else {
-            EvaluationResult(defaultValue, EvaluationReason.DEFAULTED)
+            EvaluationResult(request.defaultValue, EvaluationReason.DEFAULTED)
         }
     }
-
-    override fun evaluateBoolean(
-        key: FeatureKey,
-        defaultValue: Boolean,
-        context: FeatureContext,
-    ) = respond("boolean", key, defaultValue, context)
-
-    override fun evaluateString(
-        key: FeatureKey,
-        defaultValue: String,
-        context: FeatureContext,
-    ) = respond("string", key, defaultValue, context)
-
-    override fun evaluateInt(
-        key: FeatureKey,
-        defaultValue: Int,
-        context: FeatureContext,
-    ) = respond("int", key, defaultValue, context)
-
-    override fun evaluateLong(
-        key: FeatureKey,
-        defaultValue: Long,
-        context: FeatureContext,
-    ) = respond("long", key, defaultValue, context)
-
-    override fun evaluateDouble(
-        key: FeatureKey,
-        defaultValue: Double,
-        context: FeatureContext,
-    ) = respond("double", key, defaultValue, context)
-
-    override fun evaluateObject(
-        key: FeatureKey,
-        defaultValue: FeatureValue,
-        context: FeatureContext,
-    ) = respond("object", key, defaultValue, context)
 }

@@ -3,6 +3,7 @@ package io.github.kdanzoff.tally.core.application.spi
 import io.github.kdanzoff.tally.core.domain.model.FeatureContext
 import io.github.kdanzoff.tally.core.domain.model.FeatureKey
 import io.github.kdanzoff.tally.core.domain.value.FeatureValue
+import kotlin.reflect.KClass
 
 /**
  * Secondary (driven) interface implemented by adapters (e.g. the OpenFeature module).
@@ -14,47 +15,75 @@ import io.github.kdanzoff.tally.core.domain.value.FeatureValue
  * The `context` is already the merged (default + invocation) context.
  */
 public interface FeatureEvaluation {
-    /** Evaluates a boolean flag. */
-    public fun evaluateBoolean(
-        key: FeatureKey,
-        defaultValue: Boolean,
-        context: FeatureContext,
-    ): EvaluationResult<Boolean>
+    /**
+     * Evaluates one flag of the type given by [EvaluationRequest.type]. On failure the result's `value` is
+     * [EvaluationRequest.defaultValue] (see the class documentation).
+     */
+    public fun <T : Any> evaluate(request: EvaluationRequest<T>): EvaluationResult<T>
+}
 
-    /** Evaluates a string flag. */
-    public fun evaluateString(
-        key: FeatureKey,
-        defaultValue: String,
-        context: FeatureContext,
-    ): EvaluationResult<String>
+/**
+ * Evaluates a flag whose type is taken from the reified [T] (`Boolean`, `String`, `Int`, `Long`, `Double` or
+ * [FeatureValue]). [T] is inferred from [defaultValue], so pass an explicit type argument for structured flags:
+ * `evaluate<FeatureValue>(key, FeatureValue.NullValue, context)`.
+ *
+ * @throws IllegalArgumentException if [T] is not a supported flag type
+ */
+public inline fun <reified T : Any> FeatureEvaluation.evaluate(
+    key: FeatureKey,
+    defaultValue: T,
+    context: FeatureContext,
+): EvaluationResult<T> = evaluate(EvaluationRequest(key, defaultValue, context, FeatureType.forClass(T::class)))
 
-    /** Evaluates an integer flag. */
-    public fun evaluateInt(
-        key: FeatureKey,
-        defaultValue: Int,
-        context: FeatureContext,
-    ): EvaluationResult<Int>
+/**
+ * One evaluation request: the flag [key], the caller [defaultValue] (authoritative on failure), the merged [context]
+ * and the expected value [type].
+ */
+public data class EvaluationRequest<T : Any>(
+    val key: FeatureKey,
+    val defaultValue: T,
+    val context: FeatureContext,
+    val type: FeatureType<T>,
+)
 
-    /** Evaluates a long flag. */
-    public fun evaluateLong(
-        key: FeatureKey,
-        defaultValue: Long,
-        context: FeatureContext,
-    ): EvaluationResult<Long>
+/** The closed set of flag value types an evaluation can request; [T] is the Kotlin type of the value. */
+public sealed class FeatureType<T : Any> {
+    /** `Boolean` flags. */
+    public object BooleanType : FeatureType<Boolean>()
 
-    /** Evaluates a double flag. */
-    public fun evaluateDouble(
-        key: FeatureKey,
-        defaultValue: Double,
-        context: FeatureContext,
-    ): EvaluationResult<Double>
+    /** `String` flags. */
+    public object StringType : FeatureType<String>()
 
-    /** Evaluates a structured flag. */
-    public fun evaluateObject(
-        key: FeatureKey,
-        defaultValue: FeatureValue,
-        context: FeatureContext,
-    ): EvaluationResult<FeatureValue>
+    /** `Int` flags. */
+    public object IntType : FeatureType<Int>()
+
+    /** `Long` flags. */
+    public object LongType : FeatureType<Long>()
+
+    /** `Double` flags. */
+    public object DoubleType : FeatureType<Double>()
+
+    /** Structured flags ([FeatureValue]). */
+    public object ObjectType : FeatureType<FeatureValue>()
+
+    public companion object {
+        /**
+         * Returns the [FeatureType] for [kClass].
+         *
+         * @throws IllegalArgumentException if [kClass] is not `Boolean`, `String`, `Int`, `Long`, `Double` or [FeatureValue]
+         */
+        @Suppress("UNCHECKED_CAST") // each branch returns the singleton whose type argument is exactly [kClass]
+        public fun <T : Any> forClass(kClass: KClass<T>): FeatureType<T> =
+            when (kClass) {
+                Boolean::class -> BooleanType
+                String::class -> StringType
+                Int::class -> IntType
+                Long::class -> LongType
+                Double::class -> DoubleType
+                FeatureValue::class -> ObjectType
+                else -> throw IllegalArgumentException("Unsupported feature type: ${kClass.qualifiedName ?: kClass}")
+            } as FeatureType<T>
+    }
 }
 
 /**

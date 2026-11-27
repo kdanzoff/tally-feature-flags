@@ -2,6 +2,7 @@ package io.github.kdanzoff.tally.core.application.service
 
 import io.github.kdanzoff.tally.core.application.api.FeatureToggle
 import io.github.kdanzoff.tally.core.application.spi.FeatureEvaluation
+import io.github.kdanzoff.tally.core.application.spi.evaluate
 import io.github.kdanzoff.tally.core.domain.exception.FeatureProviderException
 import io.github.kdanzoff.tally.core.domain.model.FeatureContext
 import io.github.kdanzoff.tally.core.domain.model.FeatureKey
@@ -20,46 +21,45 @@ public class FeatureEvaluationService(
         key: FeatureKey,
         defaultValue: Boolean,
         context: FeatureContext?,
-    ): Boolean = evaluate(defaultValue) { evaluation.evaluateBoolean(key, defaultValue, merged(context)).value }
+    ): Boolean = resolve(key, defaultValue, context)
 
     override fun getString(
         key: FeatureKey,
         defaultValue: String,
         context: FeatureContext?,
-    ): String = evaluate(defaultValue) { evaluation.evaluateString(key, defaultValue, merged(context)).value }
+    ): String = resolve(key, defaultValue, context)
 
     override fun getInt(
         key: FeatureKey,
         defaultValue: Int,
         context: FeatureContext?,
-    ): Int = evaluate(defaultValue) { evaluation.evaluateInt(key, defaultValue, merged(context)).value }
+    ): Int = resolve(key, defaultValue, context)
 
     override fun getLong(
         key: FeatureKey,
         defaultValue: Long,
         context: FeatureContext?,
-    ): Long = evaluate(defaultValue) { evaluation.evaluateLong(key, defaultValue, merged(context)).value }
+    ): Long = resolve(key, defaultValue, context)
 
     override fun getDouble(
         key: FeatureKey,
         defaultValue: Double,
         context: FeatureContext?,
-    ): Double = evaluate(defaultValue) { evaluation.evaluateDouble(key, defaultValue, merged(context)).value }
+    ): Double = resolve(key, defaultValue, context)
 
     override fun getObject(
         key: FeatureKey,
         defaultValue: FeatureValue,
         context: FeatureContext?,
-    ): FeatureValue = evaluate(defaultValue) { evaluation.evaluateObject(key, defaultValue, merged(context)).value }
+    ): FeatureValue = resolve<FeatureValue>(key, defaultValue, context)
 
-    private fun merged(context: FeatureContext?): FeatureContext = defaultContext.merge(context)
-
-    private inline fun <T> evaluate(
+    private inline fun <reified T : Any> resolve(
+        key: FeatureKey,
         defaultValue: T,
-        block: () -> T,
+        context: FeatureContext?,
     ): T =
         try {
-            block()
+            evaluation.evaluate(key, defaultValue, defaultContext.merge(context)).value
         } catch (
             @Suppress("SwallowedException") expected: FeatureProviderException,
         ) {
