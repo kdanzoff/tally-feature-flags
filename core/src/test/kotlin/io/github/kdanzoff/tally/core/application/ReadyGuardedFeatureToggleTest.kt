@@ -12,7 +12,7 @@ import kotlin.test.assertTrue
 class ReadyGuardedFeatureToggleTest {
     private val key = FeatureKey("flag")
     private val port =
-        FakePort().apply {
+        FakeFeatureEvaluation().apply {
             overrides =
                 mapOf(
                     "boolean" to true,

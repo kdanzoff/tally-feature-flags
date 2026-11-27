@@ -13,7 +13,7 @@ If per-call options are ever needed (e.g. evaluation details), they can be added
 
 ## Decision 2 — Evaluation port and result shape (C7)
 
-`FeatureEvaluationPort` (application/port) has typed methods `evaluateBoolean/String/Int/Long/Double/Object(key, default, context)`
+`FeatureEvaluation` (application/spi) has typed methods `evaluateBoolean/String/Int/Long/Double/Object(key, default, context)`
 returning `EvaluationResult<T>(value, reason, errorCode?, errorMessage?)`.
 
 - `EvaluationReason`: `RESOLVED`, `DEFAULTED`, `ERROR`.
@@ -31,3 +31,7 @@ An adapter may also throw `FeatureProviderException`; the service maps that to t
 - `ObjectValue`/`ArrayValue` of `FeatureValue` are regular classes (not `data class`) so they can defensively copy their input; equality is by value.
 - Evaluation outside `READY` returns caller defaults (`ReadyGuardedFeatureToggle`), because vendor SDKs keep evaluating after close (E2 finding).
 - Architecture is enforced by ArchUnit tests in `core/src/test` (C13); `archunit-junit5` is a test-only dependency.
+
+## Amendment (post-0.7.0) — naming
+
+The evaluation interface `FeatureEvaluationPort` is renamed `FeatureEvaluation` and the package `application.port` becomes `application.spi` (maintainer preference: no `Port` suffix). Pure rename, no behaviour change; nothing was published to Central.

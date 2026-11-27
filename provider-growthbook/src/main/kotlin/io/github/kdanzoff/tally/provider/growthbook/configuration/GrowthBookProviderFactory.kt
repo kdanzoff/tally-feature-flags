@@ -1,7 +1,7 @@
 package io.github.kdanzoff.tally.provider.growthbook.configuration
 
-import io.github.kdanzoff.tally.core.application.port.FeatureProviderFactory
-import io.github.kdanzoff.tally.core.application.port.ManagedFeatureProvider
+import io.github.kdanzoff.tally.core.application.spi.FeatureProviderFactory
+import io.github.kdanzoff.tally.core.application.spi.ManagedFeatureProvider
 import io.github.kdanzoff.tally.core.domain.exception.FeatureToggleInitializationException
 import io.github.kdanzoff.tally.provider.growthbook.lifecycle.GrowthBookManagedProvider
 

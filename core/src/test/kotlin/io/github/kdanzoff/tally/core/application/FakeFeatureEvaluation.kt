@@ -1,14 +1,14 @@
 package io.github.kdanzoff.tally.core.application
 
-import io.github.kdanzoff.tally.core.application.port.EvaluationReason
-import io.github.kdanzoff.tally.core.application.port.EvaluationResult
-import io.github.kdanzoff.tally.core.application.port.FeatureEvaluationPort
+import io.github.kdanzoff.tally.core.application.spi.EvaluationReason
+import io.github.kdanzoff.tally.core.application.spi.EvaluationResult
+import io.github.kdanzoff.tally.core.application.spi.FeatureEvaluation
 import io.github.kdanzoff.tally.core.domain.model.FeatureContext
 import io.github.kdanzoff.tally.core.domain.model.FeatureKey
 import io.github.kdanzoff.tally.core.domain.value.FeatureValue
 
 /** Hand-written fake: records calls; returns [answer] (default: echoes `defaultValue` * marker) or throws [failure]. */
-class FakePort : FeatureEvaluationPort {
+class FakeFeatureEvaluation : FeatureEvaluation {
     data class Call(
         val method: String,
         val key: FeatureKey,

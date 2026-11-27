@@ -1,6 +1,6 @@
 package io.github.kdanzoff.tally.spring.boot3
 
-import io.github.kdanzoff.tally.core.application.port.ProviderConfiguration
+import io.github.kdanzoff.tally.core.application.spi.ProviderConfiguration
 import io.github.kdanzoff.tally.core.domain.exception.FeatureToggleInitializationException
 import io.github.kdanzoff.tally.openfeature.configuration.FeatureToggleRuntimeFactory
 import io.github.kdanzoff.tally.provider.growthbook.configuration.GrowthBookProviderConfiguration

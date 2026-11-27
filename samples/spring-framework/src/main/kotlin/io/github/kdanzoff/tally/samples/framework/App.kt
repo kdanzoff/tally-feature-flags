@@ -1,7 +1,7 @@
 package io.github.kdanzoff.tally.samples.framework
 
 import io.github.kdanzoff.tally.core.application.api.FeatureToggle
-import io.github.kdanzoff.tally.core.application.port.ProviderConfiguration
+import io.github.kdanzoff.tally.core.application.spi.ProviderConfiguration
 import io.github.kdanzoff.tally.core.configuration.FeatureToggleConfiguration
 import io.github.kdanzoff.tally.core.domain.model.FeatureContext
 import io.github.kdanzoff.tally.core.domain.model.FeatureKey

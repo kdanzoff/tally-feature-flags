@@ -7,9 +7,9 @@ import dev.openfeature.sdk.OpenFeatureAPI
 import dev.openfeature.sdk.ProviderEvaluation
 import dev.openfeature.sdk.Reason
 import dev.openfeature.sdk.Value
-import io.github.kdanzoff.tally.core.application.port.FeatureProviderFactory
-import io.github.kdanzoff.tally.core.application.port.ManagedFeatureProvider
-import io.github.kdanzoff.tally.core.application.port.ProviderConfiguration
+import io.github.kdanzoff.tally.core.application.spi.FeatureProviderFactory
+import io.github.kdanzoff.tally.core.application.spi.ManagedFeatureProvider
+import io.github.kdanzoff.tally.core.application.spi.ProviderConfiguration
 import io.github.kdanzoff.tally.openfeature.adapter.OpenFeatureManagedProvider
 import io.github.kdanzoff.tally.openfeature.configuration.FeatureToggleRuntimeFactory
 import java.util.concurrent.atomic.AtomicInteger

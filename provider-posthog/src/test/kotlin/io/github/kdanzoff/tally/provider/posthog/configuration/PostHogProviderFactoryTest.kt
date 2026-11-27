@@ -45,7 +45,7 @@ class PostHogProviderFactoryTest {
         assertFailsWith<FeatureToggleInitializationException> {
             factory.create(
                 FeatureToggleConfiguration("x"),
-                object : io.github.kdanzoff.tally.core.application.port.ProviderConfiguration {},
+                object : io.github.kdanzoff.tally.core.application.spi.ProviderConfiguration {},
             )
         }
     }

@@ -1,6 +1,6 @@
 package io.github.kdanzoff.tally.provider.posthog.configuration
 
-import io.github.kdanzoff.tally.core.application.port.ProviderConfiguration
+import io.github.kdanzoff.tally.core.application.spi.ProviderConfiguration
 import io.github.kdanzoff.tally.core.domain.exception.FeatureToggleInitializationException
 import java.net.URI
 

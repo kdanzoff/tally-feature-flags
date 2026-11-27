@@ -37,7 +37,7 @@ Defaults when omitted: `false`, `""`, `0`, `0L`, `0.0`, and no context. `getObje
 
 ### Evaluation never throws; the caller default is authoritative
 
-Whenever a value cannot be produced (flag missing, type mismatch, provider error, targeting key missing, runtime not `READY`, runtime closed, provider unreachable) the value you passed as `defaultValue` is returned. Provider and runtime problems are never thrown from `FeatureToggle` methods. Invalid *input* is the exception: an invalid `FeatureKey` or `FeatureContext` throws at construction, before any evaluation. Tally itself does not log; the reason for a fallback is not surfaced through `FeatureToggle` (the port-level `EvaluationResult` carries it internally).
+Whenever a value cannot be produced (flag missing, type mismatch, provider error, targeting key missing, runtime not `READY`, runtime closed, provider unreachable) the value you passed as `defaultValue` is returned. Provider and runtime problems are never thrown from `FeatureToggle` methods. Invalid *input* is the exception: an invalid `FeatureKey` or `FeatureContext` throws at construction, before any evaluation. Tally itself does not log; the reason for a fallback is not surfaced through `FeatureToggle` (the SPI-level `EvaluationResult` carries it internally).
 
 ## Context
 

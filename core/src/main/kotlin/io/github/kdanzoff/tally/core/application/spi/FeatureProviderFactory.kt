@@ -1,4 +1,4 @@
-package io.github.kdanzoff.tally.core.application.port
+package io.github.kdanzoff.tally.core.application.spi
 
 /**
  * Lets the composition layer select one provider implementation. Provider-specific configuration and

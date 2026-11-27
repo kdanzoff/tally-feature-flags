@@ -7,8 +7,8 @@ import dev.openfeature.sdk.Value
 import dev.openfeature.sdk.exceptions.FatalError
 import dev.openfeature.sdk.providers.memory.Flag
 import dev.openfeature.sdk.providers.memory.InMemoryProvider
-import io.github.kdanzoff.tally.core.application.port.EvaluationErrorCode
-import io.github.kdanzoff.tally.core.application.port.EvaluationReason
+import io.github.kdanzoff.tally.core.application.spi.EvaluationErrorCode
+import io.github.kdanzoff.tally.core.application.spi.EvaluationReason
 import io.github.kdanzoff.tally.core.domain.exception.FeatureProviderException
 import io.github.kdanzoff.tally.core.domain.model.FeatureContext
 import io.github.kdanzoff.tally.core.domain.model.FeatureKey
