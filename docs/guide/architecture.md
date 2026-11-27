@@ -38,8 +38,8 @@ There is no `FeatureFlag` entity, no repository and no domain event: the flag de
 ## Ports and adapters
 
 - Primary port: `FeatureToggle` (`isEnabled`, `getString`, `getInt`, `getLong`, `getDouble`, `getObject`) and `FeatureToggleRuntime` (lifecycle owner).
-- Secondary port: `FeatureEvaluationPort` returning `EvaluationResult(value, reason, errorCode, errorMessage)`; `EvaluationReason` is `RESOLVED`, `DEFAULTED` or `ERROR`; `EvaluationErrorCode` is `FLAG_NOT_FOUND`, `TYPE_MISMATCH`, `PARSE_ERROR`, `TARGETING_KEY_MISSING`, `PROVIDER_NOT_READY`, `GENERAL`.
-- Provider port: `FeatureProviderFactory<C : ProviderConfiguration>` creates a `ManagedFeatureProvider` (closable, with a `providerId`). Provider modules implement the OpenFeature-aware subtype `OpenFeatureManagedProvider`.
+- Evaluation SPI: `FeatureEvaluation` returning `EvaluationResult(value, reason, errorCode, errorMessage)`; `EvaluationReason` is `RESOLVED`, `DEFAULTED` or `ERROR`; `EvaluationErrorCode` is `FLAG_NOT_FOUND`, `TYPE_MISMATCH`, `PARSE_ERROR`, `TARGETING_KEY_MISSING`, `PROVIDER_NOT_READY`, `GENERAL`.
+- Provider SPI: `FeatureProviderFactory<C : ProviderConfiguration>` creates a `ManagedFeatureProvider` (closable, with a `providerId`). Provider modules implement the OpenFeature-aware subtype `OpenFeatureManagedProvider`.
 - Application services (`core`): `FeatureEvaluationService` merges the default and invocation contexts and maps `FeatureProviderException` to the caller default; `ReadyGuardedFeatureToggle` returns the caller default unless the runtime is `READY`; `RuntimeLifecycle` is the thread-safe state machine.
 - Adapter (`openfeature`): `OpenFeatureEvaluationAdapter` evaluates through an OpenFeature `Client` using the `*Details` methods, `ContextMapper` and `ValueMapper` translate between Tally and OpenFeature types, `OpenFeatureRuntime` owns the domain binding, `FeatureToggleRuntimeFactory` is the composition root.
 

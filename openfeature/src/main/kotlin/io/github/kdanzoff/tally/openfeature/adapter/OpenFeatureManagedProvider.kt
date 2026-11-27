@@ -1,7 +1,7 @@
 package io.github.kdanzoff.tally.openfeature.adapter
 
 import dev.openfeature.sdk.FeatureProvider
-import io.github.kdanzoff.tally.core.application.port.ManagedFeatureProvider
+import io.github.kdanzoff.tally.core.application.spi.ManagedFeatureProvider
 
 /**
  * A [ManagedFeatureProvider] that exposes the OpenFeature [FeatureProvider] it owns. This is the one intentional

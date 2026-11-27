@@ -2,8 +2,8 @@ package io.github.kdanzoff.tally.provider.posthog.configuration
 
 import com.posthog.server.PostHog
 import com.posthog.server.PostHogConfig
-import io.github.kdanzoff.tally.core.application.port.FeatureProviderFactory
-import io.github.kdanzoff.tally.core.application.port.ManagedFeatureProvider
+import io.github.kdanzoff.tally.core.application.spi.FeatureProviderFactory
+import io.github.kdanzoff.tally.core.application.spi.ManagedFeatureProvider
 import io.github.kdanzoff.tally.core.domain.exception.FeatureToggleInitializationException
 import io.github.kdanzoff.tally.provider.posthog.lifecycle.PostHogManagedProvider
 

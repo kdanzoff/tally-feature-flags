@@ -1,11 +1,11 @@
-package io.github.kdanzoff.tally.core.application.port
+package io.github.kdanzoff.tally.core.application.spi
 
 import io.github.kdanzoff.tally.core.domain.model.FeatureContext
 import io.github.kdanzoff.tally.core.domain.model.FeatureKey
 import io.github.kdanzoff.tally.core.domain.value.FeatureValue
 
 /**
- * Secondary (driven) port implemented by adapters (e.g. the OpenFeature module).
+ * Secondary (driven) interface implemented by adapters (e.g. the OpenFeature module).
  *
  * Adapters translate vendor errors into [EvaluationResult]s: on any failure the result's `value` is the supplied
  * default, `reason` is [EvaluationReason.ERROR] or [EvaluationReason.DEFAULTED] and `errorCode` is set when known.
@@ -13,7 +13,7 @@ import io.github.kdanzoff.tally.core.domain.value.FeatureValue
  * unrecoverable provider failures; the evaluation service maps it to the default.
  * The `context` is already the merged (default + invocation) context.
  */
-public interface FeatureEvaluationPort {
+public interface FeatureEvaluation {
     /** Evaluates a boolean flag. */
     public fun evaluateBoolean(
         key: FeatureKey,

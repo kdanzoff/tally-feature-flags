@@ -2,7 +2,7 @@ package io.github.kdanzoff.tally.spring
 
 import io.github.kdanzoff.tally.core.application.api.FeatureToggle
 import io.github.kdanzoff.tally.core.application.api.FeatureToggleRuntime
-import io.github.kdanzoff.tally.core.application.port.ProviderConfiguration
+import io.github.kdanzoff.tally.core.application.spi.ProviderConfiguration
 import io.github.kdanzoff.tally.core.configuration.FeatureToggleConfiguration
 import io.github.kdanzoff.tally.openfeature.configuration.FeatureToggleRuntimeFactory
 import org.springframework.context.annotation.Bean

@@ -2,9 +2,9 @@ package io.github.kdanzoff.tally.openfeature.configuration
 
 import dev.openfeature.sdk.OpenFeatureAPI
 import io.github.kdanzoff.tally.core.application.api.FeatureToggleRuntime
-import io.github.kdanzoff.tally.core.application.port.FeatureProviderFactory
-import io.github.kdanzoff.tally.core.application.port.ManagedFeatureProvider
-import io.github.kdanzoff.tally.core.application.port.ProviderConfiguration
+import io.github.kdanzoff.tally.core.application.spi.FeatureProviderFactory
+import io.github.kdanzoff.tally.core.application.spi.ManagedFeatureProvider
+import io.github.kdanzoff.tally.core.application.spi.ProviderConfiguration
 import io.github.kdanzoff.tally.core.configuration.FeatureToggleConfiguration
 import io.github.kdanzoff.tally.core.domain.exception.FeatureToggleInitializationException
 import io.github.kdanzoff.tally.openfeature.adapter.OpenFeatureManagedProvider

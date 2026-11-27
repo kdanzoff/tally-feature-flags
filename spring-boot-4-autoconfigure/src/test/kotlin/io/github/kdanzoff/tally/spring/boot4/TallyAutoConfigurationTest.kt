@@ -3,7 +3,7 @@ package io.github.kdanzoff.tally.spring.boot4
 import io.github.kdanzoff.tally.core.application.api.FeatureToggle
 import io.github.kdanzoff.tally.core.application.api.FeatureToggleRuntime
 import io.github.kdanzoff.tally.core.application.api.RuntimeState
-import io.github.kdanzoff.tally.core.application.port.ProviderConfiguration
+import io.github.kdanzoff.tally.core.application.spi.ProviderConfiguration
 import io.github.kdanzoff.tally.core.configuration.FeatureToggleConfiguration
 import io.github.kdanzoff.tally.core.domain.exception.FeatureToggleInitializationException
 import io.github.kdanzoff.tally.core.domain.model.FeatureKey

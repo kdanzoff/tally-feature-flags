@@ -5,10 +5,10 @@ import dev.openfeature.sdk.ErrorCode
 import dev.openfeature.sdk.FlagEvaluationDetails
 import dev.openfeature.sdk.Reason
 import dev.openfeature.sdk.exceptions.OpenFeatureError
-import io.github.kdanzoff.tally.core.application.port.EvaluationErrorCode
-import io.github.kdanzoff.tally.core.application.port.EvaluationReason
-import io.github.kdanzoff.tally.core.application.port.EvaluationResult
-import io.github.kdanzoff.tally.core.application.port.FeatureEvaluationPort
+import io.github.kdanzoff.tally.core.application.spi.EvaluationErrorCode
+import io.github.kdanzoff.tally.core.application.spi.EvaluationReason
+import io.github.kdanzoff.tally.core.application.spi.EvaluationResult
+import io.github.kdanzoff.tally.core.application.spi.FeatureEvaluation
 import io.github.kdanzoff.tally.core.domain.exception.FeatureProviderException
 import io.github.kdanzoff.tally.core.domain.model.FeatureContext
 import io.github.kdanzoff.tally.core.domain.model.FeatureKey
@@ -16,9 +16,10 @@ import io.github.kdanzoff.tally.core.domain.value.FeatureValue
 import io.github.kdanzoff.tally.openfeature.mapper.ContextMapper
 import io.github.kdanzoff.tally.openfeature.mapper.ValueMapper
 import kotlin.math.abs
+import kotlin.math.round
 
 /**
- * [FeatureEvaluationPort] on top of an OpenFeature [Client], always using the `*Details` methods.
+ * [FeatureEvaluation] on top of an OpenFeature [Client], always using the `*Details` methods.
  *
  * The [FeatureContext] is passed as the invocation context only; the client and global contexts are never touched.
  * OpenFeature already converts provider exceptions into error details, so nothing is blanket-caught: only an
@@ -30,7 +31,7 @@ import kotlin.math.abs
  */
 public class OpenFeatureEvaluationAdapter(
     private val client: Client,
-) : FeatureEvaluationPort {
+) : FeatureEvaluation {
     override fun evaluateBoolean(
         key: FeatureKey,
         defaultValue: Boolean,
@@ -65,7 +66,7 @@ public class OpenFeatureEvaluationAdapter(
             return EvaluationResult(defaultValue, result.reason, result.errorCode, result.errorMessage)
         }
         val v = result.value
-        return if (v == Math.rint(v) && abs(v) <= MAX_SAFE_LONG) {
+        return if (v == round(v) && abs(v) <= MAX_SAFE_LONG) {
             EvaluationResult(v.toLong(), result.reason)
         } else {
             failure(key, defaultValue, EvaluationErrorCode.TYPE_MISMATCH)
