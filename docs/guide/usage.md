@@ -5,20 +5,20 @@
 A runtime owns one provider and one OpenFeature domain. Register provider factories explicitly (no reflection, no classpath scanning) and create runtimes from the factory:
 
 ```kotlin
-val factory = FeatureToggleRuntimeFactory.builder()
-    .register(PostHogProviderFactory())      // keyed by PostHogProviderConfiguration
+val factory = OpenFeatureToggleRuntimeFactory.builder()
+    .register(PostHogFeatureProviderFactory())      // keyed by PostHogFeatureProviderConfiguration
     .build()                                 // at least one factory is required
 
 val runtime = factory.create(
-    FeatureToggleConfiguration(domain = "checkout"),
-    PostHogProviderConfiguration(projectApiKey = apiKey),
+    FeatureToggleConfiguration(name = "checkout"),
+    PostHogFeatureProviderConfiguration(projectApiKey = apiKey),
 )
 runtime.initialize()
 ```
 
 - `create` returns an *uninitialized* runtime (`CREATED`). It throws `FeatureToggleInitializationException` if no factory is registered for the configuration's class, if the provider factory fails, or if the provider is not an `OpenFeatureManagedProvider`.
 - The factory is immutable and can create any number of independent runtimes; `register` returns a new builder and rejects a duplicate configuration type.
-- `domain` must match `[A-Za-z0-9._-]{1,128}`.
+- `name` must match `[A-Za-z0-9._-]{1,128}`.
 - From Java, Kotlin default arguments on `FeatureToggle` methods are unavailable: pass every argument (`null` for no context).
 
 ## Evaluate
@@ -37,7 +37,7 @@ Defaults when omitted: `false`, `""`, `0`, `0L`, `0.0`, and no context. `getObje
 
 ### Evaluation never throws; the caller default is authoritative
 
-Whenever a value cannot be produced (flag missing, type mismatch, provider error, targeting key missing, runtime not `READY`, runtime closed, provider unreachable) the value you passed as `defaultValue` is returned. Provider and runtime problems are never thrown from `FeatureToggle` methods. Invalid *input* is the exception: an invalid `FeatureKey` or `FeatureContext` throws at construction, before any evaluation. Tally itself does not log; the reason for a fallback is not surfaced through `FeatureToggle` (the SPI-level `EvaluationResult` carries it internally).
+Whenever a value cannot be produced (flag missing, type mismatch, provider error, targeting key missing, runtime not `READY`, runtime closed, provider unreachable) the value you passed as `defaultValue` is returned. Provider and runtime problems are never thrown from `FeatureToggle` methods. Invalid *input* is the exception: an invalid `FeatureKey` or `FeatureContext` throws at construction, before any evaluation. Tally itself does not log; the reason for a fallback is not surfaced through `FeatureToggle`.
 
 ## Context
 
@@ -73,7 +73,7 @@ Outside `READY`, `featureToggle` returns caller defaults. This is enforced by Ta
 
 ## Several runtimes
 
-Each runtime has its own provider, domain and (for the providers) vendor client; closing one leaves the others working. Use a distinct `domain` per runtime for readability; uniqueness is guaranteed by the random suffix.
+Each runtime has its own provider, domain and (for the providers) vendor client; closing one leaves the others working. Use a distinct `name` per runtime for readability; uniqueness is guaranteed by the random suffix.
 
 ## Structured values
 

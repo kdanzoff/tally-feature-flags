@@ -5,7 +5,7 @@ Legend: ✅ met and evidenced · ⚠️ met with a documented limit · ❌ not m
 | # | Criterion | Status | Evidence / limit |
 |---|---|---|---|
 | 1 | Core independent of frameworks and SDKs | ✅ | `core` depends on Kotlin stdlib only; ArchUnit in `core` and `quality-tests` (22 rules incl. negative fixtures). |
-| 2 | Application layer uses explicit ports | ✅ | `FeatureEvaluation` (single `evaluate(EvaluationRequest)`), `FeatureProviderFactory`, `ManagedFeatureProvider`, in `application.spi` (ADR 0002 amendments). |
+| 2 | Extension points are explicit ports (`core.spi`) | ✅ | `FeatureProviderFactory` and `ManagedFeatureProvider` in `core.spi`; evaluation has no port: a single internal `OpenFeatureAdapter` in `openfeature` (ADR 0005). |
 | 3 | OpenFeature isolated in its adapter | ✅ | Module `openfeature`; no OpenFeature type in `core`; rule enforced in `quality-tests`. |
 | 4 | GrowthBook and PostHog isolated adapters | ✅ | Separate modules, no dependency on each other (compiler + ArchUnit). |
 | 5 | Both providers pass the shared contract tests | ⚠️ | 17-test contract suite on both; vendor deviations declared (`Deviation`), assertions not weakened. Only against mock servers, never real accounts. |

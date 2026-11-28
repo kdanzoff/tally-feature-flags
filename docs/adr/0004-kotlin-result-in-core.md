@@ -1,6 +1,6 @@
 # ADR 0004 — kotlin-result allowed in `core`
 
-Status: accepted (maintainer decision).
+Status: superseded by [ADR 0005](0005-single-feature-toggle-implementation.md) (the code that needed kotlin-result was removed, and so was the dependency).
 
 ## Context
 `core` was "Kotlin stdlib only". `DefaultFeatureToggle` must fall back to the caller default on `FeatureProviderException`

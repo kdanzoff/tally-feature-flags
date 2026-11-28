@@ -2,18 +2,18 @@
 
 ## Programmatic (`core`)
 
-`FeatureToggleConfiguration(domain, defaultContext = FeatureContext.EMPTY, initialization = InitializationSettings())`
+`FeatureToggleConfiguration(name, defaultContext = FeatureContext.EMPTY, initialization = InitializationSettings())`
 
 | Field | Default | Notes |
 |---|---|---|
-| `domain` | required | `[A-Za-z0-9._-]`, 1 to 128 characters |
+| `name` | required | `[A-Za-z0-9._-]`, 1 to 128 characters |
 | `defaultContext` | empty | merged under every invocation context |
 | `initialization.failFast` | `true` | `false`: failed start-up does not throw, defaults are returned |
 | `initialization.timeout` | 10 s | must be positive |
 
 Invalid values throw `FeatureToggleInitializationException`.
 
-### `PostHogProviderConfiguration`
+### `PostHogFeatureProviderConfiguration`
 
 | Field | Default | Notes |
 |---|---|---|
@@ -22,7 +22,7 @@ Invalid values throw `FeatureToggleInitializationException`.
 | `defaultDistinctId` | `null` | used when the context has no targeting key; `null` means such evaluations return the caller default |
 | `sendFeatureFlagEvents` | `true` | PostHog captures a `$feature_flag_called` event per evaluation |
 
-### `GrowthBookProviderConfiguration`
+### `GrowthBookFeatureProviderConfiguration`
 
 | Field | Default | Notes |
 |---|---|---|
@@ -39,8 +39,8 @@ Identical in the Boot 3 and Boot 4 modules (same names, types, defaults and fail
 | Property | Default | Description |
 |---|---|---|
 | `tally.enabled` | `true` | Master switch; `false` registers nothing |
-| `tally.provider` | none | `growthbook` or `posthog`. Required while enabled, unless you define your own `ProviderConfiguration` (and runtime factory) beans |
-| `tally.domain` | none | Required. Unique OpenFeature domain, `[A-Za-z0-9._-]{1,128}` |
+| `tally.provider` | none | `growthbook` or `posthog`. Required while enabled, unless you define your own `FeatureProviderConfiguration` (and runtime factory) beans |
+| `tally.name` | none | Required. Unique runtime name (prefix of its OpenFeature domain), `[A-Za-z0-9._-]{1,128}` |
 | `tally.initialization.fail-fast` | `true` | A failed initialization aborts context start-up |
 | `tally.initialization.timeout` | 10 s | Duration (`10s`, `PT10S`) |
 | `tally.context.attributes.<name>` | empty | Default attributes merged under every invocation context |
@@ -61,7 +61,7 @@ Example (`application.yml`):
 ```yaml
 tally:
   provider: growthbook
-  domain: checkout
+  name: checkout
   initialization:
     fail-fast: true
     timeout: 10s
@@ -75,4 +75,4 @@ tally:
 
 `tally.initialization.timeout` is nullable in both modules: unset means the core default (10 s). `tally.context.attributes` is a `Map<String, Any>` in both: strings, booleans, numbers, lists (`roles: [admin, dev]` or YAML sequences) and nested maps are accepted. An unsupported value type fails start-up with a message naming the attribute path (for example `outer.since`), never the value.
 
-Failure messages: a missing or unknown `tally.provider`, a missing provider module on the classpath, a missing `tally.domain`, or a blank key each fail context start-up with a message naming the property to fix.
+Failure messages: a missing or unknown `tally.provider`, a missing provider module on the classpath, a missing `tally.name`, or a blank key each fail context start-up with a message naming the property to fix.

@@ -54,21 +54,21 @@ Spring Boot: replace `tallyff-openfeature` with `tallyff-spring-boot-3-starter` 
 ## 5-minute quick start: standalone
 
 ```kotlin
-import io.github.kdanzoff.tally.core.application.api.FeatureToggleRuntime
-import io.github.kdanzoff.tally.core.configuration.FeatureToggleConfiguration
-import io.github.kdanzoff.tally.core.domain.model.FeatureContext
-import io.github.kdanzoff.tally.core.domain.model.FeatureKey
-import io.github.kdanzoff.tally.openfeature.configuration.FeatureToggleRuntimeFactory
-import io.github.kdanzoff.tally.provider.posthog.configuration.PostHogProviderConfiguration
-import io.github.kdanzoff.tally.provider.posthog.configuration.PostHogProviderFactory
+import io.github.kdanzoff.tally.core.FeatureToggleRuntime
+import io.github.kdanzoff.tally.core.FeatureToggleConfiguration
+import io.github.kdanzoff.tally.core.FeatureContext
+import io.github.kdanzoff.tally.core.FeatureKey
+import io.github.kdanzoff.tally.openfeature.OpenFeatureToggleRuntimeFactory
+import io.github.kdanzoff.tally.provider.posthog.PostHogFeatureProviderConfiguration
+import io.github.kdanzoff.tally.provider.posthog.PostHogFeatureProviderFactory
 
 fun main() {
-    val factory = FeatureToggleRuntimeFactory.builder().register(PostHogProviderFactory()).build()
+    val factory = OpenFeatureToggleRuntimeFactory.builder().register(PostHogFeatureProviderFactory()).build()
 
     factory
         .create(
-            FeatureToggleConfiguration(domain = "checkout"),
-            PostHogProviderConfiguration(projectApiKey = System.getenv("POSTHOG_API_KEY")),
+            FeatureToggleConfiguration(name = "checkout"),
+            PostHogFeatureProviderConfiguration(projectApiKey = System.getenv("POSTHOG_API_KEY")),
         ).use { runtime: FeatureToggleRuntime ->
             runtime.initialize() // explicit; throws FeatureToggleInitializationException on failure
             val enabled =
@@ -98,7 +98,7 @@ implementation("io.github.kdanzoff:tallyff-provider-posthog:<version>")
 ```yaml
 tally:
   provider: posthog
-  domain: checkout
+  name: checkout
   posthog:
     project-api-key: ${POSTHOG_API_KEY}
 ```
@@ -117,7 +117,7 @@ Samples: [`samples/spring-boot-3`](samples/spring-boot-3), [`samples/spring-boot
 
 ## Documentation
 
-- [Architecture](docs/guide/architecture.md): modules, dependency direction, domain model, ports and adapters
+- [Architecture](docs/guide/architecture.md): modules, dependency direction, core model, ports and adapters
 - [Usage](docs/guide/usage.md): API, contexts and precedence, lifecycle, error handling
 - [Configuration](docs/guide/configuration.md): full `tally.*` and provider configuration reference
 - [Providers](docs/guide/providers.md): PostHog and GrowthBook behaviour and limitations

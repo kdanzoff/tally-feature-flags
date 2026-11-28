@@ -1,6 +1,6 @@
 # ADR 0002 — Core API shape (E3)
 
-- Status: **Accepted** (design decisions C1–C13 in `docs/design/e3-core.md`)
+- Status: **Accepted**; decision 2 and its amendments are superseded by [ADR 0005](0005-single-feature-toggle-implementation.md) (design decisions C1–C13 in `docs/design/e3-core.md`)
 - Scope: module `core`, package `io.github.kdanzoff.tally.core`
 
 ## Decision 1 — `FeatureEvaluationOptions` is dropped (C1)

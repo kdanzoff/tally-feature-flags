@@ -9,8 +9,8 @@
 ## Secrets
 
 - API keys, client keys and decryption keys are secrets: pass them through environment variables or a secret manager, never commit them.
-- `PostHogProviderConfiguration`, `GrowthBookProviderConfiguration` and the Boot `TallyProperties` redact keys in `toString`; failure messages never contain keys, context values or provider-supplied text. `PostHogProviderConfiguration` rejects hosts containing credentials.
-- Do not log a `ProviderConfiguration` field by field, or your own copy of the key.
+- `PostHogFeatureProviderConfiguration`, `GrowthBookFeatureProviderConfiguration` and the Boot `TallyProperties` redact keys in `toString`; failure messages never contain keys, context values or provider-supplied text. `PostHogFeatureProviderConfiguration` rejects hosts containing credentials.
+- Do not log a `FeatureProviderConfiguration` field by field, or your own copy of the key.
 
 ## No logging of contexts
 

@@ -19,12 +19,21 @@ We never reimplement flag engines; we adapt them.
 
 ## Architecture rules (non-negotiable)
 
-Pragmatic DDD + Hexagonal. Dependencies point inward.
+Hexagonal with a **flat package structure** (ADR 0006). Dependencies point inward at **module level**; module boundaries,
+enforced by ArchUnit, replace in-module layers.
 
-- `core`: Kotlin stdlib + kotlin-result only (ADR 0004). No OpenFeature, vendor SDK, Spring, HTTP client or logging implementation.
+Package layout: the public API sits in the module root package (`io.github.kdanzoff.tally.core`, `...openfeature`,
+`...provider.posthog`, `...provider.growthbook`); extension contracts go in an `spi` sub-package (`core.spi`, `openfeature.spi`).
+No `domain`, `application` or `configuration` layers or sub-packages; implementation classes are Kotlin `internal` in the root package.
+
+Key types: `FeatureToggle` (primary port), `FeatureToggleRuntime` (lifecycle owner), `FeatureToggleConfiguration`, `FeatureKey`,
+`FeatureContext`, `FeatureValue` (all `core`); `OpenFeatureToggleRuntimeFactory`, `OpenFeatureRuntime`, internal `OpenFeatureAdapter`
+(`openfeature`); `FeatureProviderFactory`, `FeatureProviderConfiguration`, `ManagedFeatureProvider` (`core.spi`).
+
+- `core`: Kotlin stdlib only. No OpenFeature, vendor SDK, Spring, HTTP client or logging implementation.
 - `openfeature`: core + OpenFeature Java SDK. Anti-corruption layer. Never merged into core.
 - `provider-growthbook` / `provider-posthog`: core + openfeature + vendor SDK. They must not depend on each other.
-- `spring*`: outermost layer. No Spring annotations in core, application code or provider modules.
+- `spring*`: outermost layer. No Spring annotations in `core`, `openfeature` or provider modules.
 - No `FeatureFlag` entity, no repositories, no domain events. No static mutable state. No global OpenFeature shutdown.
 - One OpenFeature **domain per runtime instance**; never replace the default provider.
 - Never `growthBook.setAttributes(...)` then `feature(...)` on a shared instance (see spec §8.1).

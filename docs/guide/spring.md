@@ -13,17 +13,17 @@ Boot 3 and Boot 4 modules are separate artifacts and never share a classpath. Sp
 `@EnableTally` imports `TallyConfiguration`. Framework has no conditions, so you provide three beans:
 
 - `FeatureToggleConfiguration`
-- one provider-specific `ProviderConfiguration`
-- a `FeatureToggleRuntimeFactory` with the provider factory registered
+- one provider-specific `FeatureProviderConfiguration`
+- a `OpenFeatureToggleRuntimeFactory` with the provider factory registered
 
 ```kotlin
 @Configuration
 @EnableTally
 class AppConfig {
-    @Bean fun featureToggleConfiguration() = FeatureToggleConfiguration(domain = "checkout")
-    @Bean fun providerConfiguration(): ProviderConfiguration =
-        PostHogProviderConfiguration(projectApiKey = System.getenv("POSTHOG_API_KEY"))
-    @Bean fun runtimeFactory() = FeatureToggleRuntimeFactory.builder().register(PostHogProviderFactory()).build()
+    @Bean fun featureToggleConfiguration() = FeatureToggleConfiguration(name = "checkout")
+    @Bean fun providerConfiguration(): FeatureProviderConfiguration =
+        PostHogFeatureProviderConfiguration(projectApiKey = System.getenv("POSTHOG_API_KEY"))
+    @Bean fun runtimeFactory() = OpenFeatureToggleRuntimeFactory.builder().register(PostHogFeatureProviderFactory()).build()
 }
 ```
 
@@ -36,12 +36,12 @@ Add the starter and a provider, then configure `tally.*` (see [configuration](co
 ```yaml
 tally:
   provider: posthog
-  domain: checkout
+  name: checkout
   posthog:
     project-api-key: ${POSTHOG_API_KEY}
 ```
 
-The auto-configuration (registered through `AutoConfiguration.imports`) is active unless `tally.enabled=false`. It creates `FeatureToggleConfiguration`, `FeatureToggleRuntimeFactory`, `ProviderConfiguration`, `FeatureToggleRuntime` and `FeatureToggle`; every bean backs off to an application-defined bean of the same type, so you can supply your own `ProviderConfiguration` or `FeatureToggleRuntimeFactory`. The runtime is initialized on bean creation and closed with the context. Inject `FeatureToggle` where you need it.
+The auto-configuration (registered through `AutoConfiguration.imports`) is active unless `tally.enabled=false`. It creates `FeatureToggleConfiguration`, `OpenFeatureToggleRuntimeFactory`, `FeatureProviderConfiguration`, `FeatureToggleRuntime` and `FeatureToggle`; every bean backs off to an application-defined bean of the same type, so you can supply your own `FeatureProviderConfiguration` or `OpenFeatureToggleRuntimeFactory`. The runtime is initialized on bean creation and closed with the context. Inject `FeatureToggle` where you need it.
 
 Provider selection is by `tally.provider`, and the provider's configuration is only wired when its module is on the classpath. If it is missing or `tally.provider` is unset or unknown, start-up fails with a message that says what to fix.
 

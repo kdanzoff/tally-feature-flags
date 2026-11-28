@@ -1,14 +1,14 @@
 # Providers
 
-A provider module supplies a `FeatureProviderFactory` and a `ProviderConfiguration`. Providers never depend on each other and never expose vendor types in their public API. Both are tested against mock servers only, not against live PostHog or GrowthBook accounts.
+A provider module supplies a `FeatureProviderFactory` and a `FeatureProviderConfiguration`. Providers never depend on each other and never expose vendor types in their public API. Both are tested against mock servers only, not against live PostHog or GrowthBook accounts.
 
 ## PostHog
 
 Artifact `io.github.kdanzoff:tallyff-provider-posthog` (the PostHog OpenFeature provider `com.posthog:posthog-server-openfeature:0.1.3` is an `implementation` dependency).
 
 ```kotlin
-FeatureToggleRuntimeFactory.builder().register(PostHogProviderFactory()).build()
-    .create(FeatureToggleConfiguration("main"), PostHogProviderConfiguration(projectApiKey = key))
+OpenFeatureToggleRuntimeFactory.builder().register(PostHogFeatureProviderFactory()).build()
+    .create(FeatureToggleConfiguration("main"), PostHogFeatureProviderConfiguration(projectApiKey = key))
 ```
 
 Behaviour:
@@ -62,7 +62,7 @@ Maven:
 </dependency>
 ```
 
-If the SDK is missing, `GrowthBookProviderFactory.create` throws `FeatureToggleInitializationException` explaining how to add it. In Spring Boot, a missing SDK fails start-up the same way. JitPack is a third-party build service: pin the version and consider verifying the checksum (this repository does, in `gradle/verification-metadata.xml`). Upstream has been asked to publish on Maven Central.
+If the SDK is missing, `GrowthBookFeatureProviderFactory.create` throws `FeatureToggleInitializationException` explaining how to add it. In Spring Boot, a missing SDK fails start-up the same way. JitPack is a third-party build service: pin the version and consider verifying the checksum (this repository does, in `gradle/verification-metadata.xml`). Upstream has been asked to publish on Maven Central.
 
 Behaviour:
 
@@ -80,4 +80,4 @@ Limitations:
 
 ## Writing another provider
 
-Implement `FeatureProviderFactory<YourConfiguration>` returning an `OpenFeatureManagedProvider` (exposes the OpenFeature `FeatureProvider` and an idempotent `close()` that releases vendor resources), then register the factory on `FeatureToggleRuntimeFactory.builder()`. See `docs/design/e5-providers.md`.
+Implement `FeatureProviderFactory<YourConfiguration>` returning an `OpenFeatureManagedProvider` (exposes the OpenFeature `FeatureProvider` and an idempotent `close()` that releases vendor resources), then register the factory on `OpenFeatureToggleRuntimeFactory.builder()`. See `docs/design/e5-providers.md`.
