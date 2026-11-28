@@ -1,10 +1,10 @@
 package io.github.kdanzoff.tally.spring
 
-import io.github.kdanzoff.tally.core.application.api.FeatureToggle
-import io.github.kdanzoff.tally.core.application.api.FeatureToggleRuntime
-import io.github.kdanzoff.tally.core.application.spi.ProviderConfiguration
-import io.github.kdanzoff.tally.core.configuration.FeatureToggleConfiguration
-import io.github.kdanzoff.tally.openfeature.configuration.FeatureToggleRuntimeFactory
+import io.github.kdanzoff.tally.core.FeatureToggle
+import io.github.kdanzoff.tally.core.FeatureToggleConfiguration
+import io.github.kdanzoff.tally.core.FeatureToggleRuntime
+import io.github.kdanzoff.tally.core.spi.FeatureProviderConfiguration
+import io.github.kdanzoff.tally.openfeature.OpenFeatureToggleRuntimeFactory
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 
@@ -13,8 +13,8 @@ import org.springframework.context.annotation.Configuration
  *
  * The application supplies three beans (Framework has no conditions, so nothing is defaulted):
  * - a [FeatureToggleConfiguration],
- * - one [ProviderConfiguration] (provider-specific),
- * - a [FeatureToggleRuntimeFactory] with the provider factory registered explicitly.
+ * - one [FeatureProviderConfiguration] (provider-specific),
+ * - a [OpenFeatureToggleRuntimeFactory] with the provider factory registered explicitly.
  *
  * This configuration contributes the [FeatureToggleRuntime] and the [FeatureToggle]. The runtime is initialized as the
  * bean's init method (with `failFast=true` a failure aborts the context refresh, the original
@@ -26,9 +26,9 @@ public class TallyConfiguration {
     /** The runtime: `initialize()` on bean creation, `close()` when the context closes. */
     @Bean(initMethod = "initialize", destroyMethod = "close")
     public fun tallyFeatureToggleRuntime(
-        factory: FeatureToggleRuntimeFactory,
+        factory: OpenFeatureToggleRuntimeFactory,
         configuration: FeatureToggleConfiguration,
-        provider: ProviderConfiguration,
+        provider: FeatureProviderConfiguration,
     ): FeatureToggleRuntime = factory.create(configuration, provider)
 
     /** The evaluation entry point of [runtime]. */

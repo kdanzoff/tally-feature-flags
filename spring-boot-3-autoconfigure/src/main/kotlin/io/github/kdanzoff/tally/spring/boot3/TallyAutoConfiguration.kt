@@ -1,14 +1,14 @@
 package io.github.kdanzoff.tally.spring.boot3
 
-import io.github.kdanzoff.tally.core.application.api.FeatureToggle
-import io.github.kdanzoff.tally.core.application.api.FeatureToggleRuntime
-import io.github.kdanzoff.tally.core.application.spi.ProviderConfiguration
-import io.github.kdanzoff.tally.core.configuration.FeatureToggleConfiguration
-import io.github.kdanzoff.tally.core.configuration.InitializationSettings
-import io.github.kdanzoff.tally.core.domain.exception.FeatureToggleInitializationException
-import io.github.kdanzoff.tally.core.domain.exception.InvalidFeatureContextException
-import io.github.kdanzoff.tally.core.domain.model.FeatureContext
-import io.github.kdanzoff.tally.openfeature.configuration.FeatureToggleRuntimeFactory
+import io.github.kdanzoff.tally.core.FeatureContext
+import io.github.kdanzoff.tally.core.FeatureToggle
+import io.github.kdanzoff.tally.core.FeatureToggleConfiguration
+import io.github.kdanzoff.tally.core.FeatureToggleInitializationException
+import io.github.kdanzoff.tally.core.FeatureToggleRuntime
+import io.github.kdanzoff.tally.core.InitializationSettings
+import io.github.kdanzoff.tally.core.InvalidFeatureContextException
+import io.github.kdanzoff.tally.core.spi.FeatureProviderConfiguration
+import io.github.kdanzoff.tally.openfeature.OpenFeatureToggleRuntimeFactory
 import org.springframework.boot.autoconfigure.AutoConfiguration
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
@@ -23,7 +23,7 @@ import org.springframework.util.ClassUtils
  *
  * Every bean backs off to an application-supplied bean of the same type. The provider-specific configurations (imported, so
  * registered first)
- * and contribute the [FeatureToggleRuntimeFactory] and [ProviderConfiguration] of the selected provider; if none is available
+ * and contribute the [OpenFeatureToggleRuntimeFactory] and [FeatureProviderConfiguration] of the selected provider; if none is available
  * this class registers fallbacks that fail the context with an explicit message (missing, unknown or unavailable provider).
  */
 @AutoConfiguration
@@ -31,14 +31,14 @@ import org.springframework.util.ClassUtils
 @EnableConfigurationProperties(TallyProperties::class)
 @Import(TallyPostHogConfiguration::class, TallyGrowthBookConfiguration::class)
 public class TallyAutoConfiguration {
-    /** Runtime-level configuration built from `tally.domain`, `tally.initialization.*` and `tally.context.*`. */
+    /** Runtime-level configuration built from `tally.name`, `tally.initialization.*` and `tally.context.*`. */
     @Bean
     @ConditionalOnMissingBean
     public fun tallyFeatureToggleConfiguration(properties: TallyProperties): FeatureToggleConfiguration {
-        val domain = properties.domain ?: throw FeatureToggleInitializationException("tally.domain must be set")
+        val name = properties.name ?: throw FeatureToggleInitializationException("tally.name must be set")
         val defaults = InitializationSettings()
         return FeatureToggleConfiguration(
-            domain = domain,
+            name = name,
             defaultContext = defaultContext(properties),
             initialization =
                 InitializationSettings(
@@ -59,10 +59,10 @@ public class TallyAutoConfiguration {
     /** Fallback: no factory registered for a provider. Always fails with an explanation. */
     @Bean
     @ConditionalOnMissingBean
-    public fun tallyFeatureToggleRuntimeFactory(
+    public fun tallyFeatureRuntimeFactory(
         properties: TallyProperties,
         resourceLoader: ResourceLoader,
-    ): FeatureToggleRuntimeFactory = throw providerFailure(properties, resourceLoader.classLoader)
+    ): OpenFeatureToggleRuntimeFactory = throw providerFailure(properties, resourceLoader.classLoader)
 
     /** Fallback: no provider configuration available. Always fails with an explanation. */
     @Bean
@@ -70,16 +70,16 @@ public class TallyAutoConfiguration {
     public fun tallyProviderConfiguration(
         properties: TallyProperties,
         resourceLoader: ResourceLoader,
-    ): ProviderConfiguration = throw providerFailure(properties, resourceLoader.classLoader)
+    ): FeatureProviderConfiguration = throw providerFailure(properties, resourceLoader.classLoader)
 
     /** The runtime: initialized on bean creation, closed with the context (never touches the global OpenFeature API). */
     @Bean(initMethod = "initialize", destroyMethod = "close")
     @ConditionalOnMissingBean
     public fun tallyFeatureToggleRuntime(
-        factory: FeatureToggleRuntimeFactory,
+        factory: OpenFeatureToggleRuntimeFactory,
         configuration: FeatureToggleConfiguration,
-        providerConfiguration: ProviderConfiguration,
-    ): FeatureToggleRuntime = factory.create(configuration, providerConfiguration)
+        featureProviderConfiguration: FeatureProviderConfiguration,
+    ): FeatureToggleRuntime = factory.create(configuration, featureProviderConfiguration)
 
     /** The evaluation entry point. */
     @Bean
@@ -95,14 +95,14 @@ public class TallyAutoConfiguration {
             when {
                 selected.isNullOrEmpty() ->
                     "tally.provider is not set. Set it to one of ${PROVIDERS.keys.joinToString()}, define your own " +
-                        "FeatureToggleRuntimeFactory and ProviderConfiguration beans, or set tally.enabled=false"
+                        "OpenFeatureToggleRuntimeFactory and FeatureProviderConfiguration beans, or set tally.enabled=false"
                 selected !in PROVIDERS ->
                     "Unknown tally.provider '${properties.provider}'. Valid values: ${PROVIDERS.keys.joinToString()}"
                 else -> {
                     val (artifact, probe) = PROVIDERS.getValue(selected)
                     if (ClassUtils.isPresent(probe, classLoader)) {
-                        "tally.provider=$selected could not be wired: define both a FeatureToggleRuntimeFactory and a " +
-                            "ProviderConfiguration bean, or check that tally.enabled is not false"
+                        "tally.provider=$selected could not be wired: define both a OpenFeatureToggleRuntimeFactory and a " +
+                            "FeatureProviderConfiguration bean, or check that tally.enabled is not false"
                     } else {
                         "tally.provider=$selected requires the module io.github.kdanzoff:$artifact on the classpath; add it to your build"
                     }
@@ -140,5 +140,5 @@ public class TallyAutoConfiguration {
     }
 }
 
-internal const val POSTHOG_FACTORY: String = "io.github.kdanzoff.tally.provider.posthog.configuration.PostHogProviderFactory"
-internal const val GROWTHBOOK_FACTORY: String = "io.github.kdanzoff.tally.provider.growthbook.configuration.GrowthBookProviderFactory"
+internal const val POSTHOG_FACTORY: String = "io.github.kdanzoff.tally.provider.posthog.PostHogFeatureProviderFactory"
+internal const val GROWTHBOOK_FACTORY: String = "io.github.kdanzoff.tally.provider.growthbook.GrowthBookFeatureProviderFactory"

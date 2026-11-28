@@ -1,8 +1,8 @@
 package io.github.kdanzoff.tally.samples.boot3
 
-import io.github.kdanzoff.tally.core.application.api.FeatureToggle
-import io.github.kdanzoff.tally.core.domain.model.FeatureContext
-import io.github.kdanzoff.tally.core.domain.model.FeatureKey
+import io.github.kdanzoff.tally.core.FeatureContext
+import io.github.kdanzoff.tally.core.FeatureKey
+import io.github.kdanzoff.tally.core.FeatureToggle
 import org.springframework.beans.factory.getBean
 import org.springframework.boot.SpringApplication
 import org.springframework.boot.autoconfigure.SpringBootApplication

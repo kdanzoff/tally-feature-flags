@@ -1,12 +1,12 @@
 package io.github.kdanzoff.tally.samples.standalone
 
-import io.github.kdanzoff.tally.core.application.api.FeatureToggle
-import io.github.kdanzoff.tally.core.configuration.FeatureToggleConfiguration
-import io.github.kdanzoff.tally.core.domain.model.FeatureContext
-import io.github.kdanzoff.tally.core.domain.model.FeatureKey
-import io.github.kdanzoff.tally.openfeature.configuration.FeatureToggleRuntimeFactory
-import io.github.kdanzoff.tally.provider.posthog.configuration.PostHogProviderConfiguration
-import io.github.kdanzoff.tally.provider.posthog.configuration.PostHogProviderFactory
+import io.github.kdanzoff.tally.core.FeatureContext
+import io.github.kdanzoff.tally.core.FeatureKey
+import io.github.kdanzoff.tally.core.FeatureToggle
+import io.github.kdanzoff.tally.core.FeatureToggleConfiguration
+import io.github.kdanzoff.tally.openfeature.OpenFeatureToggleRuntimeFactory
+import io.github.kdanzoff.tally.provider.posthog.PostHogFeatureProviderConfiguration
+import io.github.kdanzoff.tally.provider.posthog.PostHogFeatureProviderFactory
 
 /** Key and host come from the environment; the defaults are harmless (no real key, unreachable local host). */
 private fun env(
@@ -19,11 +19,11 @@ fun checkoutEnabled(toggle: FeatureToggle): Boolean =
     toggle.isEnabled(FeatureKey("new-checkout"), defaultValue = false, context = FeatureContext("user-42"))
 
 fun main() {
-    val factory = FeatureToggleRuntimeFactory.builder().register(PostHogProviderFactory()).build()
+    val factory = OpenFeatureToggleRuntimeFactory.builder().register(PostHogFeatureProviderFactory()).build()
     val runtime =
         factory.create(
-            FeatureToggleConfiguration(domain = "sample-standalone"),
-            PostHogProviderConfiguration(
+            FeatureToggleConfiguration(name = "sample-standalone"),
+            PostHogFeatureProviderConfiguration(
                 projectApiKey = env("POSTHOG_PROJECT_API_KEY", "phc_sample_not_a_real_key"),
                 host = env("POSTHOG_HOST", "http://127.0.0.1:9"),
             ),

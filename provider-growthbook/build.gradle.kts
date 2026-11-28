@@ -5,7 +5,7 @@ plugins {
 
 // The GrowthBook Java SDK is published on JitPack only (ADR 0001, scoped exception). It is therefore `compileOnly` here and
 // never appears in this module's POM / Gradle module metadata: the application adds it (and the JitPack repository) itself.
-// GrowthBookProviderFactory detects its absence and fails with an actionable message (docs/design/e5-providers.md P5/P6).
+// GrowthBookFeatureProviderFactory detects its absence and fails with an actionable message (docs/design/e5-providers.md P5/P6).
 dependencies {
     api(project(":openfeature"))
 

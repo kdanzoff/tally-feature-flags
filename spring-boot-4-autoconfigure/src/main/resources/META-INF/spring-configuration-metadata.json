@@ -21,9 +21,9 @@
       "sourceType": "io.github.kdanzoff.tally.spring.boot4.TallyProperties"
     },
     {
-      "name": "tally.domain",
+      "name": "tally.name",
       "type": "java.lang.String",
-      "description": "Unique OpenFeature domain of this runtime (1..128 characters of [A-Za-z0-9._-]).",
+      "description": "Unique name of this runtime (also the prefix of its OpenFeature domain) (1..128 characters of [A-Za-z0-9._-]).",
       "sourceType": "io.github.kdanzoff.tally.spring.boot4.TallyProperties"
     },
     {

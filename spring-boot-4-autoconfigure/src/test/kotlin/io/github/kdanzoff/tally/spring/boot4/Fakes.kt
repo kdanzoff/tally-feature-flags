@@ -7,16 +7,16 @@ import dev.openfeature.sdk.OpenFeatureAPI
 import dev.openfeature.sdk.ProviderEvaluation
 import dev.openfeature.sdk.Reason
 import dev.openfeature.sdk.Value
-import io.github.kdanzoff.tally.core.application.spi.FeatureProviderFactory
-import io.github.kdanzoff.tally.core.application.spi.ManagedFeatureProvider
-import io.github.kdanzoff.tally.core.application.spi.ProviderConfiguration
-import io.github.kdanzoff.tally.openfeature.adapter.OpenFeatureManagedProvider
-import io.github.kdanzoff.tally.openfeature.configuration.FeatureToggleRuntimeFactory
+import io.github.kdanzoff.tally.core.spi.FeatureProviderConfiguration
+import io.github.kdanzoff.tally.core.spi.FeatureProviderFactory
+import io.github.kdanzoff.tally.core.spi.ManagedFeatureProvider
+import io.github.kdanzoff.tally.openfeature.OpenFeatureToggleRuntimeFactory
+import io.github.kdanzoff.tally.openfeature.spi.OpenFeatureManagedProvider
 import java.util.concurrent.atomic.AtomicInteger
 
 class FakeConfig(
     val initFailure: Exception? = null,
-) : ProviderConfiguration
+) : FeatureProviderConfiguration
 
 class FakeOpenFeatureProvider(
     private val initFailure: Exception?,
@@ -97,8 +97,8 @@ class FakeFactory : FeatureProviderFactory<FakeConfig> {
 }
 
 /** A runtime factory bound to its own isolated OpenFeature API, as application beans in tests. */
-fun isolatedRuntimeFactory(factory: FakeFactory): FeatureToggleRuntimeFactory =
-    FeatureToggleRuntimeFactory
+fun isolatedRuntimeFactory(factory: FakeFactory): OpenFeatureToggleRuntimeFactory =
+    OpenFeatureToggleRuntimeFactory
         .builder()
         .register(factory)
         .openFeatureApi(OpenFeatureAPI.createIsolated())

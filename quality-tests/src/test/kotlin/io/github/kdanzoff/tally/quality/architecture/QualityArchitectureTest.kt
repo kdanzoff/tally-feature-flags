@@ -25,10 +25,10 @@ class QualityArchitectureTest {
         assertTrue(Modules.all.size >= Modules.core.size + Modules.openfeature.size)
         // Sanity anchors for the rules below: well-known classes of core, the adapter and a provider are in the import.
         listOf(
-            "$ROOT.core.application.api.FeatureToggle",
-            "$ROOT.openfeature.lifecycle.OpenFeatureRuntime",
-            "$ROOT.provider.posthog.configuration.PostHogProviderFactory",
-            "$ROOT.provider.growthbook.configuration.GrowthBookProviderFactory",
+            "$ROOT.core.FeatureToggle",
+            "$ROOT.openfeature.OpenFeatureRuntime",
+            "$ROOT.provider.posthog.PostHogFeatureProviderFactory",
+            "$ROOT.provider.growthbook.GrowthBookFeatureProviderFactory",
         ).forEach { assertTrue(Modules.all.contain(it), "$it missing from the ArchUnit import") }
     }
 
@@ -50,22 +50,21 @@ class QualityArchitectureTest {
     }
 
     @Test
-    fun `core classes only use the jdk, kotlin, kotlin-result and core`() {
+    fun `core classes only use the jdk, kotlin and core`() {
         com.tngtech.archunit.lang.syntax.ArchRuleDefinition
             .classes()
             .that()
             .resideInAPackage("$ROOT.core..")
             .should()
             .onlyDependOnClassesThat()
-            .resideInAnyPackage("$ROOT.core..", "java..", "javax..", "kotlin..", "org.jetbrains..", "com.github.michaelbull.result..")
+            .resideInAnyPackage("$ROOT.core..", "java..", "javax..", "kotlin..", "org.jetbrains..")
             .check(Modules.all)
     }
 
     @Test
-    fun `core layers point inward`() {
-        // domain knows nothing about the application or configuration layers; application does not know configuration.
-        Rules.mustNotDependOn("$ROOT.core.domain..", "$ROOT.core.application..", "$ROOT.core.configuration..").check(Modules.all)
-        Rules.mustNotDependOn("$ROOT.core.application..", "$ROOT.core.configuration..").check(Modules.all)
+    fun `core public api does not depend on the spi package`() {
+        // The root package is the public API; extension contracts (spi) depend on it, never the other way round.
+        Rules.mustNotDependOn("$ROOT.core", "$ROOT.core.spi..").check(Modules.all)
     }
 
     @Test
@@ -97,6 +96,11 @@ class QualityArchitectureTest {
     fun `openfeature is reachable only from outer layers`() {
         // core never depends on the anti-corruption layer.
         Rules.mustNotDependOn("$ROOT.core..", "$ROOT.openfeature..").check(Modules.all)
+    }
+
+    @Test
+    fun `openfeature spi does not depend on the runtime implementation`() {
+        Rules.mustNotDependOn("$ROOT.openfeature.spi..", "$ROOT.openfeature").check(Modules.all)
     }
 
     // ---- providers ----

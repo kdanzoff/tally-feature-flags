@@ -18,8 +18,8 @@ public class TallyProperties {
     /** Provider to use: `growthbook` or `posthog`. Required while Tally is enabled (unless you define your own beans). */
     public var provider: String? = null
 
-    /** Unique OpenFeature domain of this runtime (1..128 characters of `[A-Za-z0-9._-]`). */
-    public var domain: String? = null
+    /** Unique name of this runtime (also the prefix of its OpenFeature domain) (1..128 characters of `[A-Za-z0-9._-]`). */
+    public var name: String? = null
 
     /** Start-up behaviour. */
     public val initialization: Initialization = Initialization()
@@ -33,7 +33,7 @@ public class TallyProperties {
     /** PostHog settings (used only when `tally.provider=posthog`). */
     public val posthog: PostHog = PostHog()
 
-    override fun toString(): String = "TallyProperties(enabled=$enabled, provider=$provider, domain=$domain)"
+    override fun toString(): String = "TallyProperties(enabled=$enabled, provider=$provider, name=$name)"
 
     /** Start-up behaviour. */
     public class Initialization {

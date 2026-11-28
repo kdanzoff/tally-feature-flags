@@ -5,7 +5,7 @@ plugins {
 
 // Pragmatic DDD + Hexagonal: this module is an outer adapter. It depends on core + openfeature + the PostHog OpenFeature provider only.
 dependencies {
-    // `api(openfeature)`: PostHogManagedProvider implements OpenFeatureManagedProvider (OpenFeature FeatureProvider in its contract).
+    // `api(openfeature)`: PostHogManagedFeatureProvider implements OpenFeatureManagedProvider (OpenFeature FeatureProvider in its contract).
     api(project(":openfeature"))
     // PostHog client, OkHttp and Gson are implementation details: no PostHog/OkHttp/Gson type appears in a public signature.
     implementation(libs.posthog.openfeature)

@@ -1,19 +1,19 @@
 package io.github.kdanzoff.tally.spring.boot3
 
 import dev.openfeature.sdk.EvaluationContext
-import io.github.kdanzoff.tally.core.application.api.FeatureToggle
-import io.github.kdanzoff.tally.core.application.api.FeatureToggleRuntime
-import io.github.kdanzoff.tally.core.application.api.RuntimeState
-import io.github.kdanzoff.tally.core.application.spi.ProviderConfiguration
-import io.github.kdanzoff.tally.core.configuration.FeatureToggleConfiguration
-import io.github.kdanzoff.tally.core.domain.exception.FeatureToggleInitializationException
-import io.github.kdanzoff.tally.core.domain.exception.InvalidFeatureContextException
-import io.github.kdanzoff.tally.core.domain.model.FeatureKey
-import io.github.kdanzoff.tally.openfeature.configuration.FeatureToggleRuntimeFactory
-import io.github.kdanzoff.tally.provider.growthbook.configuration.GrowthBookProviderConfiguration
-import io.github.kdanzoff.tally.provider.growthbook.configuration.GrowthBookProviderFactory
-import io.github.kdanzoff.tally.provider.posthog.configuration.PostHogProviderConfiguration
-import io.github.kdanzoff.tally.provider.posthog.configuration.PostHogProviderFactory
+import io.github.kdanzoff.tally.core.FeatureKey
+import io.github.kdanzoff.tally.core.FeatureToggle
+import io.github.kdanzoff.tally.core.FeatureToggleConfiguration
+import io.github.kdanzoff.tally.core.FeatureToggleInitializationException
+import io.github.kdanzoff.tally.core.FeatureToggleRuntime
+import io.github.kdanzoff.tally.core.InvalidFeatureContextException
+import io.github.kdanzoff.tally.core.RuntimeState
+import io.github.kdanzoff.tally.core.spi.FeatureProviderConfiguration
+import io.github.kdanzoff.tally.openfeature.OpenFeatureToggleRuntimeFactory
+import io.github.kdanzoff.tally.provider.growthbook.GrowthBookFeatureProviderConfiguration
+import io.github.kdanzoff.tally.provider.growthbook.GrowthBookFeatureProviderFactory
+import io.github.kdanzoff.tally.provider.posthog.PostHogFeatureProviderConfiguration
+import io.github.kdanzoff.tally.provider.posthog.PostHogFeatureProviderFactory
 import org.springframework.boot.SpringBootVersion
 import org.springframework.boot.autoconfigure.AutoConfigurations
 import org.springframework.boot.env.YamlPropertySourceLoader
@@ -41,8 +41,8 @@ class TallyAutoConfigurationTest {
 
     /** Fake provider supplied as application beans (no real provider needed). */
     private fun ApplicationContextRunner.withFake(factory: FakeFactory = FakeFactory()): ApplicationContextRunner =
-        withBean(FeatureToggleRuntimeFactory::class.java, { runtimeFactory(factory) })
-            .withBean(ProviderConfiguration::class.java, { FakeConfig() })
+        withBean(OpenFeatureToggleRuntimeFactory::class.java, { runtimeFactory(factory) })
+            .withBean(FeatureProviderConfiguration::class.java, { FakeConfig() })
 
     @Test
     fun `runs on Spring Boot 3`() {
@@ -55,13 +55,13 @@ class TallyAutoConfigurationTest {
         var runtime: FeatureToggleRuntime? = null
         runner
             .withFake(factory)
-            .withPropertyValues("tally.domain=boot3-test", "tally.context.attributes.tier=gold", "tally.initialization.timeout=5s")
+            .withPropertyValues("tally.name=boot3-test", "tally.context.attributes.tier=gold", "tally.initialization.timeout=5s")
             .run { ctx ->
                 assertNotNull(ctx.getBean(FeatureToggleRuntime::class.java)).also { runtime = it }
                 assertEquals(RuntimeState.READY, runtime!!.state)
                 assertTrue(ctx.getBean(FeatureToggle::class.java).isEnabled(flag, false))
                 val cfg = ctx.getBean(FeatureToggleConfiguration::class.java)
-                assertEquals("boot3-test", cfg.domain)
+                assertEquals("boot3-test", cfg.name)
                 assertEquals("gold", cfg.defaultContext.attributes["tier"])
                 assertEquals(5, cfg.initialization.timeout.seconds)
                 assertTrue(cfg.initialization.failFast)
@@ -78,7 +78,7 @@ class TallyAutoConfigurationTest {
 
     @Test
     fun `tally enabled false registers nothing`() {
-        runner.withFake().withPropertyValues("tally.enabled=false", "tally.domain=x").run { ctx ->
+        runner.withFake().withPropertyValues("tally.enabled=false", "tally.name=x").run { ctx ->
             assertTrue(ctx.getBeansOfType(FeatureToggle::class.java).isEmpty())
             assertTrue(ctx.getBeansOfType(FeatureToggleRuntime::class.java).isEmpty())
             assertTrue(ctx.getBeansOfType(FeatureToggleConfiguration::class.java).isEmpty())
@@ -90,15 +90,15 @@ class TallyAutoConfigurationTest {
         val plainFactory = FakeFactory()
         runner
             .withFake(plainFactory)
-            .withPropertyValues("tally.domain=orig")
+            .withPropertyValues("tally.name=orig")
             .run { plain ->
                 val replacement = plain.getBean(FeatureToggle::class.java)
                 runner
                     .withFake()
-                    .withBean(FeatureToggleConfiguration::class.java, { FeatureToggleConfiguration("user-domain") })
+                    .withBean(FeatureToggleConfiguration::class.java, { FeatureToggleConfiguration("user-name") })
                     .withBean(FeatureToggle::class.java, { replacement })
                     .run { ctx ->
-                        assertEquals("user-domain", ctx.getBean(FeatureToggleConfiguration::class.java).domain)
+                        assertEquals("user-name", ctx.getBean(FeatureToggleConfiguration::class.java).name)
                         assertSame(replacement, ctx.getBean(FeatureToggle::class.java))
                     }
             }
@@ -107,16 +107,16 @@ class TallyAutoConfigurationTest {
     @Test
     fun `user supplied runtime factory and provider configuration are used`() {
         val factory = FakeFactory()
-        runner.withFake(factory).withPropertyValues("tally.domain=own", "tally.provider=posthog").run { ctx ->
+        runner.withFake(factory).withPropertyValues("tally.name=own", "tally.provider=posthog").run { ctx ->
             assertEquals(RuntimeState.READY, ctx.getBean(FeatureToggleRuntime::class.java).state)
             assertEquals(1, factory.created.size)
-            assertTrue(ctx.getBean(ProviderConfiguration::class.java) is FakeConfig)
+            assertTrue(ctx.getBean(FeatureProviderConfiguration::class.java) is FakeConfig)
         }
     }
 
     @Test
     fun `missing provider fails with a clear message`() {
-        runner.withPropertyValues("tally.domain=x").run { ctx ->
+        runner.withPropertyValues("tally.name=x").run { ctx ->
             val failure = causes(ctx).filterIsInstance<FeatureToggleInitializationException>().single()
             assertTrue("tally.provider is not set" in failure.message.orEmpty(), failure.message)
         }
@@ -124,7 +124,7 @@ class TallyAutoConfigurationTest {
 
     @Test
     fun `unknown provider fails listing the valid values`() {
-        runner.withPropertyValues("tally.domain=x", "tally.provider=launchdarkly").run { ctx ->
+        runner.withPropertyValues("tally.name=x", "tally.provider=launchdarkly").run { ctx ->
             val message =
                 causes(ctx)
                     .filterIsInstance<FeatureToggleInitializationException>()
@@ -138,8 +138,8 @@ class TallyAutoConfigurationTest {
     @Test
     fun `provider module missing from the classpath fails naming the artifact`() {
         runner
-            .withClassLoader(FilteredClassLoader(PostHogProviderFactory::class.java))
-            .withPropertyValues("tally.domain=x", "tally.provider=posthog", "tally.posthog.project-api-key=$secret")
+            .withClassLoader(FilteredClassLoader(PostHogFeatureProviderFactory::class.java))
+            .withPropertyValues("tally.name=x", "tally.provider=posthog", "tally.posthog.project-api-key=$secret")
             .run { ctx ->
                 val message =
                     causes(ctx)
@@ -151,8 +151,8 @@ class TallyAutoConfigurationTest {
                 assertFalse(secret in message)
             }
         runner
-            .withClassLoader(FilteredClassLoader(GrowthBookProviderFactory::class.java))
-            .withPropertyValues("tally.domain=x", "tally.provider=growthbook")
+            .withClassLoader(FilteredClassLoader(GrowthBookFeatureProviderFactory::class.java))
+            .withPropertyValues("tally.name=x", "tally.provider=growthbook")
             .run { ctx ->
                 val message =
                     causes(ctx)
@@ -168,26 +168,26 @@ class TallyAutoConfigurationTest {
     fun `only the selected provider is built and the other one is ignored`() {
         runner
             .withPropertyValues(
-                "tally.domain=posthog-only",
+                "tally.name=posthog-only",
                 "tally.provider=posthog",
                 "tally.posthog.project-api-key=$secret",
                 "tally.posthog.host=http://localhost:1",
                 "tally.growthbook.client-key=",
             ).run { ctx ->
                 assertEquals(RuntimeState.READY, ctx.getBean(FeatureToggleRuntime::class.java).state)
-                assertTrue(ctx.getBeansOfType(GrowthBookProviderConfiguration::class.java).isEmpty())
-                val cfg = ctx.getBean(PostHogProviderConfiguration::class.java)
+                assertTrue(ctx.getBeansOfType(GrowthBookFeatureProviderConfiguration::class.java).isEmpty())
+                val cfg = ctx.getBean(PostHogFeatureProviderConfiguration::class.java)
                 assertEquals("http://localhost:1", cfg.host)
                 assertFalse(secret in cfg.toString())
-                assertTrue(ctx.getBean(FeatureToggleRuntimeFactory::class.java) !== null)
+                assertTrue(ctx.getBean(OpenFeatureToggleRuntimeFactory::class.java) !== null)
             }
     }
 
     @Test
     fun `posthog defaults come from the provider configuration`() {
-        runner.withPropertyValues("tally.domain=d", "tally.provider=PostHog", "tally.posthog.project-api-key=$secret").run { ctx ->
-            val cfg = ctx.getBean(PostHogProviderConfiguration::class.java)
-            assertEquals(PostHogProviderConfiguration.DEFAULT_HOST, cfg.host)
+        runner.withPropertyValues("tally.name=d", "tally.provider=PostHog", "tally.posthog.project-api-key=$secret").run { ctx ->
+            val cfg = ctx.getBean(PostHogFeatureProviderConfiguration::class.java)
+            assertEquals(PostHogFeatureProviderConfiguration.DEFAULT_HOST, cfg.host)
             assertTrue(cfg.sendFeatureFlagEvents)
         }
     }
@@ -196,7 +196,7 @@ class TallyAutoConfigurationTest {
     fun `invalid posthog configuration fails without the secret in any message`() {
         runner
             .withPropertyValues(
-                "tally.domain=d",
+                "tally.name=d",
                 "tally.provider=posthog",
                 "tally.posthog.project-api-key=$secret",
                 "tally.posthog.host=ftp://$secret@h",
@@ -205,10 +205,10 @@ class TallyAutoConfigurationTest {
                 assertTrue(all.filterIsInstance<FeatureToggleInitializationException>().isNotEmpty())
                 assertTrue(all.none { secret in it.message.orEmpty() }, all.map { it.message }.toString())
             }
-        runner.withPropertyValues("tally.domain=d", "tally.provider=posthog", "tally.posthog.project-api-key=  ").run { ctx ->
+        runner.withPropertyValues("tally.name=d", "tally.provider=posthog", "tally.posthog.project-api-key=  ").run { ctx ->
             assertTrue(causes(ctx).any { it is FeatureToggleInitializationException && "blank" in it.message.orEmpty() })
         }
-        runner.withPropertyValues("tally.domain=d", "tally.provider=posthog").run { ctx ->
+        runner.withPropertyValues("tally.name=d", "tally.provider=posthog").run { ctx ->
             assertTrue(causes(ctx).any { "tally.posthog.project-api-key must be set" in it.message.orEmpty() })
         }
     }
@@ -217,7 +217,7 @@ class TallyAutoConfigurationTest {
     fun `invalid growthbook configuration fails with the right cause and no secret`() {
         runner
             .withPropertyValues(
-                "tally.domain=d",
+                "tally.name=d",
                 "tally.provider=growthbook",
                 "tally.growthbook.client-key=$secret",
                 "tally.growthbook.api-host=nope",
@@ -226,7 +226,7 @@ class TallyAutoConfigurationTest {
                 assertTrue(all.any { it is FeatureToggleInitializationException && "apiHost" in it.message.orEmpty() })
                 assertTrue(all.none { secret in it.message.orEmpty() })
             }
-        runner.withPropertyValues("tally.domain=d", "tally.provider=growthbook").run { ctx ->
+        runner.withPropertyValues("tally.name=d", "tally.provider=growthbook").run { ctx ->
             assertTrue(causes(ctx).any { "tally.growthbook.client-key must be set" in it.message.orEmpty() })
         }
     }
@@ -236,7 +236,7 @@ class TallyAutoConfigurationTest {
         // The GrowthBook SDK is compileOnly in the provider module, so it is absent here: proves the factory is registered.
         runner
             .withPropertyValues(
-                "tally.domain=d",
+                "tally.name=d",
                 "tally.provider=growthbook",
                 "tally.growthbook.client-key=$secret",
                 "tally.growthbook.refresh-interval=30s",
@@ -248,18 +248,18 @@ class TallyAutoConfigurationTest {
     }
 
     @Test
-    fun `invalid domain and missing domain fail`() {
-        runner.withFake().withPropertyValues("tally.domain=bad domain!").run { ctx ->
+    fun `invalid name and missing name fail`() {
+        runner.withFake().withPropertyValues("tally.name=bad name!").run { ctx ->
             assertTrue(causes(ctx).any { it is FeatureToggleInitializationException })
         }
         runner.withFake().run { ctx ->
-            assertTrue(causes(ctx).any { "tally.domain must be set" in it.message.orEmpty() })
+            assertTrue(causes(ctx).any { "tally.name must be set" in it.message.orEmpty() })
         }
     }
 
     @Test
     fun `fail-fast property is bound into the configuration`() {
-        runner.withFake().withPropertyValues("tally.domain=ff", "tally.initialization.fail-fast=false").run { ctx ->
+        runner.withFake().withPropertyValues("tally.name=ff", "tally.initialization.fail-fast=false").run { ctx ->
             assertTrue(ctx.startupFailure == null)
             assertFalse(ctx.getBean(FeatureToggleConfiguration::class.java).initialization.failFast)
             assertEquals(RuntimeState.READY, ctx.getBean(FeatureToggleRuntime::class.java).state)
@@ -270,8 +270,8 @@ class TallyAutoConfigurationTest {
     fun `two contexts in one JVM are isolated`() {
         val a = FakeFactory()
         val b = FakeFactory()
-        runner.withFake(a).withPropertyValues("tally.domain=ctx-a").run { ctxA ->
-            runner.withFake(b).withPropertyValues("tally.domain=ctx-b").run { ctxB ->
+        runner.withFake(a).withPropertyValues("tally.name=ctx-a").run { ctxA ->
+            runner.withFake(b).withPropertyValues("tally.name=ctx-b").run { ctxB ->
                 val ra = ctxA.getBean(FeatureToggleRuntime::class.java)
                 val rb = ctxB.getBean(FeatureToggleRuntime::class.java)
                 assertNotSame(ra, rb)
@@ -316,7 +316,7 @@ class TallyAutoConfigurationTest {
         listOf(
             "enabled",
             "provider",
-            "domain",
+            "name",
             "initialization.fail-fast",
             "initialization.timeout",
             "context.attributes",
@@ -369,7 +369,7 @@ class TallyAutoConfigurationTest {
             .withYaml(
                 """
                 tally:
-                  domain: boot3-attrs
+                  name: boot3-attrs
                   context:
                     attributes:
                       tier: gold
@@ -415,7 +415,7 @@ class TallyAutoConfigurationTest {
                     MapPropertySource(
                         "bad-attributes",
                         mapOf(
-                            "tally.domain" to "boot3-bad-attr",
+                            "tally.name" to "boot3-bad-attr",
                             "tally.context.attributes.outer.since" to Date(1_577_923_200_000L),
                         ),
                     ),

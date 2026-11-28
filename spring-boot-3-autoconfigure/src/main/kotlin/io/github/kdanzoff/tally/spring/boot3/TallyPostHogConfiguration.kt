@@ -1,10 +1,10 @@
 package io.github.kdanzoff.tally.spring.boot3
 
-import io.github.kdanzoff.tally.core.application.spi.ProviderConfiguration
-import io.github.kdanzoff.tally.core.domain.exception.FeatureToggleInitializationException
-import io.github.kdanzoff.tally.openfeature.configuration.FeatureToggleRuntimeFactory
-import io.github.kdanzoff.tally.provider.posthog.configuration.PostHogProviderConfiguration
-import io.github.kdanzoff.tally.provider.posthog.configuration.PostHogProviderFactory
+import io.github.kdanzoff.tally.core.FeatureToggleInitializationException
+import io.github.kdanzoff.tally.core.spi.FeatureProviderConfiguration
+import io.github.kdanzoff.tally.openfeature.OpenFeatureToggleRuntimeFactory
+import io.github.kdanzoff.tally.provider.posthog.PostHogFeatureProviderConfiguration
+import io.github.kdanzoff.tally.provider.posthog.PostHogFeatureProviderFactory
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
@@ -19,18 +19,18 @@ public class TallyPostHogConfiguration {
     /** Registers the PostHog provider factory. */
     @Bean
     @ConditionalOnMissingBean
-    public fun tallyPostHogRuntimeFactory(): FeatureToggleRuntimeFactory =
-        FeatureToggleRuntimeFactory.builder().register(PostHogProviderFactory()).build()
+    public fun tallyPostHogRuntimeFactory(): OpenFeatureToggleRuntimeFactory =
+        OpenFeatureToggleRuntimeFactory.builder().register(PostHogFeatureProviderFactory()).build()
 
     /** Built from `tally.posthog.*`; unset optional values use the provider defaults. The key never appears in messages. */
     @Bean
-    @ConditionalOnMissingBean(ProviderConfiguration::class)
-    public fun tallyPostHogProviderConfiguration(properties: TallyProperties): PostHogProviderConfiguration {
+    @ConditionalOnMissingBean(FeatureProviderConfiguration::class)
+    public fun tallyPostHogProviderConfiguration(properties: TallyProperties): PostHogFeatureProviderConfiguration {
         val posthog = properties.posthog
         val key = posthog.projectApiKey ?: throw FeatureToggleInitializationException("tally.posthog.project-api-key must be set")
-        return PostHogProviderConfiguration(
+        return PostHogFeatureProviderConfiguration(
             projectApiKey = key,
-            host = posthog.host ?: PostHogProviderConfiguration.DEFAULT_HOST,
+            host = posthog.host ?: PostHogFeatureProviderConfiguration.DEFAULT_HOST,
             defaultDistinctId = posthog.defaultDistinctId,
             sendFeatureFlagEvents = posthog.sendFeatureFlagEvents,
         )

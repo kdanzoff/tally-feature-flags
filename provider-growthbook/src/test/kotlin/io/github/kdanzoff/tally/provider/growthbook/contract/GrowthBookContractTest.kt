@@ -1,17 +1,17 @@
 package io.github.kdanzoff.tally.provider.growthbook.contract
 
 import com.google.gson.GsonBuilder
-import io.github.kdanzoff.tally.core.application.api.FeatureToggleRuntime
-import io.github.kdanzoff.tally.core.configuration.FeatureToggleConfiguration
-import io.github.kdanzoff.tally.core.configuration.InitializationSettings
-import io.github.kdanzoff.tally.openfeature.configuration.FeatureToggleRuntimeFactory
+import io.github.kdanzoff.tally.core.FeatureToggleConfiguration
+import io.github.kdanzoff.tally.core.FeatureToggleRuntime
+import io.github.kdanzoff.tally.core.InitializationSettings
+import io.github.kdanzoff.tally.openfeature.OpenFeatureToggleRuntimeFactory
 import io.github.kdanzoff.tally.openfeature.contract.ContractBackend
 import io.github.kdanzoff.tally.openfeature.contract.ContractFlags
 import io.github.kdanzoff.tally.openfeature.contract.Deviation
-import io.github.kdanzoff.tally.openfeature.contract.FeatureToggleProviderContract
+import io.github.kdanzoff.tally.openfeature.contract.FeatureProviderContract
 import io.github.kdanzoff.tally.provider.growthbook.FeatureServer
-import io.github.kdanzoff.tally.provider.growthbook.configuration.GrowthBookProviderConfiguration
-import io.github.kdanzoff.tally.provider.growthbook.configuration.GrowthBookProviderFactory
+import io.github.kdanzoff.tally.provider.growthbook.GrowthBookFeatureProviderConfiguration
+import io.github.kdanzoff.tally.provider.growthbook.GrowthBookFeatureProviderFactory
 import java.time.Duration
 import java.util.concurrent.ConcurrentHashMap
 
@@ -29,7 +29,7 @@ import java.util.concurrent.ConcurrentHashMap
  * Declared deviations: none. An unreachable endpoint makes `initialize` fail (no [Deviation.TRANSPORT_FAILURE_AS_FLAG_NOT_FOUND]) and
  * numbers are plain JSON numbers (no [Deviation.NUMBER_ONLY_FROM_VARIANT]).
  */
-class GrowthBookContractTest : FeatureToggleProviderContract() {
+class GrowthBookContractTest : FeatureProviderContract() {
     private val servers = ConcurrentHashMap<ContractBackend, FeatureServer>()
     private val gson = GsonBuilder().serializeNulls().create()
 
@@ -67,12 +67,12 @@ class GrowthBookContractTest : FeatureToggleProviderContract() {
     }
 
     private fun runtime(
-        configuration: GrowthBookProviderConfiguration,
+        configuration: GrowthBookFeatureProviderConfiguration,
         failFast: Boolean,
     ): FeatureToggleRuntime =
-        FeatureToggleRuntimeFactory
+        OpenFeatureToggleRuntimeFactory
             .builder()
-            .register(GrowthBookProviderFactory())
+            .register(GrowthBookFeatureProviderFactory())
             .build()
             .create(
                 FeatureToggleConfiguration("contract", initialization = InitializationSettings(failFast, Duration.ofSeconds(5))),
@@ -81,11 +81,14 @@ class GrowthBookContractTest : FeatureToggleProviderContract() {
 
     override fun newRuntime(backend: ContractBackend): FeatureToggleRuntime {
         val server = servers.getValue(backend)
-        return runtime(GrowthBookProviderConfiguration(server.key, server.apiHost, requestTimeout = Duration.ofSeconds(4)), failFast = true)
+        return runtime(
+            GrowthBookFeatureProviderConfiguration(server.key, server.apiHost, requestTimeout = Duration.ofSeconds(4)),
+            failFast = true,
+        )
     }
 
     override fun newUnreachableRuntime(failFast: Boolean): FeatureToggleRuntime {
         val dead = FeatureServer("{}").also { it.close() }
-        return runtime(GrowthBookProviderConfiguration(dead.key, dead.apiHost, requestTimeout = Duration.ofSeconds(2)), failFast)
+        return runtime(GrowthBookFeatureProviderConfiguration(dead.key, dead.apiHost, requestTimeout = Duration.ofSeconds(2)), failFast)
     }
 }

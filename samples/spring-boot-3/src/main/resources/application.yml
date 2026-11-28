@@ -1,7 +1,7 @@
 # Keys come from the environment; the defaults are harmless placeholders (no real key, unreachable local host).
 tally:
   provider: posthog
-  domain: sample-boot-3
+  name: sample-boot-3
   initialization:
     timeout: 5s
   posthog:

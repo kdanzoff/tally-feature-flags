@@ -30,7 +30,7 @@ class PackagingTest {
         listOf(
             "enabled",
             "provider",
-            "domain",
+            "name",
             "initialization.fail-fast",
             "initialization.timeout",
             "context.attributes",

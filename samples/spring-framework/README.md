@@ -1,7 +1,7 @@
 # spring-framework sample
 
-Spring Framework (no Boot) with `@EnableTally`: the application defines `FeatureToggleConfiguration`, a `ProviderConfiguration`
-and a `FeatureToggleRuntimeFactory` with the PostHog factory registered; Tally contributes the runtime and `FeatureToggle`.
+Spring Framework (no Boot) with `@EnableTally`: the application defines `FeatureToggleConfiguration`, a `FeatureProviderConfiguration`
+and an `OpenFeatureToggleRuntimeFactory` with the PostHog factory registered; Tally contributes the runtime and `FeatureToggle`.
 
 ```
 JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64 ./gradlew :samples:spring-framework:run

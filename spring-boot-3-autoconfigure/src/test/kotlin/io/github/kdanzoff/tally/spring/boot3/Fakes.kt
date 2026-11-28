@@ -7,14 +7,14 @@ import dev.openfeature.sdk.OpenFeatureAPI
 import dev.openfeature.sdk.ProviderEvaluation
 import dev.openfeature.sdk.Reason
 import dev.openfeature.sdk.Value
-import io.github.kdanzoff.tally.core.application.spi.FeatureProviderFactory
-import io.github.kdanzoff.tally.core.application.spi.ManagedFeatureProvider
-import io.github.kdanzoff.tally.core.application.spi.ProviderConfiguration
-import io.github.kdanzoff.tally.openfeature.adapter.OpenFeatureManagedProvider
-import io.github.kdanzoff.tally.openfeature.configuration.FeatureToggleRuntimeFactory
+import io.github.kdanzoff.tally.core.spi.FeatureProviderConfiguration
+import io.github.kdanzoff.tally.core.spi.FeatureProviderFactory
+import io.github.kdanzoff.tally.core.spi.ManagedFeatureProvider
+import io.github.kdanzoff.tally.openfeature.OpenFeatureToggleRuntimeFactory
+import io.github.kdanzoff.tally.openfeature.spi.OpenFeatureManagedProvider
 import java.util.concurrent.atomic.AtomicInteger
 
-class FakeConfig : ProviderConfiguration
+class FakeConfig : FeatureProviderConfiguration
 
 /** Minimal OpenFeature provider: every boolean flag is `true`, everything else resolves to the default. */
 class FakeOpenFeatureProvider : FeatureProvider {
@@ -84,8 +84,8 @@ class FakeFactory : FeatureProviderFactory<FakeConfig> {
     override fun create(configuration: FakeConfig): ManagedFeatureProvider = FakeManaged().also { created += it }
 }
 
-fun runtimeFactory(factory: FakeFactory): FeatureToggleRuntimeFactory =
-    FeatureToggleRuntimeFactory
+fun runtimeFactory(factory: FakeFactory): OpenFeatureToggleRuntimeFactory =
+    OpenFeatureToggleRuntimeFactory
         .builder()
         .register(factory)
         .openFeatureApi(OpenFeatureAPI.createIsolated())

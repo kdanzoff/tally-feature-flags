@@ -1,14 +1,14 @@
 package io.github.kdanzoff.tally.spring
 
-import io.github.kdanzoff.tally.core.application.api.FeatureToggle
-import io.github.kdanzoff.tally.core.application.api.FeatureToggleRuntime
-import io.github.kdanzoff.tally.core.application.api.RuntimeState
-import io.github.kdanzoff.tally.core.application.spi.ProviderConfiguration
-import io.github.kdanzoff.tally.core.configuration.FeatureToggleConfiguration
-import io.github.kdanzoff.tally.core.configuration.InitializationSettings
-import io.github.kdanzoff.tally.core.domain.exception.FeatureToggleInitializationException
-import io.github.kdanzoff.tally.core.domain.model.FeatureKey
-import io.github.kdanzoff.tally.openfeature.configuration.FeatureToggleRuntimeFactory
+import io.github.kdanzoff.tally.core.FeatureKey
+import io.github.kdanzoff.tally.core.FeatureToggle
+import io.github.kdanzoff.tally.core.FeatureToggleConfiguration
+import io.github.kdanzoff.tally.core.FeatureToggleInitializationException
+import io.github.kdanzoff.tally.core.FeatureToggleRuntime
+import io.github.kdanzoff.tally.core.InitializationSettings
+import io.github.kdanzoff.tally.core.RuntimeState
+import io.github.kdanzoff.tally.core.spi.FeatureProviderConfiguration
+import io.github.kdanzoff.tally.openfeature.OpenFeatureToggleRuntimeFactory
 import org.springframework.beans.factory.getBean
 import org.springframework.context.annotation.AnnotationConfigApplicationContext
 import java.util.function.Supplier
@@ -28,21 +28,21 @@ class TallyConfigurationTest {
     /** An unrefreshed context with the three application-supplied beans registered. */
     private fun context(
         factory: FakeFactory = FakeFactory(),
-        domain: String = "spring-test",
+        name: String = "spring-test",
         failFast: Boolean = true,
         provider: FakeConfig = FakeConfig(),
         tally: Class<*> = EnabledApp::class.java,
     ) = AnnotationConfigApplicationContext().apply {
         register(tally)
-        registerBean("runtimeFactory", FeatureToggleRuntimeFactory::class.java, Supplier { runtimeFactory(factory) })
+        registerBean("runtimeFactory", OpenFeatureToggleRuntimeFactory::class.java, Supplier { runtimeFactory(factory) })
         registerBean(
             "featureToggleConfiguration",
             FeatureToggleConfiguration::class.java,
             Supplier {
-                FeatureToggleConfiguration(domain, initialization = InitializationSettings(failFast = failFast))
+                FeatureToggleConfiguration(name, initialization = InitializationSettings(failFast = failFast))
             },
         )
-        registerBean("providerConfiguration", ProviderConfiguration::class.java, Supplier { provider })
+        registerBean("providerConfiguration", FeatureProviderConfiguration::class.java, Supplier { provider })
     }
 
     @Test
@@ -109,9 +109,9 @@ class TallyConfigurationTest {
                 )
                 registerBean("tallyFeatureToggle", FeatureToggle::class.java, Supplier { replacement })
                 register(TallyConfiguration::class.java)
-                registerBean("runtimeFactory", FeatureToggleRuntimeFactory::class.java, Supplier { runtimeFactory(FakeFactory()) })
+                registerBean("runtimeFactory", OpenFeatureToggleRuntimeFactory::class.java, Supplier { runtimeFactory(FakeFactory()) })
                 registerBean("cfg", FeatureToggleConfiguration::class.java, Supplier { FeatureToggleConfiguration("other") })
-                registerBean("prov", ProviderConfiguration::class.java, Supplier { FakeConfig() })
+                registerBean("prov", FeatureProviderConfiguration::class.java, Supplier { FakeConfig() })
                 setAllowBeanDefinitionOverriding(true)
                 refresh()
             }
@@ -125,8 +125,8 @@ class TallyConfigurationTest {
     fun `two contexts in one JVM are isolated`() {
         val first = FakeFactory()
         val second = FakeFactory()
-        val a = context(first, domain = "ctx-a").also { it.refresh() }
-        val b = context(second, domain = "ctx-b").also { it.refresh() }
+        val a = context(first, name = "ctx-a").also { it.refresh() }
+        val b = context(second, name = "ctx-b").also { it.refresh() }
         val runtimeA = a.getBean<FeatureToggleRuntime>()
         val runtimeB = b.getBean<FeatureToggleRuntime>()
         assertNotSame(runtimeA, runtimeB)

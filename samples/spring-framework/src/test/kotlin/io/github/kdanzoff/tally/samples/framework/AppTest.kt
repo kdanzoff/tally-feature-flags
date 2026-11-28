@@ -1,7 +1,7 @@
 package io.github.kdanzoff.tally.samples.framework
 
-import io.github.kdanzoff.tally.core.application.api.FeatureToggleRuntime
-import io.github.kdanzoff.tally.core.application.api.RuntimeState
+import io.github.kdanzoff.tally.core.FeatureToggleRuntime
+import io.github.kdanzoff.tally.core.RuntimeState
 import org.springframework.context.annotation.AnnotationConfigApplicationContext
 import kotlin.test.Test
 import kotlin.test.assertEquals

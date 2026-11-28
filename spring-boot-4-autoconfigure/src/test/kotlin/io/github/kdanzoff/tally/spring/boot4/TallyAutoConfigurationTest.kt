@@ -1,19 +1,19 @@
 package io.github.kdanzoff.tally.spring.boot4
 
 import dev.openfeature.sdk.EvaluationContext
-import io.github.kdanzoff.tally.core.application.api.FeatureToggle
-import io.github.kdanzoff.tally.core.application.api.FeatureToggleRuntime
-import io.github.kdanzoff.tally.core.application.api.RuntimeState
-import io.github.kdanzoff.tally.core.application.spi.ProviderConfiguration
-import io.github.kdanzoff.tally.core.configuration.FeatureToggleConfiguration
-import io.github.kdanzoff.tally.core.domain.exception.FeatureToggleInitializationException
-import io.github.kdanzoff.tally.core.domain.exception.InvalidFeatureContextException
-import io.github.kdanzoff.tally.core.domain.model.FeatureKey
-import io.github.kdanzoff.tally.openfeature.configuration.FeatureToggleRuntimeFactory
-import io.github.kdanzoff.tally.provider.growthbook.configuration.GrowthBookProviderConfiguration
-import io.github.kdanzoff.tally.provider.growthbook.configuration.GrowthBookProviderFactory
-import io.github.kdanzoff.tally.provider.posthog.configuration.PostHogProviderConfiguration
-import io.github.kdanzoff.tally.provider.posthog.configuration.PostHogProviderFactory
+import io.github.kdanzoff.tally.core.FeatureKey
+import io.github.kdanzoff.tally.core.FeatureToggle
+import io.github.kdanzoff.tally.core.FeatureToggleConfiguration
+import io.github.kdanzoff.tally.core.FeatureToggleInitializationException
+import io.github.kdanzoff.tally.core.FeatureToggleRuntime
+import io.github.kdanzoff.tally.core.InvalidFeatureContextException
+import io.github.kdanzoff.tally.core.RuntimeState
+import io.github.kdanzoff.tally.core.spi.FeatureProviderConfiguration
+import io.github.kdanzoff.tally.openfeature.OpenFeatureToggleRuntimeFactory
+import io.github.kdanzoff.tally.provider.growthbook.GrowthBookFeatureProviderConfiguration
+import io.github.kdanzoff.tally.provider.growthbook.GrowthBookFeatureProviderFactory
+import io.github.kdanzoff.tally.provider.posthog.PostHogFeatureProviderConfiguration
+import io.github.kdanzoff.tally.provider.posthog.PostHogFeatureProviderFactory
 import org.springframework.boot.SpringBootVersion
 import org.springframework.boot.autoconfigure.AutoConfigurations
 import org.springframework.boot.env.YamlPropertySourceLoader
@@ -43,19 +43,19 @@ private class FakeProviderApp(
     fun fakeFactory(): FakeFactory = factory
 
     @Bean
-    fun fakeRuntimeFactory(factory: FakeFactory): FeatureToggleRuntimeFactory = isolatedRuntimeFactory(factory)
+    fun fakeRuntimeFactory(factory: FakeFactory): OpenFeatureToggleRuntimeFactory = isolatedRuntimeFactory(factory)
 
     @Bean
-    fun fakeProviderConfiguration(): ProviderConfiguration = FakeConfig()
+    fun fakeProviderConfiguration(): FeatureProviderConfiguration = FakeConfig()
 }
 
 @Configuration(proxyBeanMethods = false)
 private class FailingFakeApp {
     @Bean
-    fun fakeRuntimeFactory(): FeatureToggleRuntimeFactory = isolatedRuntimeFactory(FakeFactory())
+    fun fakeRuntimeFactory(): OpenFeatureToggleRuntimeFactory = isolatedRuntimeFactory(FakeFactory())
 
     @Bean
-    fun fakeProviderConfiguration(): ProviderConfiguration = FakeConfig(IllegalStateException("boom"))
+    fun fakeProviderConfiguration(): FeatureProviderConfiguration = FakeConfig(IllegalStateException("boom"))
 }
 
 class TallyAutoConfigurationTest {
@@ -69,7 +69,7 @@ class TallyAutoConfigurationTest {
 
     private fun posthogRunner() =
         runner().withPropertyValues(
-            "tally.domain=boot4-posthog",
+            "tally.name=boot4-posthog",
             "tally.provider=posthog",
             "tally.posthog.project-api-key=$secret",
             "tally.posthog.host=http://127.0.0.1:1",
@@ -85,10 +85,10 @@ class TallyAutoConfigurationTest {
         val factory = FakeFactory()
         var runtime: FeatureToggleRuntime? = null
         runner()
-            .withPropertyValues("tally.domain=boot4-fake")
+            .withPropertyValues("tally.name=boot4-fake")
             .withBean(FakeFactory::class.java, { factory })
-            .withBean(FeatureToggleRuntimeFactory::class.java, { isolatedRuntimeFactory(factory) })
-            .withBean(ProviderConfiguration::class.java, { FakeConfig() })
+            .withBean(OpenFeatureToggleRuntimeFactory::class.java, { isolatedRuntimeFactory(factory) })
+            .withBean(FeatureProviderConfiguration::class.java, { FakeConfig() })
             .run { ctx ->
                 assertNull(ctx.startupFailure)
                 runtime = ctx.getBean(FeatureToggleRuntime::class.java)
@@ -112,7 +112,7 @@ class TallyAutoConfigurationTest {
             assertNull(ctx.startupFailure)
             assertTrue(ctx.getBeansOfType(FeatureToggle::class.java).isEmpty())
             assertTrue(ctx.getBeansOfType(TallyProperties::class.java).isEmpty())
-            assertTrue(ctx.getBeansOfType(FeatureToggleRuntimeFactory::class.java).isEmpty())
+            assertTrue(ctx.getBeansOfType(OpenFeatureToggleRuntimeFactory::class.java).isEmpty())
         }
     }
 
@@ -121,22 +121,22 @@ class TallyAutoConfigurationTest {
         val replacement =
             isolatedRuntimeFactory(FakeFactory()).create(FeatureToggleConfiguration("replacement-x"), FakeConfig()).featureToggle
         runner()
-            .withPropertyValues("tally.domain=boot4-replace")
-            .withBean(FeatureToggleRuntimeFactory::class.java, { isolatedRuntimeFactory(FakeFactory()) })
-            .withBean(ProviderConfiguration::class.java, { FakeConfig() })
-            .withBean(FeatureToggleConfiguration::class.java, { FeatureToggleConfiguration("custom-domain") })
+            .withPropertyValues("tally.name=boot4-replace")
+            .withBean(OpenFeatureToggleRuntimeFactory::class.java, { isolatedRuntimeFactory(FakeFactory()) })
+            .withBean(FeatureProviderConfiguration::class.java, { FakeConfig() })
+            .withBean(FeatureToggleConfiguration::class.java, { FeatureToggleConfiguration("custom-name") })
             .withBean(FeatureToggle::class.java, { replacement })
             .run { ctx ->
                 assertNull(ctx.startupFailure)
                 assertSame(replacement, ctx.getBean(FeatureToggle::class.java))
-                assertEquals("custom-domain", ctx.getBean(FeatureToggleConfiguration::class.java).domain)
-                assertEquals(1, ctx.getBeansOfType(FeatureToggleRuntimeFactory::class.java).size)
+                assertEquals("custom-name", ctx.getBean(FeatureToggleConfiguration::class.java).name)
+                assertEquals(1, ctx.getBeansOfType(OpenFeatureToggleRuntimeFactory::class.java).size)
             }
     }
 
     @Test
     fun `missing provider property fails with a clear message`() {
-        runner().withPropertyValues("tally.domain=boot4-x").run { ctx ->
+        runner().withPropertyValues("tally.name=boot4-x").run { ctx ->
             val failure = causes(ctx).filterIsInstance<FeatureToggleInitializationException>().first()
             assertTrue(failure.message!!.contains("tally.provider"), failure.message)
         }
@@ -144,7 +144,7 @@ class TallyAutoConfigurationTest {
 
     @Test
     fun `unknown provider fails listing the valid values`() {
-        runner().withPropertyValues("tally.domain=boot4-x", "tally.provider=nope").run { ctx ->
+        runner().withPropertyValues("tally.name=boot4-x", "tally.provider=nope").run { ctx ->
             val message = causes(ctx).filterIsInstance<FeatureToggleInitializationException>().first().message!!
             assertTrue(message.contains("posthog") && message.contains("growthbook"), message)
             assertTrue(message.contains("Unknown tally.provider 'nope'"), message)
@@ -152,16 +152,16 @@ class TallyAutoConfigurationTest {
     }
 
     @Test
-    fun `missing domain fails naming the property`() {
+    fun `missing name fails naming the property`() {
         runner().withPropertyValues("tally.provider=posthog", "tally.posthog.project-api-key=$secret").run { ctx ->
             val message = causes(ctx).filterIsInstance<FeatureToggleInitializationException>().first().message!!
-            assertTrue(message.contains("tally.domain"), message)
+            assertTrue(message.contains("tally.name"), message)
         }
     }
 
     @Test
     fun `missing posthog module is reported with the artifact to add`() {
-        posthogRunner().withClassLoader(FilteredClassLoader(PostHogProviderFactory::class.java)).run { ctx ->
+        posthogRunner().withClassLoader(FilteredClassLoader(PostHogFeatureProviderFactory::class.java)).run { ctx ->
             val message = causes(ctx).filterIsInstance<FeatureToggleInitializationException>().first().message!!
             assertTrue(message.contains("tallyff-provider-posthog"), message)
             assertFalse(message.contains(secret), message)
@@ -171,8 +171,8 @@ class TallyAutoConfigurationTest {
     @Test
     fun `missing growthbook module is reported with the artifact to add`() {
         runner()
-            .withPropertyValues("tally.domain=boot4-gb", "tally.provider=growthbook", "tally.growthbook.client-key=sdk-secret")
-            .withClassLoader(FilteredClassLoader(GrowthBookProviderFactory::class.java))
+            .withPropertyValues("tally.name=boot4-gb", "tally.provider=growthbook", "tally.growthbook.client-key=sdk-secret")
+            .withClassLoader(FilteredClassLoader(GrowthBookFeatureProviderFactory::class.java))
             .run { ctx ->
                 val message = causes(ctx).filterIsInstance<FeatureToggleInitializationException>().first().message!!
                 assertTrue(message.contains("tallyff-provider-growthbook"), message)
@@ -184,8 +184,8 @@ class TallyAutoConfigurationTest {
         var runtime: FeatureToggleRuntime? = null
         posthogRunner().run { ctx ->
             assertNull(ctx.startupFailure, "failure: ${ctx.startupFailure}")
-            val config = ctx.getBean(ProviderConfiguration::class.java)
-            assertTrue(config is PostHogProviderConfiguration)
+            val config = ctx.getBean(FeatureProviderConfiguration::class.java)
+            assertTrue(config is PostHogFeatureProviderConfiguration)
             assertEquals("http://127.0.0.1:1", config.host)
             assertFalse(config.toString().contains(secret))
             assertFalse(ctx.getBean(TallyProperties::class.java).toString().contains(secret))
@@ -208,15 +208,15 @@ class TallyAutoConfigurationTest {
         // growthbook block is invalid (blank key) but posthog is selected: ignored.
         posthogRunner().withPropertyValues("tally.growthbook.client-key= ", "tally.growthbook.api-host=not a url").run { ctx ->
             assertNull(ctx.startupFailure, "failure: ${ctx.startupFailure}")
-            assertTrue(ctx.getBean(ProviderConfiguration::class.java) is PostHogProviderConfiguration)
-            assertTrue(ctx.getBeansOfType(GrowthBookProviderConfiguration::class.java).isEmpty())
+            assertTrue(ctx.getBean(FeatureProviderConfiguration::class.java) is PostHogFeatureProviderConfiguration)
+            assertTrue(ctx.getBeansOfType(GrowthBookFeatureProviderConfiguration::class.java).isEmpty())
         }
     }
 
     @Test
     fun `blank posthog key fails without leaking and keeps the cause`() {
         runner()
-            .withPropertyValues("tally.domain=boot4-x", "tally.provider=posthog", "tally.posthog.project-api-key= ")
+            .withPropertyValues("tally.name=boot4-x", "tally.provider=posthog", "tally.posthog.project-api-key= ")
             .run { ctx ->
                 assertTrue(causes(ctx).any { it is FeatureToggleInitializationException })
             }
@@ -233,8 +233,8 @@ class TallyAutoConfigurationTest {
     }
 
     @Test
-    fun `bad domain fails with the initialization exception as cause`() {
-        posthogRunner().withPropertyValues("tally.domain=bad domain!").run { ctx ->
+    fun `bad name fails with the initialization exception as cause`() {
+        posthogRunner().withPropertyValues("tally.name=bad name!").run { ctx ->
             assertTrue(causes(ctx).any { it is FeatureToggleInitializationException })
         }
     }
@@ -242,15 +242,15 @@ class TallyAutoConfigurationTest {
     @Test
     fun `growthbook settings bind and a blank key fails without the key`() {
         runner()
-            .withPropertyValues("tally.domain=boot4-gb", "tally.provider=growthbook", "tally.growthbook.client-key= ")
+            .withPropertyValues("tally.name=boot4-gb", "tally.provider=growthbook", "tally.growthbook.client-key= ")
             .run { ctx ->
                 assertTrue(causes(ctx).any { it is FeatureToggleInitializationException })
             }
         runner()
-            .withBean(FeatureToggleRuntimeFactory::class.java, { isolatedRuntimeFactory(FakeFactory()) })
-            .withBean(ProviderConfiguration::class.java, { FakeConfig() })
+            .withBean(OpenFeatureToggleRuntimeFactory::class.java, { isolatedRuntimeFactory(FakeFactory()) })
+            .withBean(FeatureProviderConfiguration::class.java, { FakeConfig() })
             .withPropertyValues(
-                "tally.domain=boot4-gb2",
+                "tally.name=boot4-gb2",
                 "tally.provider=growthbook",
                 "tally.growthbook.client-key=sdk-abc",
                 "tally.growthbook.decryption-key=dec-secret",
@@ -273,7 +273,7 @@ class TallyAutoConfigurationTest {
     @Test
     fun `failFast aborts the context and keeps the initialization exception`() {
         runner()
-            .withPropertyValues("tally.domain=boot4-ff")
+            .withPropertyValues("tally.name=boot4-ff")
             .withUserConfiguration(FailingFakeApp::class.java)
             .run { ctx ->
                 assertTrue(causes(ctx).any { it is FeatureToggleInitializationException })
@@ -283,7 +283,7 @@ class TallyAutoConfigurationTest {
     @Test
     fun `failFast false keeps the context alive and returns defaults`() {
         runner()
-            .withPropertyValues("tally.domain=boot4-nff", "tally.initialization.fail-fast=false")
+            .withPropertyValues("tally.name=boot4-nff", "tally.initialization.fail-fast=false")
             .withUserConfiguration(FailingFakeApp::class.java)
             .run { ctx ->
                 assertNull(ctx.startupFailure)
@@ -295,9 +295,9 @@ class TallyAutoConfigurationTest {
     fun `two contexts in one JVM are isolated`() {
         val first = AtomicReference<FeatureToggleRuntime>()
         val second = AtomicReference<FeatureToggleRuntime>()
-        runner().withPropertyValues("tally.domain=boot4-a").withUserConfiguration(FakeProviderApp::class.java).run { a ->
+        runner().withPropertyValues("tally.name=boot4-a").withUserConfiguration(FakeProviderApp::class.java).run { a ->
             first.set(a.getBean(FeatureToggleRuntime::class.java))
-            runner().withPropertyValues("tally.domain=boot4-b").withUserConfiguration(FakeProviderApp::class.java).run { b ->
+            runner().withPropertyValues("tally.name=boot4-b").withUserConfiguration(FakeProviderApp::class.java).run { b ->
                 second.set(b.getBean(FeatureToggleRuntime::class.java))
                 assertNotSame(first.get(), second.get())
                 assertEquals(RuntimeState.READY, first.get().state)
@@ -312,8 +312,8 @@ class TallyAutoConfigurationTest {
     @Test
     fun `factory classes are the expected provider factories`() {
         // Guards the compileOnly provider wiring: the registrations create the real factories.
-        assertNotNull(PostHogProviderFactory())
-        assertNotNull(GrowthBookProviderFactory())
+        assertNotNull(PostHogFeatureProviderFactory())
+        assertNotNull(GrowthBookFeatureProviderFactory())
     }
 
     private fun ApplicationContextRunner.withYaml(yaml: String): ApplicationContextRunner =
@@ -349,12 +349,12 @@ class TallyAutoConfigurationTest {
     fun `yaml context attributes with nested maps lists numbers and booleans reach the evaluation context`() {
         val factory = FakeFactory()
         runner()
-            .withBean(FeatureToggleRuntimeFactory::class.java, { isolatedRuntimeFactory(factory) })
-            .withBean(ProviderConfiguration::class.java, { FakeConfig() })
+            .withBean(OpenFeatureToggleRuntimeFactory::class.java, { isolatedRuntimeFactory(factory) })
+            .withBean(FeatureProviderConfiguration::class.java, { FakeConfig() })
             .withYaml(
                 """
                 tally:
-                  domain: boot4-attrs
+                  name: boot4-attrs
                   context:
                     attributes:
                       tier: gold
@@ -394,14 +394,14 @@ class TallyAutoConfigurationTest {
     @Test
     fun `an unsupported yaml attribute type fails naming the path and never the value`() {
         runner()
-            .withBean(FeatureToggleRuntimeFactory::class.java, { isolatedRuntimeFactory(FakeFactory()) })
-            .withBean(ProviderConfiguration::class.java, { FakeConfig() })
+            .withBean(OpenFeatureToggleRuntimeFactory::class.java, { isolatedRuntimeFactory(FakeFactory()) })
+            .withBean(FeatureProviderConfiguration::class.java, { FakeConfig() })
             .withInitializer { ctx ->
                 ctx.environment.propertySources.addFirst(
                     MapPropertySource(
                         "bad-attributes",
                         mapOf(
-                            "tally.domain" to "boot4-bad-attr",
+                            "tally.name" to "boot4-bad-attr",
                             "tally.context.attributes.outer.since" to Date(1_577_923_200_000L),
                         ),
                     ),

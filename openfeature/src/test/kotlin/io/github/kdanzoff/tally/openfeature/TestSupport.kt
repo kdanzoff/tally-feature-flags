@@ -7,7 +7,7 @@ import dev.openfeature.sdk.Metadata
 import dev.openfeature.sdk.ProviderEvaluation
 import dev.openfeature.sdk.Reason
 import dev.openfeature.sdk.Value
-import io.github.kdanzoff.tally.openfeature.adapter.OpenFeatureManagedProvider
+import io.github.kdanzoff.tally.openfeature.spi.OpenFeatureManagedProvider
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger

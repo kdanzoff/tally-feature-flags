@@ -2,18 +2,18 @@ package io.github.kdanzoff.tally.quality.concurrency
 
 import dev.openfeature.sdk.FeatureProvider
 import dev.openfeature.sdk.OpenFeatureAPI
-import io.github.kdanzoff.tally.core.application.api.FeatureToggleRuntime
-import io.github.kdanzoff.tally.core.application.api.RuntimeState
-import io.github.kdanzoff.tally.core.configuration.FeatureToggleConfiguration
-import io.github.kdanzoff.tally.core.configuration.InitializationSettings
-import io.github.kdanzoff.tally.core.domain.model.FeatureContext
-import io.github.kdanzoff.tally.core.domain.model.FeatureKey
-import io.github.kdanzoff.tally.openfeature.configuration.FeatureToggleRuntimeFactory
-import io.github.kdanzoff.tally.openfeature.lifecycle.OpenFeatureRuntime
-import io.github.kdanzoff.tally.provider.growthbook.configuration.GrowthBookProviderConfiguration
-import io.github.kdanzoff.tally.provider.growthbook.configuration.GrowthBookProviderFactory
-import io.github.kdanzoff.tally.provider.posthog.configuration.PostHogProviderConfiguration
-import io.github.kdanzoff.tally.provider.posthog.configuration.PostHogProviderFactory
+import io.github.kdanzoff.tally.core.FeatureContext
+import io.github.kdanzoff.tally.core.FeatureKey
+import io.github.kdanzoff.tally.core.FeatureToggleConfiguration
+import io.github.kdanzoff.tally.core.FeatureToggleRuntime
+import io.github.kdanzoff.tally.core.InitializationSettings
+import io.github.kdanzoff.tally.core.RuntimeState
+import io.github.kdanzoff.tally.openfeature.OpenFeatureRuntime
+import io.github.kdanzoff.tally.openfeature.OpenFeatureToggleRuntimeFactory
+import io.github.kdanzoff.tally.provider.growthbook.GrowthBookFeatureProviderConfiguration
+import io.github.kdanzoff.tally.provider.growthbook.GrowthBookFeatureProviderFactory
+import io.github.kdanzoff.tally.provider.posthog.PostHogFeatureProviderConfiguration
+import io.github.kdanzoff.tally.provider.posthog.PostHogFeatureProviderFactory
 import java.time.Duration
 import java.util.concurrent.ConcurrentLinkedQueue
 import java.util.concurrent.CountDownLatch
@@ -57,7 +57,7 @@ class ConcurrencyTest {
     private lateinit var defaultProviderBefore: FeatureProvider
 
     private fun config(defaultContext: FeatureContext = FeatureContext.EMPTY) =
-        // The SAME configured domain for every runtime on purpose: the runtime makes it unique.
+        // The SAME configured name for every runtime on purpose: the runtime makes it unique.
         FeatureToggleConfiguration("quality", defaultContext, InitializationSettings(true, Duration.ofSeconds(20)))
 
     private fun postHog(
@@ -66,13 +66,13 @@ class ConcurrencyTest {
     ): Backend {
         val server = FakePostHog(prefix).also(closeables::add)
         val runtime =
-            FeatureToggleRuntimeFactory
+            OpenFeatureToggleRuntimeFactory
                 .builder()
-                .register(PostHogProviderFactory())
+                .register(PostHogFeatureProviderFactory())
                 .build()
                 .create(
                     config(defaultContext),
-                    PostHogProviderConfiguration("phc_quality_$prefix", server.host, sendFeatureFlagEvents = false),
+                    PostHogFeatureProviderConfiguration("phc_quality_$prefix", server.host, sendFeatureFlagEvents = false),
                 ).also(closeables::add)
         runtime.initialize()
         return Backend(prefix, runtime, server)
@@ -81,13 +81,19 @@ class ConcurrencyTest {
     private fun growthBook(prefix: String): Backend {
         val server = FakeGrowthBook(prefix).also(closeables::add)
         val runtime =
-            FeatureToggleRuntimeFactory
+            OpenFeatureToggleRuntimeFactory
                 .builder()
-                .register(GrowthBookProviderFactory())
+                .register(GrowthBookFeatureProviderFactory())
                 .build()
                 .create(
                     config(),
-                    GrowthBookProviderConfiguration(server.key, server.apiHost, null, Duration.ofSeconds(60), Duration.ofSeconds(10)),
+                    GrowthBookFeatureProviderConfiguration(
+                        server.key,
+                        server.apiHost,
+                        null,
+                        Duration.ofSeconds(60),
+                        Duration.ofSeconds(10),
+                    ),
                 ).also(closeables::add)
         runtime.initialize()
         return Backend(prefix, runtime)
@@ -199,8 +205,8 @@ class ConcurrencyTest {
     }
 
     @Test
-    fun `runtimes sharing one configured domain still get distinct openfeature domains and never see each other's values`() {
-        val domains = listOf(a, b, g).map { (it.runtime as OpenFeatureRuntime).domain }
+    fun `runtimes sharing one configured name still get distinct openfeature domains and never see each other's values`() {
+        val domains = listOf(a, b, g).map { (it.runtime as io.github.kdanzoff.tally.openfeature.OpenFeatureRuntime).openFeatureDomain }
         assertEquals(3, domains.toSet().size, "domains must be unique: $domains")
         domains.forEach { assertTrue(it.startsWith("quality#")) }
 

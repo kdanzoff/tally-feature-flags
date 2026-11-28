@@ -1,11 +1,11 @@
 package io.github.kdanzoff.tally.openfeature.contract
 
-import io.github.kdanzoff.tally.core.application.api.FeatureToggleRuntime
-import io.github.kdanzoff.tally.core.configuration.FeatureToggleConfiguration
-import io.github.kdanzoff.tally.core.configuration.InitializationSettings
-import io.github.kdanzoff.tally.core.domain.model.FeatureContext
+import io.github.kdanzoff.tally.core.FeatureContext
+import io.github.kdanzoff.tally.core.FeatureToggleConfiguration
+import io.github.kdanzoff.tally.core.FeatureToggleRuntime
+import io.github.kdanzoff.tally.core.InitializationSettings
+import io.github.kdanzoff.tally.openfeature.OpenFeatureRuntime
 import io.github.kdanzoff.tally.openfeature.TestManaged
-import io.github.kdanzoff.tally.openfeature.lifecycle.OpenFeatureRuntime
 import java.time.Duration
 import java.util.concurrent.ConcurrentHashMap
 
@@ -13,7 +13,7 @@ import java.util.concurrent.ConcurrentHashMap
  * Runs the shared provider contract suite against an in-memory test double, so the suite is proven (and its harness API
  * demonstrated) before PostHog and GrowthBook use it.
  */
-class InMemoryBackendContractTest : FeatureToggleProviderContract() {
+class InMemoryBackendContractTest : FeatureProviderContract() {
     private val providers = ConcurrentHashMap<ContractBackend, ContractFlagsProvider>()
 
     private class Backend(
