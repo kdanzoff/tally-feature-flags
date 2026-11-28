@@ -1,0 +1,165 @@
+@startuml runtime-wiring-components
+hide empty members
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+package "Application" {
+  class "Application code" as App
+}
+
+package "spring / spring-boot-{3,4}-autoconfigure (outer layer)" as SPRING {
+  class TallyAutoConfiguration <<@AutoConfiguration>> {
+    tallyFeatureToggleConfiguration()
+    tallyFeatureToggleRuntime() : initMethod=initialize, destroyMethod=close
+    tallyFeatureToggle() = runtime.featureToggle
+  }
+  class TallyPostHogConfiguration {
+    tallyPostHogRuntimeFactory()
+    tallyPostHogProviderConfiguration()
+  }
+  class TallyGrowthBookConfiguration {
+    tallyGrowthBookRuntimeFactory()
+    tallyGrowthBookProviderConfiguration()
+  }
+}
+
+package "core (tallyff-core) : pure Kotlin" as CORE {
+  interface FeatureToggle <<primary port>> {
+    isEnabled() / getString() / getInt()
+    getLong() / getDouble() / getObject()
+  }
+  interface FeatureToggleRuntime <<primary port, AutoCloseable>> {
+    featureToggle : FeatureToggle
+    state : RuntimeState
+    initialize()
+    close()
+  }
+  interface "FeatureProviderFactory<C>" as FPF <<SPI>> {
+    create(C) : ManagedFeatureProvider
+  }
+  interface ManagedFeatureProvider <<SPI, AutoCloseable>> {
+    providerId : String
+    close()
+  }
+  interface FeatureProviderConfiguration <<marker>>
+}
+
+package "openfeature (tallyff-openfeature) : anti-corruption layer" as OFM {
+  class OpenFeatureToggleRuntimeFactory {
+    Map<Class<FeatureProviderConfiguration>, FeatureProviderFactory>
+    create(FeatureToggleConfiguration, FeatureProviderConfiguration)
+  }
+  class OpenFeatureRuntime {
+    openFeatureDomain = "<name>#<UUID>"
+    initializationError
+  }
+  class OpenFeatureAdapter <<internal>> {
+    defaultContext.merge(context)
+    default unless READY or on error
+  }
+  class RuntimeLifecycle <<internal, CAS state machine>>
+  interface OpenFeatureManagedProvider {
+    featureProvider : FeatureProvider
+  }
+  class "FeatureContext.asEvaluationContext()" as ContextMapper <<extension fun>>
+  class "FeatureValue <-> Value\n(asOpenFeatureValue / asFeatureValue)" as ValueMapper <<extension fun>>
+}
+
+package "SDK OpenFeature Java (dev.openfeature.sdk)" as OFSDK {
+  class OpenFeatureAPI <<getInstance()>> {
+    setProviderAndWait(openFeatureDomain, provider)
+    getClient(openFeatureDomain) : Client
+  }
+  interface Client {
+    getBooleanDetails() ... getObjectDetails()
+  }
+  interface FeatureProvider {
+    initialize(...)
+    get*Evaluation(key, default, ctx)
+    shutdown()
+  }
+  class NoOpProvider
+}
+
+package "provider-posthog" as PH {
+  class PostHogFeatureProviderFactory
+  class PostHogFeatureProviderConfiguration
+  class PostHogManagedFeatureProvider
+}
+
+package "SDK PostHog (com.posthog.server)" as PHSDK {
+  class "openfeature.PostHogProvider" as PostHogProvider <<provided by PostHog>>
+  interface PostHogInterface <<HTTP client>>
+}
+
+package "provider-growthbook" as GB {
+  class GrowthBookFeatureProviderFactory
+  class GrowthBookFeatureProviderConfiguration
+  class GrowthBookManagedFeatureProvider <<internal>>
+  class GrowthBookFeatureProvider <<internal, written by Tally>>
+}
+
+package "SDK GrowthBook (JitPack, compileOnly)" as GBSDK {
+  class GrowthBookClient <<multi-user mode>>
+}
+
+' --- application call
+App --> FeatureToggle : isEnabled(key, default, ctx)
+
+' --- core
+FeatureToggleRuntime --> FeatureToggle : featureToggle
+FPF --> ManagedFeatureProvider : creates
+
+' --- openfeature
+OpenFeatureRuntime ..|> FeatureToggleRuntime
+OpenFeatureRuntime *-- RuntimeLifecycle
+OpenFeatureRuntime *-- OpenFeatureAdapter : builds it\nin its constructor
+OpenFeatureAdapter --> RuntimeLifecycle : state
+OpenFeatureAdapter ..|> FeatureToggle
+OpenFeatureAdapter --> Client : get*Details(key, default, ctx)
+OpenFeatureAdapter ..> ContextMapper
+OpenFeatureAdapter ..> ValueMapper
+OpenFeatureManagedProvider --|> ManagedFeatureProvider
+OpenFeatureRuntime *-- OpenFeatureManagedProvider : close()
+OpenFeatureRuntime --> OpenFeatureAPI : setProviderAndWait(openFeatureDomain, ...)\ngetClient(openFeatureDomain)
+OpenFeatureToggleRuntimeFactory --> FPF : create(config)
+OpenFeatureToggleRuntimeFactory ..> OpenFeatureRuntime : new
+
+' --- SDK OpenFeature
+OpenFeatureAPI o-- FeatureProvider : one provider per domain
+OpenFeatureAPI ..> Client : client bound to the domain
+Client ..> FeatureProvider : resolves the domain provider
+NoOpProvider ..|> FeatureProvider
+OpenFeatureManagedProvider *-- FeatureProvider : featureProvider
+
+' --- PostHog
+PostHogFeatureProviderFactory ..|> FPF
+PostHogFeatureProviderConfiguration ..|> FeatureProviderConfiguration
+PostHogManagedFeatureProvider ..|> OpenFeatureManagedProvider
+PostHogFeatureProviderFactory ..> PostHogManagedFeatureProvider : new
+PostHogManagedFeatureProvider *-- PostHogProvider : featureProvider
+PostHogManagedFeatureProvider *-- PostHogInterface : close() = client.close()
+PostHogProvider ..|> FeatureProvider
+PostHogProvider --> PostHogInterface : remote evaluation /flags
+
+' --- GrowthBook
+GrowthBookFeatureProviderFactory ..|> FPF
+GrowthBookFeatureProviderConfiguration ..|> FeatureProviderConfiguration
+GrowthBookManagedFeatureProvider ..|> OpenFeatureManagedProvider
+GrowthBookFeatureProviderFactory ..> GrowthBookManagedFeatureProvider : create(config)
+GrowthBookManagedFeatureProvider *-- GrowthBookFeatureProvider : featureProvider
+GrowthBookFeatureProvider ..|> FeatureProvider
+GrowthBookFeatureProvider *-- GrowthBookClient : evalFeature(key, Any, UserContext)
+
+' --- Spring
+TallyPostHogConfiguration ..> OpenFeatureToggleRuntimeFactory : builder().register(PostHogFeatureProviderFactory())
+TallyGrowthBookConfiguration ..> OpenFeatureToggleRuntimeFactory : builder().register(GrowthBookFeatureProviderFactory())
+TallyAutoConfiguration ..> OpenFeatureToggleRuntimeFactory : create(...)
+
+note bottom of OFSDK
+  OpenFeatureAPI.getInstance() is shared by the JVM.
+  Each OpenFeatureRuntime binds ITS provider there under a unique domain
+  "<name>#<UUID>"; the default provider and the global/client contexts
+  are never modified. The Tally context is passed as the invocation context.
+end note
+@enduml

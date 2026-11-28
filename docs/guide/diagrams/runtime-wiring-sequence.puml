@@ -1,0 +1,106 @@
+@startuml runtime-wiring-sequence
+hide footbox
+skinparam shadowing false
+skinparam sequenceMessageAlign left
+
+actor "Caller\n(or Spring)" as App
+participant "OpenFeatureToggleRuntimeFactory" as RF
+participant "GrowthBookFeatureProviderFactory" as GPF
+participant "GrowthBookManagedFeatureProvider" as GMP
+participant "GrowthBookFeatureProvider\n(FeatureProvider)" as GFP
+participant "OpenFeatureRuntime" as RT
+participant "RuntimeLifecycle" as LC
+participant "OpenFeatureAdapter" as FT
+participant "OpenFeatureAPI\n/ Client (SDK)" as OF
+participant "GrowthBookClient\n(vendor SDK)" as GBC
+
+== 1. Creation (no network call) ==
+App -> RF : builder().register(GrowthBookFeatureProviderFactory()).build()
+App -> RF : create(FeatureToggleConfiguration, GrowthBookFeatureProviderConfiguration)
+RF -> RF : factories[providerConfiguration.javaClass]
+RF -> GPF : create(configuration)
+GPF -> GPF : requireSdk() (Class.forName of the GrowthBook client)
+GPF -> GMP : GrowthBookManagedFeatureProvider.create(configuration)
+GMP -> GBC : GrowthBookClient(Options) (no fetch yet)
+GMP -> GFP : GrowthBookFeatureProvider(client, requestTimeout)
+GPF --> RF : ManagedFeatureProvider
+alt PostHog
+  note over RF, GBC
+    PostHogFeatureProviderFactory.create: PostHog.with(PostHogConfig...) then
+    PostHogManagedFeatureProvider(client, defaultDistinctId), which builds
+    PostHogProvider(client, PostHogProviderOptions) (provider OpenFeature provided by PostHog).
+  end note
+end
+RF -> RF : requireOpenFeature(managed) : cast to OpenFeatureManagedProvider
+RF -> RT : OpenFeatureRuntime(configuration, provider, api)
+RT -> RT : openFeatureDomain = "<name>#<UUID>"
+RT -> LC : RuntimeLifecycle() (CREATED)
+RT -> OF : api.getClient(openFeatureDomain)
+RT -> FT : OpenFeatureAdapter(client, defaultContext, lifecycle)
+RF --> App : FeatureToggleRuntime (state CREATED)
+
+== 2. Initialization ==
+App -> RT : initialize()
+RT -> LC : beginInitialize() (CREATED -> INITIALIZING)
+RT -> RT : bindProvider() : thread "tally-init-<name>",\nwait bounded by initialization.timeout
+RT -> OF : api.setProviderAndWait(openFeatureDomain, provider.featureProvider)
+OF -> GFP : initialize(evaluationContext, domain)
+GFP -> GBC : initializeAsync().get(requestTimeout)
+GBC --> GFP : true (features loaded)
+OF --> RT : provider ready for this domain
+RT -> LC : markReady() (INITIALIZING -> READY)
+alt failure or timeout
+  RT -> RT : release() (see step 4)
+  note right of RT
+    failFast = true : markInitializationFailed() (CLOSED) then
+    FeatureToggleInitializationException.
+    failFast = false : initializationError is set, state READY,
+    evaluations return the caller defaults.
+  end note
+end
+
+== 3. Evaluation ==
+App -> RT : featureToggle
+App -> FT : isEnabled(key, false, context)
+FT -> LC : state == READY ?
+alt not READY
+  FT --> App : defaultValue
+else READY
+  FT -> FT : defaultContext.merge(context)
+  FT -> FT : ctx.asEvaluationContext()
+  FT -> OF : client.getBooleanDetails(key.value, default, evaluationContext)
+  OF -> GFP : getBooleanEvaluation(key, default, ctx)\n(provider bound to the client's domain)
+  GFP -> GBC : evalFeature(key, Any::class.java, UserContext)
+  GBC --> GFP : result (value, source)
+  GFP --> OF : ProviderEvaluation(value | default + errorCode)
+  alt PostHog
+    note over OF, GBC
+      PostHogProvider.getBooleanEvaluation(...): remote evaluation
+      through the PostHog client (/flags endpoint).
+    end note
+  end
+  OF --> FT : FlagEvaluationDetails
+  FT --> App : details.value, or defaultValue on error code,\nnull value, reason ERROR or OpenFeatureError
+end
+
+== 4. Close ==
+App -> RT : close()
+RT -> LC : beginClose() (-> CLOSING)
+RT -> RT : release() (only once)
+RT -> OF : api.setProviderAndWait(openFeatureDomain, NoOpProvider())
+OF -> GFP : shutdown() (previous provider of the domain)
+GFP -> GBC : shutdown() (stops polling)
+RT -> GMP : close()
+GMP -> GFP : shutdown() (idempotent: already done)
+alt PostHog
+  note over RT, GBC
+    PostHogProvider.shutdown() does NOT close the client;
+    PostHogManagedFeatureProvider.close() calls client.close() (only once).
+  end note
+end
+RT -> LC : markClosed() (-> CLOSED)
+note over OF
+  A "domain -> NoOpProvider" entry stays in the SDK
+  (no per-domain unbind in 1.23.0, see ADR 0003).
+end note
+@enduml
