@@ -1,5 +1,9 @@
 # Usage
 
+## Dependencies
+
+One artifact is enough: `tallyff-provider-posthog` or `tallyff-provider-growthbook` (or a Spring Boot starter) brings `tallyff-openfeature` and `tallyff-core` transitively as `api` dependencies. Do not list them separately.
+
 ## Create a runtime
 
 A runtime owns one provider and one OpenFeature domain. Register provider factories explicitly (no reflection, no classpath scanning) and create runtimes from the factory:
