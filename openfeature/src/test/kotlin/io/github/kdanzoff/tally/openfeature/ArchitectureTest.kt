@@ -22,7 +22,7 @@ class ArchitectureTest {
     }
 
     @Test
-    fun `depends only on core, openfeature sdk, jdk and kotlin`() {
+    fun `depends only on core, openfeature sdk, the slf4j api, jdk and kotlin`() {
         classes()
             .that()
             .resideInAPackage("$root..")
@@ -32,6 +32,7 @@ class ArchitectureTest {
                 "$root..",
                 "io.github.kdanzoff.tally.core..",
                 "dev.openfeature..",
+                "org.slf4j..",
                 "java..",
                 "kotlin..",
                 "org.jetbrains..",
@@ -39,14 +40,20 @@ class ArchitectureTest {
     }
 
     @Test
-    fun `no spring, vendor or logging implementation dependencies`() {
+    fun `no spring, vendor or logging implementation dependencies (the slf4j api is allowed)`() {
         classes()
             .that()
             .resideInAPackage("$root..")
             .should()
             .onlyDependOnClassesThat()
-            .resideOutsideOfPackages("org.springframework..", "io.growthbook..", "growthbook..", "com.posthog..", "org.slf4j..", "ch.qos..")
-            .check(imported)
+            .resideOutsideOfPackages(
+                "org.springframework..",
+                "io.growthbook..",
+                "growthbook..",
+                "com.posthog..",
+                "ch.qos..",
+                "org.apache.logging..",
+            ).check(imported)
     }
 
     @Test

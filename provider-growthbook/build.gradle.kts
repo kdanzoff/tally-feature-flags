@@ -8,6 +8,8 @@ plugins {
 // GrowthBookFeatureProviderFactory detects its absence and fails with an actionable message (docs/design/e5-providers.md P5/P6).
 dependencies {
     api(project(":openfeature"))
+    // SLF4J API only (ADR 0007). The GrowthBook SDK itself uses SLF4J, so it is on the application's classpath anyway.
+    implementation(libs.slf4j.api)
 
     compileOnly(libs.growthbook.sdk)
     // The SDK declares its libraries with runtime scope, so the types this module touches (Gson JsonObject) are added for compilation.
@@ -22,6 +24,6 @@ dependencies {
     testImplementation(libs.okhttp.sse)
     testImplementation(libs.commons.math3)
     testImplementation(libs.jetbrains.annotations)
-    testImplementation(libs.slf4j.api)
+    testImplementation(libs.logback.classic)
     testImplementation(libs.archunit.junit5)
 }

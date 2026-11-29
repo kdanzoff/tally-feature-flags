@@ -8,6 +8,7 @@ import io.github.kdanzoff.tally.core.spi.FeatureProviderConfiguration
 import io.github.kdanzoff.tally.core.spi.FeatureProviderFactory
 import io.github.kdanzoff.tally.core.spi.ManagedFeatureProvider
 import io.github.kdanzoff.tally.openfeature.spi.OpenFeatureManagedProvider
+import org.slf4j.LoggerFactory
 import java.util.Collections
 
 /**
@@ -42,6 +43,7 @@ public class OpenFeatureToggleRuntimeFactory private constructor(
         val type = featureProviderConfiguration.javaClass
         val factory = factories[type] ?: throw unregistered(type)
         val managed = createManagedFeatureProvider(factory, featureProviderConfiguration)
+        logger.debug("Creating runtime '{}' (provider {})", configuration.name, managed.providerId)
         return try {
             OpenFeatureRuntime(configuration, requireOpenFeatureProvider(managed), api)
         } catch (
@@ -124,6 +126,8 @@ public class OpenFeatureToggleRuntimeFactory private constructor(
     }
 
     public companion object {
+        private val logger = LoggerFactory.getLogger(OpenFeatureToggleRuntimeFactory::class.java)
+
         /** Starts a new, empty builder. */
         @JvmStatic
         public fun builder(): Builder = Builder()

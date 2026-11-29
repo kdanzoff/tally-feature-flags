@@ -18,6 +18,7 @@ import java.net.InetSocketAddress
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
 import java.util.zip.GZIPInputStream
 
 /**
@@ -41,7 +42,7 @@ class MockPostHogServer(
     private val gson = Gson()
     private val executor = Executors.newFixedThreadPool(THREADS)
     private val server = HttpServer.create(InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0)
-    private val broken = AtomicBoolean(false)
+    private val failureStatus = AtomicInteger(0)
     private val stopped = AtomicBoolean(false)
 
     /** Bodies of every `/flags` request, in arrival order. */
@@ -62,7 +63,12 @@ class MockPostHogServer(
     }
 
     override fun breakTransport() {
-        broken.set(true)
+        failureStatus.set(HTTP_SERVER_ERROR)
+    }
+
+    /** Every further request answers HTTP 401, like PostHog does for an unknown project API key. */
+    fun rejectCredentials() {
+        failureStatus.set(HTTP_UNAUTHORIZED)
     }
 
     override fun close() {
@@ -81,8 +87,9 @@ class MockPostHogServer(
     private fun handle(ex: HttpExchange) {
         val path = ex.requestURI.path
         val request = readBody(ex)
-        if (broken.get()) {
-            ex.sendResponseHeaders(HTTP_SERVER_ERROR, -1)
+        val failure = failureStatus.get()
+        if (failure != 0) {
+            ex.sendResponseHeaders(failure, -1)
             return
         }
         val body =
@@ -140,5 +147,6 @@ class MockPostHogServer(
         const val THREADS = 16
         const val HTTP_OK = 200
         const val HTTP_SERVER_ERROR = 500
+        const val HTTP_UNAUTHORIZED = 401
     }
 }

@@ -1,5 +1,6 @@
 package io.github.kdanzoff.tally.core
 
+import org.slf4j.LoggerFactory
 import java.time.Duration
 
 /**
@@ -18,13 +19,24 @@ public data class FeatureToggleConfiguration(
 ) {
     init {
         if (name.length > MAX_NAME_LENGTH || !NAME_PATTERN.matches(name)) {
+            // The rule that failed, never the offending value.
+            logger.debug("Rejected configuration: name must be 1..{} characters of [A-Za-z0-9._-]", MAX_NAME_LENGTH)
             throw FeatureToggleInitializationException(
                 "Name must be 1..$MAX_NAME_LENGTH characters of [A-Za-z0-9._-]",
             )
         }
+        logger.debug(
+            "Feature toggle configuration '{}' built (failFast={}, initialization timeout={}, default context {})",
+            name,
+            initialization.failFast,
+            initialization.timeout,
+            if (defaultContext == FeatureContext.EMPTY) "empty" else "set",
+        )
     }
 
     public companion object {
+        private val logger = LoggerFactory.getLogger(FeatureToggleConfiguration::class.java)
+
         /** Maximum name length. */
         public const val MAX_NAME_LENGTH: Int = 128
 
@@ -45,6 +57,7 @@ public data class InitializationSettings(
 ) {
     init {
         if (timeout.isZero || timeout.isNegative) {
+            LoggerFactory.getLogger(InitializationSettings::class.java).debug("Rejected initialization settings: timeout must be positive")
             throw FeatureToggleInitializationException("Initialization timeout must be positive")
         }
     }

@@ -11,6 +11,8 @@ import io.github.kdanzoff.tally.core.FeatureToggleRuntime
 import io.github.kdanzoff.tally.core.FeatureToggleStateException
 import io.github.kdanzoff.tally.core.RuntimeState
 import io.github.kdanzoff.tally.openfeature.spi.OpenFeatureManagedProvider
+import org.slf4j.Logger
+import org.slf4j.LoggerFactory
 import java.util.UUID
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.Executors
@@ -29,6 +31,10 @@ import java.util.concurrent.atomic.AtomicBoolean
  *
  * With `failFast = false` a failed or timed-out initialization does not throw: the runtime becomes READY, [initializationError]
  * holds the cause and evaluations return the caller defaults.
+ *
+ * Logging (SLF4J API, ADR 0007): INFO when initialized and when closed, ERROR with the cause when initialization fails or
+ * times out (also with `failFast = false`), WARN when releasing the provider raises errors. Provider settings and
+ * secrets are never logged.
  */
 public class OpenFeatureRuntime
     @JvmOverloads
@@ -52,7 +58,7 @@ public class OpenFeatureRuntime
         public val initializationError: Throwable? get() = failure
 
         override val featureToggle: FeatureToggle =
-            OpenFeatureAdapter(api.getClient(openFeatureDomain), configuration.defaultContext, lifecycle)
+            OpenFeatureAdapter(api.getClient(openFeatureDomain), configuration.defaultContext, lifecycle, configuration.name)
 
         override val state: RuntimeState get() = lifecycle.state
 
@@ -61,16 +67,37 @@ public class OpenFeatureRuntime
             val error = bindProvider()
             if (error == null) {
                 markReadyOrAbort()
+                logger.info(
+                    "Tally runtime '{}' ready (provider {}, openFeatureDomain {})",
+                    configuration.name,
+                    provider.providerId,
+                    openFeatureDomain,
+                )
                 return
             }
             val releaseErrors = release()
             releaseErrors.forEach(error::addSuppressed)
             if (configuration.initialization.failFast) {
+                logger.error(
+                    "Tally runtime '{}' failed to initialize (provider {}, openFeatureDomain {}); failing fast",
+                    configuration.name,
+                    provider.providerId,
+                    openFeatureDomain,
+                    error,
+                )
                 // A concurrent close() may already have moved the lifecycle on; it owns the final transition then.
                 runCatching { lifecycle.markInitializationFailed() }
                 throw error
             }
             failure = error
+            logger.error(
+                "Tally runtime '{}' failed to initialize (provider {}, openFeatureDomain {}); failFast is false, " +
+                    "continuing: every evaluation returns the caller default",
+                configuration.name,
+                provider.providerId,
+                openFeatureDomain,
+                error,
+            )
             markReadyOrAbort()
         }
 
@@ -87,7 +114,15 @@ public class OpenFeatureRuntime
             if (!lifecycle.beginClose()) return
             val errors = release()
             lifecycle.markClosed()
-            if (errors.isNotEmpty()) {
+            if (errors.isEmpty()) {
+                logger.info("Tally runtime '{}' closed (openFeatureDomain {})", configuration.name, openFeatureDomain)
+            } else {
+                logger.warn(
+                    "Errors while closing Tally runtime '{}' (openFeatureDomain {})",
+                    configuration.name,
+                    openFeatureDomain,
+                    errors.first(),
+                )
                 val e = FeatureToggleException("Errors while closing the runtime for domain '$openFeatureDomain'", errors.first())
                 errors.drop(1).forEach(e::addSuppressed)
                 throw e
@@ -101,6 +136,7 @@ public class OpenFeatureRuntime
                 Executors.newSingleThreadExecutor { task ->
                     Thread(task, "tally-init-${configuration.name}").apply { isDaemon = true }
                 }
+            logger.debug("Binding provider {} to domain '{}' (timeout {})", provider.providerId, openFeatureDomain, timeout)
             val future = executor.submit { api.setProviderAndWait(openFeatureDomain, provider.featureProvider) }
             return try {
                 future.get(timeout.toMillis(), TimeUnit.MILLISECONDS)
@@ -125,8 +161,13 @@ public class OpenFeatureRuntime
         private fun release(): List<Throwable> {
             if (!released.compareAndSet(false, true)) return emptyList()
             val errors = ArrayList<Throwable>(2)
+            logger.debug("Releasing domain '{}' and provider {}", openFeatureDomain, provider.providerId)
             runCatching { api.setProviderAndWait(openFeatureDomain, defaultValueProvider) }.onFailure { errors += it }
             runCatching { provider.close() }.onFailure { errors += it }
             return errors
+        }
+
+        private companion object {
+            val logger: Logger = LoggerFactory.getLogger(OpenFeatureRuntime::class.java)
         }
     }

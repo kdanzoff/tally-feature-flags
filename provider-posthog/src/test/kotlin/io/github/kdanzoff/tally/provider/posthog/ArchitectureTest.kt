@@ -30,13 +30,13 @@ class ArchitectureTest {
                 "io.growthbook..",
                 "growthbook..",
                 "io.github.kdanzoff.tally.provider.growthbook..",
-                "org.slf4j..",
                 "ch.qos..",
+                "org.apache.logging..",
             ).check(imported)
     }
 
     @Test
-    fun `depends only on tally, posthog, openfeature, jdk and kotlin`() {
+    fun `depends only on tally, posthog, openfeature, the slf4j api, jdk and kotlin`() {
         classes()
             .that()
             .resideInAPackage("$root..")
@@ -48,6 +48,7 @@ class ArchitectureTest {
                 "io.github.kdanzoff.tally.openfeature..",
                 "com.posthog..",
                 "dev.openfeature..",
+                "org.slf4j..",
                 "java..",
                 "kotlin..",
                 "org.jetbrains..",

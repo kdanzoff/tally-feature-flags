@@ -11,13 +11,18 @@ dependencies {
     // `api` (documented exception to spec 13.3): OpenFeatureManagedProvider and
     // OpenFeatureRuntime expose OpenFeature types in their public signatures (see docs/design/e4-openfeature.md, O1).
     api(libs.openfeature.sdk)
+    // SLF4J API only (ADR 0007): the application brings the logging implementation.
+    implementation(libs.slf4j.api)
 
     // The contract suite is JUnit-based test code, not production code: fixtures expose JUnit/kotlin-test to consumers.
     testFixturesApi(libs.junit.jupiter)
     testFixturesApi(libs.kotlin.test)
+    // Log capture for tests (ListAppender); test-only, skipped from the POM and module metadata like every test-fixtures variant.
+    testFixturesApi(libs.logback.classic)
 
     testImplementation(libs.archunit.junit5)
     testImplementation(libs.mockk)
+    testImplementation(libs.logback.classic)
 }
 
 // The test-fixtures variants (api, runtime, sources) must never reach Maven Central, the POM or the Gradle module metadata.

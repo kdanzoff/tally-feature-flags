@@ -25,7 +25,9 @@ internal object Rules {
     /** Vendor SDKs and HTTP/JSON client libraries of the providers. */
     val VENDOR = arrayOf("com.posthog..", "io.growthbook..", "growthbook..", "okhttp3..", "okio..", "com.google.gson..")
     val SPRING = arrayOf("org.springframework..")
-    val LOGGING = arrayOf("org.slf4j..", "ch.qos..", "org.apache.logging..", "java.util.logging..", "org.apache.commons.logging..")
+
+    /** Logging IMPLEMENTATIONS and other facades: never used by library main code. Only the SLF4J API (`org.slf4j..`) is allowed. */
+    val LOGGING = arrayOf("ch.qos..", "org.apache.logging..", "java.util.logging..", "org.apache.commons.logging..", "org.slf4j.simple..")
     val OPENFEATURE = arrayOf("dev.openfeature..")
 
     private val GLOBAL_OPENFEATURE_CALLS = setOf("shutdown", "setEvaluationContext", "addHooks", "clearHooks")
@@ -147,4 +149,35 @@ internal object Rules {
     private fun JavaClass.isPublicApi(): Boolean = modifiers.contains(JavaModifier.PUBLIC)
 
     private fun JavaMember.isPublicApi(): Boolean = modifiers.contains(JavaModifier.PUBLIC) || modifiers.contains(JavaModifier.PROTECTED)
+
+    private val MAIN_CONFIGURATION = Regex("""^\s*(api|implementation|runtimeOnly|compileOnly|compileOnlyApi)\s*\(""")
+    private val LOGGING_IMPLEMENTATION =
+        Regex("logback|log4j|slf4j-simple|slf4j\\.simple|slf4j-jdk14|slf4j-reload4j|jul-to-slf4j|commons-logging")
+
+    /** Dependency declarations of the production (non-test) configurations in [buildScript] that name a logging implementation. */
+    fun loggingImplementationLines(buildScript: String): List<String> =
+        buildScript
+            .lines()
+            .filter { MAIN_CONFIGURATION.containsMatchIn(it) && LOGGING_IMPLEMENTATION.containsMatchIn(it) }
+            .map { it.trim() }
+
+    /** `module: declaration` for every logging implementation declared in a published module's production dependencies. */
+    fun publishedLoggingImplementations(rootDir: java.io.File): List<String> =
+        PUBLISHED_MODULES.flatMap { module ->
+            val script = java.io.File(rootDir, "$module/build.gradle.kts").readText()
+            loggingImplementationLines(script).map { "$module: $it" }
+        }
+
+    private val PUBLISHED_MODULES =
+        listOf(
+            "core",
+            "openfeature",
+            "provider-growthbook",
+            "provider-posthog",
+            "spring",
+            "spring-boot-3-autoconfigure",
+            "spring-boot-3-starter",
+            "spring-boot-4-autoconfigure",
+            "spring-boot-4-starter",
+        )
 }

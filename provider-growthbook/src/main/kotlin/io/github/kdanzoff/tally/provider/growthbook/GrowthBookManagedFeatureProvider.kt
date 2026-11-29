@@ -5,6 +5,7 @@ import growthbook.sdk.java.multiusermode.GrowthBookClient
 import growthbook.sdk.java.multiusermode.configurations.Options
 import growthbook.sdk.java.repository.FeatureRefreshStrategy
 import io.github.kdanzoff.tally.openfeature.spi.OpenFeatureManagedProvider
+import org.slf4j.LoggerFactory
 import java.time.Duration
 
 /**
@@ -25,6 +26,7 @@ internal class GrowthBookManagedFeatureProvider(
 
     internal companion object {
         const val PROVIDER_ID: String = "growthbook"
+        private val logger = LoggerFactory.getLogger(GrowthBookManagedFeatureProvider::class.java)
 
         /** Builds the SDK client (not yet fetching) for [configuration]. SDK types are touched only from this class. */
         fun create(configuration: GrowthBookFeatureProviderConfiguration): GrowthBookManagedFeatureProvider {
@@ -38,6 +40,13 @@ internal class GrowthBookManagedFeatureProvider(
                     .swrTtlSeconds(configuration.refreshInterval.seconds.toInt())
                     .isCacheDisabled(true)
                     .build()
+            // Host and timings only: never the client key or the decryption key.
+            logger.debug(
+                "Creating the GrowthBook client (apiHost {}, refresh interval {}, request timeout {})",
+                configuration.apiHost,
+                configuration.refreshInterval,
+                configuration.requestTimeout,
+            )
             return GrowthBookManagedFeatureProvider(GrowthBookClient(options), configuration.requestTimeout)
         }
     }

@@ -35,7 +35,7 @@ class QualityArchitectureTest {
     // ---- core ----
 
     @Test
-    fun `core depends only on kotlin, jdk and itself`() {
+    fun `core depends only on kotlin, jdk, the slf4j api and itself`() {
         Rules
             .mustNotDependOn(
                 "$ROOT.core..",
@@ -50,14 +50,14 @@ class QualityArchitectureTest {
     }
 
     @Test
-    fun `core classes only use the jdk, kotlin and core`() {
+    fun `core classes only use the jdk, kotlin, the slf4j api and core`() {
         com.tngtech.archunit.lang.syntax.ArchRuleDefinition
             .classes()
             .that()
             .resideInAPackage("$ROOT.core..")
             .should()
             .onlyDependOnClassesThat()
-            .resideInAnyPackage("$ROOT.core..", "java..", "javax..", "kotlin..", "org.jetbrains..")
+            .resideInAnyPackage("$ROOT.core..", "java..", "javax..", "kotlin..", "org.jetbrains..", "org.slf4j..")
             .check(Modules.all)
     }
 
@@ -163,11 +163,19 @@ class QualityArchitectureTest {
     }
 
     @Test
-    fun `no standard streams and no logging framework in any main code`() {
+    fun `no standard streams and no logging implementation in any main code`() {
         GeneralCodingRules.NO_CLASSES_SHOULD_ACCESS_STANDARD_STREAMS.check(Modules.all)
-        // The libraries never log (no secrets / contexts can reach a log); users decide what to log.
+        // ADR 0007: libraries log through the SLF4J API only; the application brings the implementation.
         Rules.mustNotDependOn("$ROOT..", *Rules.LOGGING).check(Modules.all)
     }
+
+    @Test
+    fun `no module ships a logging implementation in its published dependencies`() {
+        val offenders = Rules.publishedLoggingImplementations(rootProjectDir())
+        assertTrue(offenders.isEmpty(), "Logging implementations in main/published dependencies: $offenders")
+    }
+
+    private fun rootProjectDir(): java.io.File = java.io.File(System.getProperty("tally.root.dir") ?: error("tally.root.dir is not set"))
 
     // ---- negative fixtures: prove each rule bites ----
 
@@ -198,6 +206,27 @@ class QualityArchitectureTest {
                 .failureReport.details
                 .joinToString("\n")
         assertTrue("shutdown" in shutdownMessages && "setEvaluationContext" in shutdownMessages, shutdownMessages)
+    }
+
+    @Test
+    fun `negative - logging implementations are detected`() {
+        assertViolates(
+            Rules.mustNotDependOn("io.github.kdanzoff.tally.quality.fixtures..", *Rules.LOGGING),
+            "dependency on logback",
+        )
+        val fixtureBuild =
+            """
+            dependencies {
+                implementation(libs.slf4j.api)
+                runtimeOnly("org.slf4j:slf4j-simple:2.0.20")
+                api(libs.logback.classic)
+                testImplementation(libs.logback.classic)
+            }
+            """.trimIndent()
+        assertEquals(
+            listOf("runtimeOnly(\"org.slf4j:slf4j-simple:2.0.20\")", "api(libs.logback.classic)"),
+            Rules.loggingImplementationLines(fixtureBuild),
+        )
     }
 
     @Test

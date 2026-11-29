@@ -31,6 +31,8 @@ dependencies {
     testImplementation(libs.commons.math3)
     testImplementation(libs.jetbrains.annotations)
     testImplementation(libs.slf4j.api)
+    // Only the negative fixture (LoggingImpl) and the log assertions need it; test-only, quality-tests is never published.
+    testImplementation(libs.logback.classic)
 }
 
 // ArchUnit imports every module's main classes from its build directory. The Boot 3 and Boot 4 modules are never on one classpath,
@@ -40,6 +42,7 @@ val classDirs = moduleNames.associateWith { project(":$it").layout.buildDirector
 tasks.test {
     moduleNames.forEach { dependsOn(":$it:classes") }
     doFirst {
+        systemProperty("tally.root.dir", rootProject.projectDir.absolutePath)
         classDirs.forEach { (name, dir) -> systemProperty("tally.classes.$name", dir.get().asFile.absolutePath) }
     }
 }

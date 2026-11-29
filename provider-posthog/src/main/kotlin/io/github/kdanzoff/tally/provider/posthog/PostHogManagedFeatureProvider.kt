@@ -5,6 +5,7 @@ import com.posthog.server.openfeature.PostHogProvider
 import com.posthog.server.openfeature.PostHogProviderOptions
 import dev.openfeature.sdk.FeatureProvider
 import io.github.kdanzoff.tally.openfeature.spi.OpenFeatureManagedProvider
+import org.slf4j.LoggerFactory
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
@@ -23,6 +24,9 @@ import java.util.concurrent.atomic.AtomicBoolean
  * (a non-numeric key yields the caller default); object = flag payload that must be a JSON object or array (a scalar payload is
  * not readable). A transport failure is reported as a missing flag and yields the caller default.
  *
+ * PostHog's own SDK logger is a no-op and not configurable; the failures it hides surface through the
+ * runtime's evaluation logging (ADR 0007).
+ *
  * Instances are created by `PostHogFeatureProviderFactory`.
  */
 public class PostHogManagedFeatureProvider internal constructor(
@@ -35,15 +39,27 @@ public class PostHogManagedFeatureProvider internal constructor(
 
     override val featureProvider: FeatureProvider =
         PostHogProvider(client, PostHogProviderOptions.builder().defaultDistinctId(defaultDistinctId).build())
+            .also { logger.debug("PostHog OpenFeature provider created (remote evaluation)") }
 
     /** Closes the PostHog client (flushes its queue, stops its threads). Idempotent. */
     override fun close() {
         if (closed.compareAndSet(false, true)) {
-            client.close()
+            logger.debug("Closing the PostHog client (flushes its queue, stops its threads)")
+            try {
+                client.close()
+                logger.info("PostHog client closed")
+            } catch (
+                @Suppress("TooGenericExceptionCaught") e: Exception,
+            ) {
+                logger.warn("Closing the PostHog client failed", e)
+                throw e
+            }
         }
     }
 
     public companion object {
+        private val logger = LoggerFactory.getLogger(PostHogManagedFeatureProvider::class.java)
+
         /** Value of [providerId]. */
         public const val PROVIDER_ID: String = "posthog"
     }

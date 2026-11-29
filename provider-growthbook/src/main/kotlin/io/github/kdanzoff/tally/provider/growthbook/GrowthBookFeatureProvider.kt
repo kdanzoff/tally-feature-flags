@@ -15,12 +15,14 @@ import dev.openfeature.sdk.exceptions.GeneralError
 import growthbook.sdk.java.model.FeatureResultSource
 import growthbook.sdk.java.multiusermode.GrowthBookClient
 import growthbook.sdk.java.multiusermode.configurations.UserContext
+import org.slf4j.LoggerFactory
 import java.time.Duration
 import java.time.Instant
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.TimeoutException
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicReference
 import kotlin.math.round
 
 /**
@@ -33,6 +35,10 @@ import kotlin.math.round
  * - The SDK erases value types: numbers always arrive as `Double`. Integer evaluations accept only whole numbers within `Int`.
  * - Unknown feature -> `FLAG_NOT_FOUND`; wrong type -> `TYPE_MISMATCH`; not initialized, failed or closed -> `PROVIDER_NOT_READY`;
  *   any other failure -> `GENERAL`. The caller default is always returned together with an error.
+ *
+ * Logging (SLF4J API, ADR 0007): INFO when features are loaded, ERROR (with the cause) when initialization fails, WARN for the
+ * first evaluation failure of a kind since the last success and DEBUG for repeats and for each evaluation outcome. Never the
+ * client key, the decryption key, attribute values or the targeting key.
  */
 internal class GrowthBookFeatureProvider(
     private val client: GrowthBookClient,
@@ -43,6 +49,9 @@ internal class GrowthBookFeatureProvider(
 
     @Volatile
     private var ready = false
+
+    /** The failure kind already logged at WARN since the last success. */
+    private val lastWarned = AtomicReference<String?>(null)
 
     override fun getMetadata(): Metadata = Metadata { PROVIDER_NAME }
 
@@ -57,6 +66,7 @@ internal class GrowthBookFeatureProvider(
         domain: String?,
     ) {
         if (closed.get()) throw GeneralError("GrowthBook provider is closed")
+        logger.debug("Loading GrowthBook features (timeout {})", initializationTimeout)
         val future = client.initializeAsync()
         val initialized =
             try {
@@ -76,10 +86,12 @@ internal class GrowthBookFeatureProvider(
         // GrowthBookClient.initialize never throws; it reports an unreachable or invalid feature endpoint as `false`.
         if (initialized != true) fail(GeneralError("GrowthBook features could not be loaded (endpoint unreachable or payload invalid)"))
         ready = !closed.get()
+        if (ready) logger.info("GrowthBook features loaded; background refresh started")
         if (!ready) throw GeneralError("GrowthBook provider was closed during initialization")
     }
 
     private fun fail(error: GeneralError): Nothing {
+        logger.error("GrowthBook initialization failed: {}", error.message, error.cause)
         shutdown()
         throw error
     }
@@ -88,7 +100,9 @@ internal class GrowthBookFeatureProvider(
     override fun shutdown() {
         if (closed.compareAndSet(false, true)) {
             ready = false
+            logger.debug("Shutting down the GrowthBook client (stops its refresh thread)")
             client.shutdown()
+            logger.info("GrowthBook client shut down")
         }
     }
 
@@ -129,7 +143,10 @@ internal class GrowthBookFeatureProvider(
         ctx: EvaluationContext?,
         convert: (Any) -> R?,
     ): ProviderEvaluation<R> {
-        if (closed.get() || !ready) return error(default, ErrorCode.PROVIDER_NOT_READY, "provider not ready")
+        if (closed.get() || !ready) {
+            logger.debug("Feature '{}' requested while the GrowthBook provider is not ready", key)
+            return error(default, ErrorCode.PROVIDER_NOT_READY, "provider not ready")
+        }
         return try {
             // The requested Class is not validated by the SDK and the value is erased anyway: ask for Any and convert ourselves.
             val result = client.evalFeature(key, Any::class.java, ctx.asUserContext())
@@ -138,17 +155,29 @@ internal class GrowthBookFeatureProvider(
             when {
                 result.source == FeatureResultSource.UNKNOWN_FEATURE -> error(default, ErrorCode.FLAG_NOT_FOUND, "unknown feature")
                 converted == null -> error(default, ErrorCode.TYPE_MISMATCH, "value is ${raw?.javaClass?.simpleName ?: "null"}")
-                else ->
+                else -> {
+                    lastWarned.set(null)
+                    logger.debug("GrowthBook evaluated feature '{}': source {}", key, result.source)
                     ProviderEvaluation
                         .builder<R>()
                         .value(converted)
                         .reason(reason(result.source))
                         .build()
+                }
             }
         } catch (
             @Suppress("TooGenericExceptionCaught") e: RuntimeException,
         ) {
             // Provider contract: never throw from an evaluation; the caller default is authoritative. No message detail (may hold data).
+            if (lastWarned.getAndSet(e.javaClass.name) != e.javaClass.name) {
+                logger.warn(
+                    "GrowthBook evaluation of feature '{}' failed; returning the caller default. Repeats are logged at DEBUG.",
+                    key,
+                    e,
+                )
+            } else {
+                logger.debug("GrowthBook evaluation of feature '{}' failed; returning the caller default", key, e)
+            }
             error(default, ErrorCode.GENERAL, e.javaClass.simpleName)
         }
     }
@@ -201,6 +230,8 @@ internal class GrowthBookFeatureProvider(
         }
 
     internal companion object {
+        private val logger = LoggerFactory.getLogger(GrowthBookFeatureProvider::class.java)
+
         const val PROVIDER_NAME: String = "growthbook"
 
         /** GrowthBook's conventional identifier attribute, receives the OpenFeature targeting key. */

@@ -10,6 +10,8 @@ dependencies {
     implementation(project(":openfeature"))
     implementation(project(":provider-posthog"))
     implementation(libs.spring.context)
+    // These samples have no logging framework of their own: slf4j-simple prints the library logs (SLF4J API) to stderr.
+    runtimeOnly(libs.slf4j.simple)
 }
 
 application {

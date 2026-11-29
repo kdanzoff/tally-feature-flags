@@ -34,7 +34,7 @@ class ArchitectureTest {
     }
 
     @Test
-    fun `depends only on core, openfeature, the growthbook sdk, gson, jdk and kotlin`() {
+    fun `depends only on core, openfeature, the growthbook sdk, gson, the slf4j api, jdk and kotlin`() {
         classes()
             .that()
             .resideInAPackage("$root..")
@@ -45,6 +45,7 @@ class ArchitectureTest {
                 "io.github.kdanzoff.tally.core..",
                 "io.github.kdanzoff.tally.openfeature..",
                 "dev.openfeature..",
+                "org.slf4j..",
                 "growthbook.sdk.java..",
                 "com.google.gson..",
                 "java..",

@@ -19,13 +19,13 @@ class ArchitectureTest {
     }
 
     @Test
-    fun `core depends only on jdk, kotlin and itself`() {
+    fun `core depends only on jdk, kotlin, the slf4j api and itself`() {
         classes()
             .that()
             .resideInAPackage("$root..")
             .should()
             .onlyDependOnClassesThat()
-            .resideInAnyPackage("$root..", "java..", "kotlin..", "org.jetbrains..")
+            .resideInAnyPackage("$root..", "java..", "kotlin..", "org.jetbrains..", "org.slf4j..")
             .check(imported)
     }
 
@@ -51,7 +51,7 @@ class ArchitectureTest {
     }
 
     @Test
-    fun `no framework or vendor dependencies`() {
+    fun `no framework, vendor or logging implementation dependencies`() {
         classes()
             .that()
             .resideInAPackage("$root..")
@@ -62,7 +62,9 @@ class ArchitectureTest {
                 "dev.openfeature..",
                 "io.growthbook..",
                 "com.posthog..",
-                "org.slf4j..",
+                "ch.qos..",
+                "org.apache.logging..",
+                "org.apache.commons.logging..",
             ).check(imported)
     }
 }
