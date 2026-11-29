@@ -40,6 +40,7 @@ include(
     ":samples:kotlin-standalone-growthbook",
     ":samples:spring-framework",
     ":samples:spring-boot-3",
+    ":samples:spring-boot-3-growthbook",
     ":samples:spring-boot-4",
     ":quality-tests",
 )
