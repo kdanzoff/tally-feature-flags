@@ -75,4 +75,6 @@ tally:
 
 `tally.initialization.timeout` is nullable in both modules: unset means the core default (10 s). `tally.context.attributes` is a `Map<String, Any>` in both: strings, booleans, numbers, lists (`roles: [admin, dev]` or YAML sequences) and nested maps are accepted. An unsupported value type fails start-up with a message naming the attribute path (for example `outer.since`), never the value.
 
+Logging: Tally uses the SLF4J API; control it with `logging.level.io.github.kdanzoff.tally=INFO|DEBUG` (see the troubleshooting section in [usage](usage.md)). No `tally.*` property is needed.
+
 Failure messages: a missing or unknown `tally.provider`, a missing provider module on the classpath, a missing `tally.name`, or a blank key each fail context start-up with a message naming the property to fix.

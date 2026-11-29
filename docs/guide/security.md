@@ -12,9 +12,9 @@
 - `PostHogFeatureProviderConfiguration`, `GrowthBookFeatureProviderConfiguration` and the Boot `TallyProperties` redact keys in `toString`; failure messages never contain keys, context values or provider-supplied text. `PostHogFeatureProviderConfiguration` rejects hosts containing credentials.
 - Do not log a `FeatureProviderConfiguration` field by field, or your own copy of the key.
 
-## No logging of contexts
+## Logging
 
-Tally's own code contains no logging calls. `FeatureContext.toString()` prints only whether a targeting key is present and the attribute count; `InvalidFeatureContextException` names an attribute path, never its value. Vendor SDKs have their own logging (PostHog its own logger, OpenFeature SLF4J, GrowthBook SLF4J): configure their levels, and do not log contexts in your own hooks.
+Tally logs through the SLF4J API (ADR 0007, see the troubleshooting section in [usage](usage.md)). It **never logs** project API keys, client keys, decryption keys, authorization values, `FeatureContext` attributes, targeting keys or flag values; flag keys, error codes, runtime names, hosts and the provider's own error text may appear. Tests assert this. `FeatureContext.toString()` prints only whether a targeting key is present and the attribute count; `InvalidFeatureContextException` names an attribute path, never its value. Vendor SDKs have their own logging (PostHog: a no-op logger, GrowthBook and OpenFeature: SLF4J): configure their levels, and do not log contexts in your own hooks.
 
 ## Failure behaviour
 

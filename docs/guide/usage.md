@@ -86,3 +86,27 @@ Each runtime has its own provider, domain and (for the providers) vendor client;
 ## Mapping notes
 
 Context attribute types map to OpenFeature as: `Int`, `Long` within `Int` range -> integer; `Long` outside it -> double (precision above 2^53 is lost); `Float` -> double; `Instant`, `List`, `Map` -> OpenFeature instant, list, structure.
+
+## Troubleshooting: what you will see in the logs
+
+Tally logs through the **SLF4J API** only (ADR 0007); your application provides the implementation (Spring Boot already has Logback; plain Kotlin/Spring Framework apps add one, for example `runtimeOnly("org.slf4j:slf4j-simple:2.0.20")`). Without an implementation SLF4J prints a one-time "no providers" notice and nothing else.
+
+Logger names are the class names under `io.github.kdanzoff.tally`, so one prefix controls everything. Spring Boot: `logging.level.io.github.kdanzoff.tally=DEBUG` (or just `...tally.openfeature=DEBUG`, `...tally.provider.posthog=DEBUG`).
+
+| Logger | INFO / WARN / ERROR | DEBUG |
+|---|---|---|
+| `io.github.kdanzoff.tally.openfeature.OpenFeatureRuntime` | INFO `Tally runtime 'main' ready (provider posthog, openFeatureDomain main#...)`, INFO closed; ERROR with the cause when initialization fails or times out (also with `failFast = false`, then "continuing: every evaluation returns the caller default"); WARN when closing raised errors | binding and releasing steps |
+| `io.github.kdanzoff.tally.openfeature.OpenFeatureAdapter` | WARN **once** per error code: `Feature 'x' could not be evaluated (FLAG_NOT_FOUND: <provider message>); returning the caller default. Repeats of this error are logged at DEBUG.` (the next success re-arms it) | repeats of that failure; every evaluation as `Feature 'x' evaluated by runtime 'main': RESOLVED/DEFAULTED`; evaluations while the runtime is not `READY` |
+| `io.github.kdanzoff.tally.provider.posthog.*` | INFO `PostHog client created (host ...)`, INFO closed; WARN/ERROR when closing or creating the client fails | client creation and shutdown steps |
+| `io.github.kdanzoff.tally.provider.growthbook.*` | INFO `GrowthBook features loaded`; ERROR with the cause when the first fetch fails; WARN on the first evaluation exception | client creation, each evaluation outcome |
+| `io.github.kdanzoff.tally.core.FeatureToggleConfiguration` | | configuration built / rejected rule |
+
+Never logged: API/client/decryption keys, targeting keys, attribute values, `FeatureContext.toString()`, flag values.
+
+Example: PostHog answers 401 because the project key is wrong (the SDK reports it as a missing flag, so the runtime stays `READY` and the caller default is returned). PostHog's SDK hides the HTTP status and its provider only says "not found", so Tally cannot print `401` itself; you now see, once:
+
+```
+WARN  i.g.k.t.openfeature.OpenFeatureAdapter - Feature 'new-checkout' could not be evaluated (FLAG_NOT_FOUND: Flag 'new-checkout' not found.); returning the caller default. The flag may not exist, or the provider's backend rejected or did not answer the request (invalid API key, wrong host, network); the provider does not say which. Repeats of this error are logged at DEBUG.
+```
+
+Fix the key (and check `tally.posthog.host`, e.g. the EU cloud needs `https://eu.i.posthog.com`), then raise the level to DEBUG if you want every evaluation traced.

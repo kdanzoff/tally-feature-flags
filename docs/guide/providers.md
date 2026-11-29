@@ -22,6 +22,7 @@ Limitations (the PostHog Java SDK 0.1.x, not papered over):
 - **Numbers** are readable only from a multivariate flag's **variant key** (variant `"42"`, `"2.5"`). A numeric payload is not readable; a non-numeric key yields the default.
 - **Objects** are the flag payload and must be a JSON object or array; a scalar payload is not readable (default returned).
 - Boolean = flag enabled; string = variant key.
+- **PostHog's own logging cannot be hooked.** Verified with `javap` on `posthog-server` 2.28.0 / `posthog` 7.1.1: `com.posthog.server.PostHogConfig` has no logger or error-callback setter (only `debug`, and the internal logger it creates is a no-op, so even `debug = true` prints nothing); the HTTP error (for example `api_error_401`) is swallowed inside the SDK. The only thing PostHog logs itself is `posthog-server-openfeature` 0.1.3, through `java.util.logging` (logger `com.posthog.server.openfeature.PostHogProvider`, level WARNING, only when preloading flag definitions fails). Tally therefore surfaces failures from the OpenFeature result: the runtime logs the WARN described in [usage](usage.md#troubleshooting-what-you-will-see-in-the-logs). Whether a Spring Boot app routes that `java.util.logging` output to its log: Boot's Logback logging system installs the `jul-to-slf4j` bridge (`LogbackLoggingSystem` / `SLF4JBridgeHandler`) - verify in your setup; plain apps need `jul-to-slf4j` themselves.
 - **Transport failure is reported as `FLAG_NOT_FOUND`**: an unreachable host does not fail initialization (the runtime is `READY`) and every evaluation returns the caller default. Nothing distinguishes "flag missing" from "PostHog down" at the Tally API.
 - **No request timeout** can be configured (the SDK's OkHttp defaults apply), hence no `requestTimeout` setting.
 - Each evaluation may cause an HTTP request to PostHog when not cached.
@@ -76,6 +77,7 @@ Limitations:
 - The SDK erases value types and delivers numbers as `Double`: integer reads accept only whole numbers within the `Int` range; `getLong` goes through the double path (exact up to 2^53).
 - **Initialization is not lazy**: an unreachable or invalid feature endpoint fails initialization (so with `failFast = true` start-up fails).
 - `requestTimeout` bounds only the initial fetch; there is no per-request socket timeout and background refreshes are not bounded by it.
+- Logging: INFO when features are loaded, ERROR with the cause when initialization fails (endpoint unreachable, timeout), WARN for the first evaluation exception, DEBUG for every evaluation outcome; never the client key, decryption key or attributes.
 - Not verified: SSE refresh, remote evaluation, sticky bucketing, encrypted payloads against a real account, tracking callbacks.
 
 ## Writing another provider

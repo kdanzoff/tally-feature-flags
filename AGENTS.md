@@ -30,7 +30,7 @@ Key types: `FeatureToggle` (primary port), `FeatureToggleRuntime` (lifecycle own
 `FeatureContext`, `FeatureValue` (all `core`); `OpenFeatureToggleRuntimeFactory`, `OpenFeatureRuntime`, internal `OpenFeatureAdapter`
 (`openfeature`); `FeatureProviderFactory`, `FeatureProviderConfiguration`, `ManagedFeatureProvider` (`core.spi`).
 
-- `core`: Kotlin stdlib only. No OpenFeature, vendor SDK, Spring, HTTP client or logging implementation.
+- `core`: Kotlin stdlib + SLF4J API only. No OpenFeature, vendor SDK, Spring, HTTP client or logging implementation.
 - `openfeature`: core + OpenFeature Java SDK. Anti-corruption layer. Never merged into core.
 - `provider-growthbook` / `provider-posthog`: core + openfeature + vendor SDK. They must not depend on each other.
 - `spring*`: outermost layer. No Spring annotations in `core`, `openfeature` or provider modules.
@@ -38,7 +38,7 @@ Key types: `FeatureToggle` (primary port), `FeatureToggleRuntime` (lifecycle own
 - One OpenFeature **domain per runtime instance**; never replace the default provider.
 - Never `growthBook.setAttributes(...)` then `feature(...)` on a shared instance (see spec §8.1).
 - The caller-supplied default value is authoritative on failed evaluation.
-- Never log secrets or full user contexts.
+- Never log secrets or full user contexts. Logging is via the SLF4J API only (never a logging implementation in any main/published classpath); see `docs/adr/0007-logging.md`.
 
 ## Workflow
 

@@ -43,6 +43,6 @@ empty; a test proves invocation values override client and global values. No `Th
 
 - `dev.openfeature:sdk` is an `api` dependency of `tallyff-openfeature` because `OpenFeatureManagedProvider`,
   `OpenFeatureRuntime` exposes OpenFeature types (documented exception to spec 13.3).
-- Consumers pull `slf4j-api` transitively through the SDK; Tally itself never logs.
+- Consumers pull `slf4j-api` transitively through the SDK; Tally logs through the SLF4J API only ([ADR 0007](0007-logging.md)).
 - Initialization runs `setProviderAndWait` on a short-lived daemon thread bounded by `initialization.timeout`; on timeout the
   thread is interrupted and the provider released. A provider whose `initialize` ignores interruption may keep its thread busy.

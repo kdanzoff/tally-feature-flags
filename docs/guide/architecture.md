@@ -15,8 +15,8 @@ provider-growthbook ------------------------------------+   (providers never dep
 
 | Module (artifact `tallyff-<name>`) | Depends on | Rule |
 |---|---|---|
-| `core` | Kotlin stdlib only | No OpenFeature, vendor SDK, Spring, HTTP client or logging implementation |
-| `openfeature` | `core`, OpenFeature Java SDK (`api`) | Anti-corruption layer; the SDK is `api` because `OpenFeatureManagedProvider` and `OpenFeatureRuntime` expose OpenFeature types |
+| `core` | Kotlin stdlib + SLF4J API | No OpenFeature, vendor SDK, Spring, HTTP client or logging implementation |
+| `openfeature` | `core`, OpenFeature Java SDK (`api`), SLF4J API | Anti-corruption layer; the SDK is `api` because `OpenFeatureManagedProvider` and `OpenFeatureRuntime` expose OpenFeature types |
 | `provider-posthog` | `openfeature`; PostHog client as `implementation` | No PostHog/OkHttp/Gson type in public signatures |
 | `provider-growthbook` | `openfeature`; GrowthBook SDK `compileOnly` | SDK is not in the published POM |
 | `spring` | `core`, `openfeature`; Spring `compileOnly` | Compiled against Spring 6.2; also exercised with Spring 7 |

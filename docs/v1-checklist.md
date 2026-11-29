@@ -18,6 +18,9 @@ Legend: ✅ met and evidenced · ⚠️ met with a documented limit · ❌ not m
 | 12 | Documentation complete | ⚠️ | README + `docs/guide/*` + ADRs; snippets not compiled; no `SECURITY.md`. |
 | 13 | Artifacts available on Maven Central | ❌ | Not released: needs Central namespace verification, Portal token, GPG key, `release` environment, public repo, re-enabled workflows, tags re-created on release commits (`docs/RELEASING.md`). |
 
+## Logging (ADR 0007)
+- Libraries log through the SLF4J API only (`core`, `openfeature`, both providers); no logging implementation in any published dependency (ArchUnit + build-script scan with negative fixtures); secrets, targeting keys and attribute values never logged (log-capture tests). PostHog's own SDK logger cannot be hooked (documented in the providers guide).
+
 ## Other gates before 1.0.0
 - Public API freeze: explicit-API strict is on; no binary-compatibility-validator (apiDump) yet.
 - Dependency vulnerabilities (OSV, 0.8.0): all direct and key transitive dependencies clean except Guava 33.3.1-jre (GHSA-xxph-c9ww-hj94, test classpath only, never in a published POM) → bumped to 33.8.0-jre. Repeat before release.
