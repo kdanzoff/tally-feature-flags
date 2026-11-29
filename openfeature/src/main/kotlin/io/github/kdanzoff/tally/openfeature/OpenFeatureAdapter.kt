@@ -127,8 +127,9 @@ internal class OpenFeatureAdapter(
         if (value != null) {
             if (lastWarned.get() != null) lastWarned.set(null)
             if (logger.isDebugEnabled) {
-                // Outcome only: never the flag value, the context or the targeting key.
-                val outcome = if (details.reason == Reason.DEFAULT.name) "DEFAULTED" else "RESOLVED"
+                // Outcome only, never the flag value, the context or the targeting key.
+                // RESOLVED_BY_FLAG_DEFAULT: the provider answered with the flag's own default (no rule matched), not the caller default.
+                val outcome = if (details.reason == Reason.DEFAULT.name) "RESOLVED_BY_FLAG_DEFAULT" else "RESOLVED"
                 logger.debug("Feature '{}' evaluated by runtime '{}': {}", key.value, runtimeName, outcome)
             }
         } else {
