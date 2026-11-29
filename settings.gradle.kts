@@ -37,6 +37,7 @@ include(
     ":spring-boot-4-autoconfigure",
     ":spring-boot-4-starter",
     ":samples:kotlin-standalone",
+    ":samples:kotlin-standalone-growthbook",
     ":samples:spring-framework",
     ":samples:spring-boot-3",
     ":samples:spring-boot-4",
