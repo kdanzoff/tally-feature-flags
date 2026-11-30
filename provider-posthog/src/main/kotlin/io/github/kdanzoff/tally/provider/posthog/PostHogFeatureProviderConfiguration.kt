@@ -12,7 +12,7 @@ import java.net.URI
  *
  * @property projectApiKey PostHog project API key (token, `phc_...`). Must not be blank. Never logged.
  * @property host PostHog ingestion host, an absolute `http`/`https` URL without credentials. Defaults to the PostHog US cloud
- *   ([DEFAULT_HOST]); use `https://eu.i.posthog.com` for the EU cloud or your self-hosted URL.
+ *   ([DEFAULT_HOST]); for a cloud project prefer the secondary constructor taking a [PostHogRegion], for self-hosting pass your URL.
  * @property defaultDistinctId distinct id used when an evaluation context has no targeting key. When `null` (default) such
  *   evaluations return the caller default (OpenFeature `TARGETING_KEY_MISSING`). Must not be blank when set.
  * @property sendFeatureFlagEvents whether PostHog captures a `$feature_flag_called` event per evaluation (PostHog default: true).
@@ -40,6 +40,14 @@ public data class PostHogFeatureProviderConfiguration(
         }
     }
 
+    /** Targets a PostHog cloud [region] instead of a raw host. */
+    public constructor(
+        projectApiKey: String,
+        region: PostHogRegion,
+        defaultDistinctId: String? = null,
+        sendFeatureFlagEvents: Boolean = true,
+    ) : this(projectApiKey, region.host, defaultDistinctId, sendFeatureFlagEvents)
+
     /** Redacts the project API key and the host path; never prints credentials. */
     override fun toString(): String =
         "PostHogFeatureProviderConfiguration(projectApiKey=<redacted>, host=$host, defaultDistinctId=" +
@@ -47,7 +55,7 @@ public data class PostHogFeatureProviderConfiguration(
 
     public companion object {
         /** PostHog US cloud ingestion host (the PostHog SDK default). */
-        public const val DEFAULT_HOST: String = "https://us.i.posthog.com"
+        public val DEFAULT_HOST: String = PostHogRegion.US.host
 
         private fun validateHost(host: String) {
             // URISyntaxException echoes the input, which could contain credentials: neither message nor cause is propagated.

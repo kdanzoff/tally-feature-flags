@@ -5,6 +5,7 @@ import io.github.kdanzoff.tally.core.spi.FeatureProviderConfiguration
 import io.github.kdanzoff.tally.openfeature.OpenFeatureToggleRuntimeFactory
 import io.github.kdanzoff.tally.provider.posthog.PostHogFeatureProviderConfiguration
 import io.github.kdanzoff.tally.provider.posthog.PostHogFeatureProviderFactory
+import io.github.kdanzoff.tally.provider.posthog.PostHogRegion
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
@@ -30,9 +31,23 @@ public class TallyPostHogConfiguration {
         val key = posthog.projectApiKey ?: throw FeatureToggleInitializationException("tally.posthog.project-api-key must be set")
         return PostHogFeatureProviderConfiguration(
             projectApiKey = key,
-            host = posthog.host ?: PostHogFeatureProviderConfiguration.DEFAULT_HOST,
+            host = resolveHost(posthog.region, posthog.host),
             defaultDistinctId = posthog.defaultDistinctId,
             sendFeatureFlagEvents = posthog.sendFeatureFlagEvents,
         )
+    }
+
+    private fun resolveHost(
+        region: String?,
+        host: String?,
+    ): String {
+        if (region != null && host != null) {
+            throw FeatureToggleInitializationException("tally.posthog.region and tally.posthog.host are mutually exclusive")
+        }
+        if (region == null) return host ?: PostHogFeatureProviderConfiguration.DEFAULT_HOST
+        return PostHogRegion.entries.firstOrNull { it.name.equals(region.trim(), ignoreCase = true) }?.host
+            ?: throw FeatureToggleInitializationException(
+                "tally.posthog.region must be one of ${PostHogRegion.entries.joinToString { it.name.lowercase() }}",
+            )
     }
 }

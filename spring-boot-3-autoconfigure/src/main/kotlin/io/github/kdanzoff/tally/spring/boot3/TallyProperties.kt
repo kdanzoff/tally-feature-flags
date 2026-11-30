@@ -82,7 +82,10 @@ public class TallyProperties {
         /** PostHog project API key (secret). */
         public var projectApiKey: String? = null
 
-        /** PostHog ingestion host. Default: the PostHog US cloud. */
+        /** PostHog cloud region, `us` (default) or `eu`. Mutually exclusive with [host]. */
+        public var region: String? = null
+
+        /** PostHog ingestion host, for self-hosting. Default: the PostHog US cloud. Mutually exclusive with [region]. */
         public var host: String? = null
 
         /** Distinct id used when an evaluation context has no targeting key. */
@@ -92,7 +95,7 @@ public class TallyProperties {
         public var sendFeatureFlagEvents: Boolean = true
 
         override fun toString(): String =
-            "PostHog(projectApiKey=${redact(projectApiKey)}, host=$host, defaultDistinctId=${redact(defaultDistinctId)}, " +
+            "PostHog(projectApiKey=${redact(projectApiKey)}, region=$region, host=$host, defaultDistinctId=${redact(defaultDistinctId)}, " +
                 "sendFeatureFlagEvents=$sendFeatureFlagEvents)"
     }
 

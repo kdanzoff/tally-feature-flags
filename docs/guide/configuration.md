@@ -18,7 +18,7 @@ Invalid values throw `FeatureToggleInitializationException`.
 | Field | Default | Notes |
 |---|---|---|
 | `projectApiKey` | required | non-blank; redacted in `toString` |
-| `host` | `https://us.i.posthog.com` | absolute http/https URL without credentials; EU cloud: `https://eu.i.posthog.com` |
+| `host` | `https://us.i.posthog.com` | absolute http/https URL without credentials, for self-hosting. For a cloud project use the constructor `PostHogFeatureProviderConfiguration(key, PostHogRegion.EU)` (`US`/`EU`); a key only works on its own region |
 | `defaultDistinctId` | `null` | used when the context has no targeting key; `null` means such evaluations return the caller default |
 | `sendFeatureFlagEvents` | `true` | PostHog captures a `$feature_flag_called` event per evaluation |
 
@@ -45,7 +45,8 @@ Identical in the Boot 3 and Boot 4 modules (same names, types, defaults and fail
 | `tally.initialization.timeout` | 10 s | Duration (`10s`, `PT10S`) |
 | `tally.context.attributes.<name>` | empty | Default attributes merged under every invocation context |
 | `tally.posthog.project-api-key` | none | Required for `posthog`. Secret |
-| `tally.posthog.host` | `https://us.i.posthog.com` | |
+| `tally.posthog.region` | `us` | `us` or `eu` (PostHog cloud). A project key only works on its own region. Exclusive with `host` |
+| `tally.posthog.host` | `https://us.i.posthog.com` | Self-hosted URL. Exclusive with `region` |
 | `tally.posthog.default-distinct-id` | none | Distinct id when the context has no targeting key |
 | `tally.posthog.send-feature-flag-events` | `true` | |
 | `tally.growthbook.client-key` | none | Required for `growthbook`. Secret |

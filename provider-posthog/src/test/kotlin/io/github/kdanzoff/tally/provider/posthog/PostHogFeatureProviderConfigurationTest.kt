@@ -18,6 +18,12 @@ class PostHogFeatureProviderConfigurationTest {
     }
 
     @Test
+    fun `a region selects its cloud host`() {
+        assertEquals("https://eu.i.posthog.com", PostHogFeatureProviderConfiguration("phc_x", PostHogRegion.EU).host)
+        assertEquals(PostHogFeatureProviderConfiguration.DEFAULT_HOST, PostHogFeatureProviderConfiguration("phc_x", PostHogRegion.US).host)
+    }
+
+    @Test
     fun `toString redacts the key and the distinct id`() {
         val s = PostHogFeatureProviderConfiguration("phc_SECRET_KEY", "https://eu.i.posthog.com", "anon-id").toString()
         assertFalse("phc_SECRET_KEY" in s, s)

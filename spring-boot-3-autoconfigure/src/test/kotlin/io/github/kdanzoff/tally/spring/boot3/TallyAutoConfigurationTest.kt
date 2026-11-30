@@ -184,6 +184,22 @@ class TallyAutoConfigurationTest {
     }
 
     @Test
+    fun `posthog region selects the cloud host and is exclusive with host`() {
+        val base = arrayOf("tally.name=r", "tally.provider=posthog", "tally.posthog.project-api-key=$secret")
+        runner.withPropertyValues(*base, "tally.posthog.region=EU").run { ctx ->
+            assertEquals("https://eu.i.posthog.com", ctx.getBean(PostHogFeatureProviderConfiguration::class.java).host)
+        }
+        runner.withPropertyValues(*base, "tally.posthog.region=eu", "tally.posthog.host=http://localhost:1").run { ctx ->
+            assertNotNull(ctx.startupFailure)
+            assertTrue("mutually exclusive" in generateSequence(ctx.startupFailure) { it.cause }.joinToString { it.message.orEmpty() })
+        }
+        runner.withPropertyValues(*base, "tally.posthog.region=mars").run { ctx ->
+            assertNotNull(ctx.startupFailure)
+            assertTrue("us, eu" in generateSequence(ctx.startupFailure) { it.cause }.joinToString { it.message.orEmpty() })
+        }
+    }
+
+    @Test
     fun `posthog defaults come from the provider configuration`() {
         runner.withPropertyValues("tally.name=d", "tally.provider=PostHog", "tally.posthog.project-api-key=$secret").run { ctx ->
             val cfg = ctx.getBean(PostHogFeatureProviderConfiguration::class.java)

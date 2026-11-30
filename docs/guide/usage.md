@@ -109,4 +109,4 @@ Example: PostHog answers 401 because the project key is wrong (the SDK reports i
 WARN  i.g.k.t.openfeature.OpenFeatureAdapter - Feature 'new-checkout' could not be evaluated (FLAG_NOT_FOUND: Flag 'new-checkout' not found.); returning the caller default. The flag may not exist, or the provider's backend rejected or did not answer the request (invalid API key, wrong host, network); the provider does not say which. Repeats of this error are logged at DEBUG.
 ```
 
-Fix the key (and check `tally.posthog.host`, e.g. the EU cloud needs `https://eu.i.posthog.com`), then raise the level to DEBUG if you want every evaluation traced.
+Fix the key (and check the region: an EU project needs `tally.posthog.region=eu`, or `PostHogRegion.EU` in code), then raise the level to DEBUG if you want every evaluation traced.
