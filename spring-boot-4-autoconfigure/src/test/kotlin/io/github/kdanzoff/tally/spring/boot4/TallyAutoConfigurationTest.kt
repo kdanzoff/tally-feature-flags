@@ -72,7 +72,7 @@ class TallyAutoConfigurationTest {
             "tally.name=boot4-posthog",
             "tally.provider=posthog",
             "tally.posthog.project-api-key=$secret",
-            "tally.posthog.host=http://127.0.0.1:1",
+            "tally.posthog.self-hosted.url=http://127.0.0.1:1",
         )
 
     @Test
@@ -216,13 +216,13 @@ class TallyAutoConfigurationTest {
     @Test
     fun `posthog region selects the cloud host and is exclusive with host`() {
         val base = arrayOf("tally.name=boot4-r", "tally.provider=posthog", "tally.posthog.project-api-key=$secret")
-        runner().withPropertyValues(*base, "tally.posthog.region=EU").run { ctx ->
+        runner().withPropertyValues(*base, "tally.posthog.cloud.region=EU").run { ctx ->
             assertEquals("https://eu.i.posthog.com", ctx.getBean(PostHogFeatureProviderConfiguration::class.java).host)
         }
-        runner().withPropertyValues(*base, "tally.posthog.region=eu", "tally.posthog.host=http://localhost:1").run { ctx ->
+        runner().withPropertyValues(*base, "tally.posthog.cloud.region=eu", "tally.posthog.self-hosted.url=http://localhost:1").run { ctx ->
             assertTrue(causes(ctx).any { "mutually exclusive" in it.message.orEmpty() })
         }
-        runner().withPropertyValues(*base, "tally.posthog.region=mars").run { ctx ->
+        runner().withPropertyValues(*base, "tally.posthog.cloud.region=mars").run { ctx ->
             assertTrue(causes(ctx).any { "us, eu" in it.message.orEmpty() })
         }
     }
@@ -239,7 +239,7 @@ class TallyAutoConfigurationTest {
     @Test
     fun `bad posthog host fails without echoing credentials`() {
         val host = "http://user:$secret@"
-        posthogRunner().withPropertyValues("tally.posthog.host=$host").run { ctx ->
+        posthogRunner().withPropertyValues("tally.posthog.self-hosted.url=$host").run { ctx ->
             val all = causes(ctx).joinToString { it.message.orEmpty() }
             assertTrue(causes(ctx).any { it is FeatureToggleInitializationException })
             assertFalse(all.contains(secret), all)

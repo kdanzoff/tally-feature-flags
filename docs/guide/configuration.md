@@ -45,8 +45,8 @@ Identical in the Boot 3 and Boot 4 modules (same names, types, defaults and fail
 | `tally.initialization.timeout` | 10 s | Duration (`10s`, `PT10S`) |
 | `tally.context.attributes.<name>` | empty | Default attributes merged under every invocation context |
 | `tally.posthog.project-api-key` | none | Required for `posthog`. Secret |
-| `tally.posthog.region` | `us` | `us` or `eu`: **PostHog Cloud** region of your project. A project key only works on its own region. Exclusive with `host` |
-| `tally.posthog.host` | none | URL of your **self-hosted** PostHog server (not for the cloud regions). Exclusive with `region` |
+| `tally.posthog.cloud.region` | `us` | `us` or `eu`: **PostHog Cloud** region of your project. A project key only works on its own region. Exclusive with `self-hosted.url` |
+| `tally.posthog.self-hosted.url` | none | URL of your **self-hosted** PostHog server (absolute http/https, no credentials). Exclusive with `cloud.region`. Neither set: PostHog US cloud |
 | `tally.posthog.default-distinct-id` | none | Distinct id when the context has no targeting key |
 | `tally.posthog.send-feature-flag-events` | `true` | |
 | `tally.growthbook.client-key` | none | Required for `growthbook`. Secret |

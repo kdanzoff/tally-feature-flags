@@ -6,4 +6,5 @@ tally:
     timeout: 5s
   posthog:
     project-api-key: ${POSTHOG_PROJECT_API_KEY:phc_sample_not_a_real_key}
-    host: ${POSTHOG_HOST:http://127.0.0.1:9}
+    self-hosted:
+      url: ${POSTHOG_HOST:http://127.0.0.1:9}

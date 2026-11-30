@@ -86,11 +86,17 @@
       "sourceType": "io.github.kdanzoff.tally.spring.boot4.TallyProperties"
     },
     {
-      "name": "tally.posthog.host",
+      "name": "tally.posthog.cloud.region",
       "type": "java.lang.String",
-      "description": "PostHog ingestion host (http or https URL without credentials).",
+      "description": "PostHog Cloud region of your project: us or eu. A project key only works on its own region. Mutually exclusive with tally.posthog.self-hosted.url.",
       "sourceType": "io.github.kdanzoff.tally.spring.boot4.TallyProperties",
-      "defaultValue": "https://us.i.posthog.com"
+      "defaultValue": "us"
+    },
+    {
+      "name": "tally.posthog.self-hosted.url",
+      "type": "java.lang.String",
+      "description": "URL of your self-hosted PostHog server (absolute http or https URL without credentials). Mutually exclusive with tally.posthog.cloud.region.",
+      "sourceType": "io.github.kdanzoff.tally.spring.boot4.TallyProperties"
     },
     {
       "name": "tally.posthog.default-distinct-id",

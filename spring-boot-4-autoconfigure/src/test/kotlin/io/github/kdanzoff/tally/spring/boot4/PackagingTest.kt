@@ -40,7 +40,8 @@ class PackagingTest {
             "growthbook.refresh-interval",
             "growthbook.request-timeout",
             "posthog.project-api-key",
-            "posthog.host",
+            "posthog.self-hosted.url",
+            "posthog.cloud.region",
             "posthog.default-distinct-id",
             "posthog.send-feature-flag-events",
         ).forEach { assertTrue(json.contains("\"tally.$it\""), "metadata misses tally.$it") }

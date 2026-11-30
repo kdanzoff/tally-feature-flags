@@ -18,10 +18,10 @@ Behaviour:
 - Tally closes the PostHog client itself on `close()`: the upstream provider's shutdown does not, and would leak threads.
 
 Which server? Pick **one** of the two:
-- **PostHog Cloud**: choose the region of your project (a key only works on its own region). Code: `PostHogFeatureProviderConfiguration(key, PostHogRegion.EU)`; Boot: `tally.posthog.region: eu`. `us` is the default.
-- **Self-hosted PostHog** (your own server): give its URL as `host`. Code: `PostHogFeatureProviderConfiguration(projectApiKey = key, host = "https://posthog.mycompany.com")`; Boot: `tally.posthog.host: https://posthog.mycompany.com`.
+- **PostHog Cloud**: choose the region of your project (a key only works on its own region). Code: `PostHogFeatureProviderConfiguration(key, PostHogRegion.EU)`; Boot: `tally.posthog.cloud.region: eu`. `us` is the default.
+- **Self-hosted PostHog** (your own server): give its URL as `host`. Code: `PostHogFeatureProviderConfiguration(projectApiKey = key, host = "https://posthog.mycompany.com")`; Boot: `tally.posthog.self-hosted.url: https://posthog.mycompany.com`.
 
-`host` is therefore not for choosing between the cloud regions; use `region` for that. Setting both is rejected at start-up.
+In Boot the two are separate property groups, `cloud.*` and `self-hosted.*`; setting both is rejected at start-up. In code, `host` is the self-hosted URL; choose a cloud region with `PostHogRegion`.
 
 Limitations (the PostHog Java SDK 0.1.x, not papered over):
 

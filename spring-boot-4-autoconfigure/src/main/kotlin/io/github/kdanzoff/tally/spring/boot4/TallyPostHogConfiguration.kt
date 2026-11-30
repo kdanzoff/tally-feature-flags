@@ -31,7 +31,7 @@ public class TallyPostHogConfiguration {
         val key = posthog.projectApiKey ?: throw FeatureToggleInitializationException("tally.posthog.project-api-key must be set")
         return PostHogFeatureProviderConfiguration(
             projectApiKey = key,
-            host = resolveHost(posthog.region, posthog.host),
+            host = resolveHost(posthog.cloud.region, posthog.selfHosted.url),
             defaultDistinctId = posthog.defaultDistinctId,
             sendFeatureFlagEvents = posthog.sendFeatureFlagEvents,
         )
@@ -39,15 +39,17 @@ public class TallyPostHogConfiguration {
 
     private fun resolveHost(
         region: String?,
-        host: String?,
+        url: String?,
     ): String {
-        if (region != null && host != null) {
-            throw FeatureToggleInitializationException("tally.posthog.region and tally.posthog.host are mutually exclusive")
+        if (region != null && url != null) {
+            throw FeatureToggleInitializationException(
+                "tally.posthog.cloud.region and tally.posthog.self-hosted.url are mutually exclusive",
+            )
         }
-        if (region == null) return host ?: PostHogFeatureProviderConfiguration.DEFAULT_HOST
+        if (region == null) return url ?: PostHogFeatureProviderConfiguration.DEFAULT_HOST
         return PostHogRegion.entries.firstOrNull { it.name.equals(region.trim(), ignoreCase = true) }?.host
             ?: throw FeatureToggleInitializationException(
-                "tally.posthog.region must be one of ${PostHogRegion.entries.joinToString { it.name.lowercase() }}",
+                "tally.posthog.cloud.region must be one of ${PostHogRegion.entries.joinToString { it.name.lowercase() }}",
             )
     }
 }

@@ -82,14 +82,11 @@ public class TallyProperties {
         /** PostHog project API key (secret). */
         public var projectApiKey: String? = null
 
-        /** PostHog **Cloud** region of your project, `us` (default) or `eu`. Mutually exclusive with [host]. */
-        public var region: String? = null
+        /** Use PostHog Cloud (the default). Mutually exclusive with [selfHosted]. */
+        public val cloud: Cloud = Cloud()
 
-        /**
-         * URL of your **self-hosted** PostHog server (not for the cloud regions: use [region]). Unset: PostHog US cloud.
-         * Mutually exclusive with [region].
-         */
-        public var host: String? = null
+        /** Use your own self-hosted PostHog server. Mutually exclusive with [cloud]. */
+        public val selfHosted: SelfHosted = SelfHosted()
 
         /** Distinct id used when an evaluation context has no targeting key. */
         public var defaultDistinctId: String? = null
@@ -98,8 +95,26 @@ public class TallyProperties {
         public var sendFeatureFlagEvents: Boolean = true
 
         override fun toString(): String =
-            "PostHog(projectApiKey=${redact(projectApiKey)}, region=$region, host=$host, defaultDistinctId=${redact(defaultDistinctId)}, " +
+            "PostHog(projectApiKey=${redact(
+                projectApiKey,
+            )}, cloud=$cloud, selfHosted=$selfHosted, defaultDistinctId=${redact(defaultDistinctId)}, " +
                 "sendFeatureFlagEvents=$sendFeatureFlagEvents)"
+    }
+
+    /** PostHog Cloud settings. */
+    public class Cloud {
+        /** PostHog Cloud region of your project: `us` (default) or `eu`. A project key only works on its own region. */
+        public var region: String? = null
+
+        override fun toString(): String = "Cloud(region=$region)"
+    }
+
+    /** Self-hosted PostHog settings. */
+    public class SelfHosted {
+        /** URL of your self-hosted PostHog server (absolute http/https, no credentials). */
+        public var url: String? = null
+
+        override fun toString(): String = "SelfHosted(url=$url)"
     }
 
     private companion object {

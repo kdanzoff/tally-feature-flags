@@ -171,7 +171,7 @@ class TallyAutoConfigurationTest {
                 "tally.name=posthog-only",
                 "tally.provider=posthog",
                 "tally.posthog.project-api-key=$secret",
-                "tally.posthog.host=http://localhost:1",
+                "tally.posthog.self-hosted.url=http://localhost:1",
                 "tally.growthbook.client-key=",
             ).run { ctx ->
                 assertEquals(RuntimeState.READY, ctx.getBean(FeatureToggleRuntime::class.java).state)
@@ -186,14 +186,14 @@ class TallyAutoConfigurationTest {
     @Test
     fun `posthog region selects the cloud host and is exclusive with host`() {
         val base = arrayOf("tally.name=r", "tally.provider=posthog", "tally.posthog.project-api-key=$secret")
-        runner.withPropertyValues(*base, "tally.posthog.region=EU").run { ctx ->
+        runner.withPropertyValues(*base, "tally.posthog.cloud.region=EU").run { ctx ->
             assertEquals("https://eu.i.posthog.com", ctx.getBean(PostHogFeatureProviderConfiguration::class.java).host)
         }
-        runner.withPropertyValues(*base, "tally.posthog.region=eu", "tally.posthog.host=http://localhost:1").run { ctx ->
+        runner.withPropertyValues(*base, "tally.posthog.cloud.region=eu", "tally.posthog.self-hosted.url=http://localhost:1").run { ctx ->
             assertNotNull(ctx.startupFailure)
             assertTrue("mutually exclusive" in generateSequence(ctx.startupFailure) { it.cause }.joinToString { it.message.orEmpty() })
         }
-        runner.withPropertyValues(*base, "tally.posthog.region=mars").run { ctx ->
+        runner.withPropertyValues(*base, "tally.posthog.cloud.region=mars").run { ctx ->
             assertNotNull(ctx.startupFailure)
             assertTrue("us, eu" in generateSequence(ctx.startupFailure) { it.cause }.joinToString { it.message.orEmpty() })
         }
@@ -215,7 +215,7 @@ class TallyAutoConfigurationTest {
                 "tally.name=d",
                 "tally.provider=posthog",
                 "tally.posthog.project-api-key=$secret",
-                "tally.posthog.host=ftp://$secret@h",
+                "tally.posthog.self-hosted.url=ftp://$secret@h",
             ).run { ctx ->
                 val all = causes(ctx)
                 assertTrue(all.filterIsInstance<FeatureToggleInitializationException>().isNotEmpty())
@@ -342,7 +342,8 @@ class TallyAutoConfigurationTest {
             "growthbook.refresh-interval",
             "growthbook.request-timeout",
             "posthog.project-api-key",
-            "posthog.host",
+            "posthog.self-hosted.url",
+            "posthog.cloud.region",
             "posthog.default-distinct-id",
             "posthog.send-feature-flag-events",
         ).forEach { assertTrue("\"tally.$it\"" in json, it) }
