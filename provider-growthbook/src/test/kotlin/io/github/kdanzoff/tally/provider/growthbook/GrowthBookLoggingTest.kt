@@ -50,7 +50,7 @@ class GrowthBookLoggingTest {
             // After the failed initialization the runtime released the provider: evaluations answer the caller default
             // without an evaluation error, so the ERROR above is the diagnosis and there is no WARN per evaluation.
             assertEquals(0, logs.at(Level.WARN).size, logs.everything())
-            assertTrue(logs.at(Level.DEBUG).any { "RESOLVED_BY_FLAG_DEFAULT" in it.formattedMessage }, logs.everything())
+            assertTrue(logs.at(Level.DEBUG).any { "PROVIDER_FLAG_DEFAULT" in it.formattedMessage }, logs.everything())
             val all = logs.everything()
             listOf(secretClientKey, secretDecryption, secretUser, secretAttribute).forEach {
                 assertFalse(it in all, "'$it' leaked into the logs:\n$all")

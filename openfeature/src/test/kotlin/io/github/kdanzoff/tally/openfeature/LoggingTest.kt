@@ -101,7 +101,7 @@ class LoggingTest {
             }
             assertTrue(logs.at(Level.INFO).any { "ready" in it.formattedMessage && "'logs'" in it.formattedMessage })
             assertTrue(logs.at(Level.INFO).any { "closed" in it.formattedMessage })
-            assertTrue(logs.at(Level.DEBUG).any { "evaluated" in it.formattedMessage && "RESOLVED" in it.formattedMessage })
+            assertTrue(logs.at(Level.DEBUG).any { "evaluated" in it.formattedMessage && "PROVIDER_VALUE" in it.formattedMessage })
             assertTrue(logs.at(Level.WARN).isEmpty() && logs.at(Level.ERROR).isEmpty())
             assertFalse("the-flag-value" in logs.everything(), "flag values must not be logged")
         }
