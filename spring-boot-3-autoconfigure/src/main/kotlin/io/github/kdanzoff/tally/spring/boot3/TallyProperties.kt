@@ -82,10 +82,13 @@ public class TallyProperties {
         /** PostHog project API key (secret). */
         public var projectApiKey: String? = null
 
-        /** PostHog cloud region, `us` (default) or `eu`. Mutually exclusive with [host]. */
+        /** PostHog **Cloud** region of your project, `us` (default) or `eu`. Mutually exclusive with [host]. */
         public var region: String? = null
 
-        /** PostHog ingestion host, for self-hosting. Default: the PostHog US cloud. Mutually exclusive with [region]. */
+        /**
+         * URL of your **self-hosted** PostHog server (not for the cloud regions: use [region]). Unset: PostHog US cloud.
+         * Mutually exclusive with [region].
+         */
         public var host: String? = null
 
         /** Distinct id used when an evaluation context has no targeting key. */

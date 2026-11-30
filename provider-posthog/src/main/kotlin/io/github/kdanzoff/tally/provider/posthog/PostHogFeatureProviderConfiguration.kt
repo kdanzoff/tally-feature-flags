@@ -11,8 +11,9 @@ import java.net.URI
  * [toString] redacts the key.
  *
  * @property projectApiKey PostHog project API key (token, `phc_...`). Must not be blank. Never logged.
- * @property host PostHog ingestion host, an absolute `http`/`https` URL without credentials. Defaults to the PostHog US cloud
- *   ([DEFAULT_HOST]); for a cloud project prefer the secondary constructor taking a [PostHogRegion], for self-hosting pass your URL.
+ * @property host URL of your **self-hosted PostHog server**, an absolute `http`/`https` URL without credentials. Defaults to the
+ *   PostHog US cloud ([DEFAULT_HOST]). To choose a PostHog Cloud region (EU, US) do not pass a host: use the secondary constructor
+ *   taking a [PostHogRegion].
  * @property defaultDistinctId distinct id used when an evaluation context has no targeting key. When `null` (default) such
  *   evaluations return the caller default (OpenFeature `TARGETING_KEY_MISSING`). Must not be blank when set.
  * @property sendFeatureFlagEvents whether PostHog captures a `$feature_flag_called` event per evaluation (PostHog default: true).

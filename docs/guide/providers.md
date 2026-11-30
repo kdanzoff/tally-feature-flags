@@ -17,6 +17,12 @@ Behaviour:
 - Targeting key = PostHog distinct id. Reserved attributes `groups` (group type to key) and `groupProperties` (group type to properties) are sent as PostHog `groups` / `group_properties`; every other attribute becomes a person property. Without a targeting key, `defaultDistinctId` is used if configured, otherwise the caller default is returned.
 - Tally closes the PostHog client itself on `close()`: the upstream provider's shutdown does not, and would leak threads.
 
+Which server? Pick **one** of the two:
+- **PostHog Cloud**: choose the region of your project (a key only works on its own region). Code: `PostHogFeatureProviderConfiguration(key, PostHogRegion.EU)`; Boot: `tally.posthog.region: eu`. `us` is the default.
+- **Self-hosted PostHog** (your own server): give its URL as `host`. Code: `PostHogFeatureProviderConfiguration(projectApiKey = key, host = "https://posthog.mycompany.com")`; Boot: `tally.posthog.host: https://posthog.mycompany.com`.
+
+`host` is therefore not for choosing between the cloud regions; use `region` for that. Setting both is rejected at start-up.
+
 Limitations (the PostHog Java SDK 0.1.x, not papered over):
 
 - **Numbers** are readable only from a multivariate flag's **variant key** (variant `"42"`, `"2.5"`). A numeric payload is not readable; a non-numeric key yields the default.
