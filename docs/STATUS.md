@@ -13,7 +13,7 @@ _Last updated: 2026-12-09_
 - **Open for rc1: #78** release pipeline readiness (publishToMavenLocal inspection incl. javadoc jars, Central namespace #16, GPG, public repo, re-enable CI, pre-release version handling in `scripts/prepare-release.sh`/`release.yml`). Then #58 (V1 verification and release).
 - **Open decision (maintainer):** convert public configuration data classes to plain classes before the freeze (`docs/api-review.md` finding 1).
 - Usage: `OpenFeatureToggleRuntimeFactory.builder().register(PostHogFeatureProviderFactory()).build().create(FeatureToggleConfiguration(...), PostHogFeatureProviderConfiguration(...))` then `runtime.initialize()`; GrowthBook users add JitPack + `com.github.growthbook.growthbook-sdk-java:lib:0.13.0` themselves (compileOnly, ADR 0001).
-- Design docs: `docs/design/e3-core.md` ... `e8`; ADRs 0001 to 0009 in `docs/adr/`. Guides in `docs/guide/`.
+- Design docs: `docs/design/e3-core.md` to `e7-quality.md`; ADRs 0001 to 0009 in `docs/adr/`. Guides in `docs/guide/`.
 - Accepted limits: one `domain -> NoOp` entry per closed runtime (ADR 0003); GrowthBook `requestTimeout` only bounds the initial fetch; PostHog has no request timeout (use `evaluation.timeout`); only the GrowthBook SDK is checksum-verified (`gradle/verification-metadata.xml`); CI providers tests use mock servers. Not done: Spring Boot `FailureAnalyzer`, GrowthBook wiring test inside the Boot modules, Actuator health indicator.
 
 ## GATE result

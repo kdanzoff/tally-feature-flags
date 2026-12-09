@@ -67,7 +67,10 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           VERSION: ${{ steps.version.outputs.version }}
         run: |
-          gh release create "v${VERSION}" --target "$GITHUB_SHA" --title "v${VERSION}" --generate-notes
+          flags=()
+          # Pre-releases (1.0.0-rc.1) are marked as such on GitHub.
+          if [[ "$VERSION" == *-* ]]; then flags+=(--prerelease); fi
+          gh release create "v${VERSION}" "${flags[@]}" --target "$GITHUB_SHA" --title "v${VERSION}" --generate-notes
 
       - name: Verify artifact on Maven Central (non-fatal)
         env:
