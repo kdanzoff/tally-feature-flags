@@ -57,4 +57,18 @@ class GrowthBookFeatureProviderConfigurationTest {
         GrowthBookFeatureProviderConfiguration("k", apiHost = "http://127.0.0.1:8080")
         GrowthBookFeatureProviderConfiguration("k", apiHost = "https://gb.example.com/")
     }
+
+    @Test
+    fun `builder and toBuilder round trip with value semantics`() {
+        val a =
+            GrowthBookFeatureProviderConfiguration
+                .builder("k")
+                .decryptionKey("d")
+                .requestTimeout(Duration.ofSeconds(3))
+                .build()
+        assertEquals(a, a.toBuilder().build())
+        assertEquals(a.hashCode(), a.toBuilder().build().hashCode())
+        assertEquals(false, a.toBuilder().apiHost("https://gb.example.com").build() == a)
+        assertEquals(GrowthBookFeatureProviderConfiguration("k"), GrowthBookFeatureProviderConfiguration.builder("k").build())
+    }
 }

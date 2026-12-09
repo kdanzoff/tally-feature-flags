@@ -70,4 +70,18 @@ class PostHogFeatureProviderConfigurationTest {
         val e = assertFailsWith<FeatureToggleInitializationException> { PostHogFeatureProviderConfiguration("phc_LEAK", "nope") }
         assertFalse("phc_LEAK" in e.message.orEmpty())
     }
+
+    @Test
+    fun `builder and toBuilder round trip with value semantics`() {
+        val a =
+            PostHogFeatureProviderConfiguration
+                .builder("phc_x")
+                .region(PostHogRegion.EU)
+                .defaultDistinctId("anon")
+                .build()
+        assertEquals(a, a.toBuilder().build())
+        assertEquals(a.hashCode(), a.toBuilder().build().hashCode())
+        assertEquals(false, a.toBuilder().sendFeatureFlagEvents(false).build() == a)
+        assertEquals(PostHogFeatureProviderConfiguration("phc_x", PostHogRegion.US), PostHogFeatureProviderConfiguration("phc_x"))
+    }
 }
