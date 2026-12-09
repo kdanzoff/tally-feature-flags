@@ -1,4 +1,4 @@
-# V1 Definition of Done — status (spec §20), at 1.0.0-rc1 (integration-09-rc1)
+# V1 Definition of Done — status (spec §20), at 1.0.0-rc.1 (released, Central publish pending)
 
 Legend: ✅ met and evidenced · ⚠️ met with a documented limit · ❌ not met.
 
@@ -16,7 +16,7 @@ Legend: ✅ met and evidenced · ⚠️ met with a documented limit · ❌ not m
 | 10 | SDK resources closed correctly | ✅ | Idempotent close, PostHog client closed by Tally, GrowthBook polling stopped, tested incl. concurrent close; limit: one `domain→NoOp` entry stays in the OpenFeature registry per closed runtime (ADR 0003). |
 | 11 | Architecture checks pass | ✅ | Per-module ArchUnit + `quality-tests`; run by `./gradlew build` (CI workflows disabled until credits return). |
 | 12 | Documentation complete | ⚠️ | README + `docs/guide/*` + ADRs; `SECURITY.md` and `CHANGELOG.md` added in rc1; README/guide snippets are not compiled. |
-| 13 | Artifacts available on Maven Central | ❌ | Not released: needs Central namespace verification, Portal token, GPG key, `release` environment, public repo, re-enabled workflows, tags re-created on release commits (`docs/RELEASING.md`). |
+| 13 | Artifacts available on Maven Central | ⚠️ | `1.0.0-rc.1` was uploaded by the release workflow on 2026-12-09 (namespace, token, GPG, public repo, workflows, tags all done). Pending: the maintainer's manual Publish in the Central Portal, then verification that the artifacts resolve from Maven Central (`docs/STATUS.md`, NEXT ACTIONS). ❌ until that is confirmed. |
 
 ## Logging (ADR 0007)
 - Libraries log through the SLF4J API only (`core`, `openfeature`, both providers); no logging implementation in any published dependency (ArchUnit + build-script scan with negative fixtures); secrets, targeting keys and attribute values never logged (log-capture tests). PostHog's own SDK logger cannot be hooked (documented in the providers guide).
