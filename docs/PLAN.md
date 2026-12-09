@@ -1,4 +1,4 @@
-# Togglebox — Understanding & Delivery Plan
+# Tally — Understanding & Delivery Plan
 
 Source: `docs/specs/SPECS.md` (written with ChatGPT/Codex in mind; adapted here).
 
@@ -19,8 +19,8 @@ Key risk: **GrowthBook**. Its SDK is stateful (`setAttributes` then `feature`), 
 
 | # | Decision |
 |---|---|
-| D1 | Group `io.github.kdanzoff`, base package `io.github.kdanzoff.togglebox`, artifacts prefixed `togglebox-`. |
-| D2 | Config prefix is `togglebox.*` (spec's `switchkit` is a placeholder name). |
+| D1 | Group `io.github.kdanzoff`, base package `io.github.kdanzoff.tally`, artifacts prefixed `tally-`. |
+| D2 | Config prefix is `tally.*` (spec's `switchkit` is a placeholder name). |
 | D3 | Spec §2.3 `FeatureEvaluationOptions.defaultOnError` overlaps §10 "caller default is authoritative". To be resolved in the Core epic; default position: drop it unless a real use case appears (spec: "no unnecessary abstractions"). |
 | D4 | The spec lists publication last; the release pipeline is part of E1 since every `develop → main` merge is a release. |
 | D5 | Spec §19 "wait for validation between phases" is honoured at epic boundaries (PR `integration-* → develop`). |
@@ -40,7 +40,7 @@ Key risk: **GrowthBook**. Its SDK is stateful (`setAttributes` then `feature`), 
 | E5 | Providers & composition | 0.5.0 | 3 |
 | E6 | Spring & Spring Boot 3/4 | 0.6.0 | 4 |
 | E7 | Quality, samples & docs | 0.7.0 | 5 |
-| — | V1 stabilisation (Definition of Done) | 1.0.0 | 20 |
+| — | V1 stabilisation (Definition of Done) | 0.8.0 (checklist, tag only) → 1.0.0 (real release) | 20 |
 
 Rule: **one epic = one minor version**; merging `develop` into `main` after an epic is a release. Post-release fixes are patches.
 E1 includes the Maven Central/GPG/release workflow so every later epic can ship. E2 de-risks everything: if GrowthBook fails the gate, E5 ships PostHog only and the GrowthBook tasks move to a later milestone.

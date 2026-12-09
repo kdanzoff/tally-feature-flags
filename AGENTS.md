@@ -1,6 +1,8 @@
-# AGENTS.md — Togglebox
+# AGENTS.md — Tally
 
 Instructions for AI coding agents (Claude Code, Codex, etc.) working in this repository.
+
+> **Start here: read `docs/STATUS.md`** (current epic, next action, blockers, gotchas). Update it in the same commit as your work.
 Humans: see `README.md` and `docs/PLAN.md`. The authoritative spec is `docs/specs/SPECS.md`.
 
 ## Project
@@ -9,24 +11,34 @@ Kotlin/JVM library giving a unified API for feature-flag evaluation on top of
 **OpenFeature Java**, with **GrowthBook** and **PostHog** providers and **Spring / Spring Boot 3 & 4** integration.
 We never reimplement flag engines; we adapt them.
 
-- Group: `io.github.kdanzoff` — base package: `io.github.kdanzoff.togglebox`
-- Artifacts: `togglebox-core`, `togglebox-openfeature`, `togglebox-provider-growthbook`, `togglebox-provider-posthog`, `togglebox-spring`, `togglebox-spring-boot-{3,4}-{autoconfigure,starter}`
-- Java/Kotlin toolchain 21, Gradle Kotlin DSL, version catalog `gradle/libs.versions.toml` (no dynamic versions, no JitPack)
-- Config property prefix: `togglebox.*` (the spec's `switchkit` is a leftover placeholder name)
+- Naming: project **Tally**; GitHub repo `kdanzoff/tally-feature-flags` (`kdanzoff/tally` is an unrelated repo — never touch it); Maven artifacts `tallyff-*`; packages `io.github.kdanzoff.tally`; config prefix `tally.*`
+- Group: `io.github.kdanzoff` — base package: `io.github.kdanzoff.tally`
+- Artifacts: `tallyff-core`, `tallyff-openfeature`, `tallyff-provider-growthbook`, `tallyff-provider-posthog`, `tallyff-spring`, `tallyff-spring-boot-{3,4}-{autoconfigure,starter}`
+- Java/Kotlin toolchain 21, Gradle Kotlin DSL, version catalog `gradle/libs.versions.toml` (no dynamic versions; no JitPack, with ONE approved exception: the GrowthBook Java SDK, `compileOnly` + `exclusiveContent`, see `docs/adr/0001-feasibility.md`)
+- Config property prefix: `tally.*` (the spec's `switchkit` is a leftover placeholder name)
 
 ## Architecture rules (non-negotiable)
 
-Pragmatic DDD + Hexagonal. Dependencies point inward.
+Hexagonal with a **flat package structure** (ADR 0006). Dependencies point inward at **module level**; module boundaries,
+enforced by ArchUnit, replace in-module layers.
 
-- `core`: Kotlin stdlib only. No OpenFeature, vendor SDK, Spring, HTTP client or logging implementation.
+Package layout: the public API sits in the module root package (`io.github.kdanzoff.tally.core`, `...openfeature`,
+`...provider.posthog`, `...provider.growthbook`); extension contracts go in an `spi` sub-package (`core.spi`, `openfeature.spi`).
+No `domain`, `application` or `configuration` layers or sub-packages; implementation classes are Kotlin `internal` in the root package.
+
+Key types: `FeatureToggle` (primary port), `FeatureToggleRuntime` (lifecycle owner), `FeatureToggleConfiguration`, `FeatureKey`,
+`FeatureContext`, `FeatureValue` (all `core`); `OpenFeatureToggleRuntimeFactory`, `OpenFeatureRuntime`, internal `OpenFeatureAdapter`
+(`openfeature`); `FeatureProviderFactory`, `FeatureProviderConfiguration`, `ManagedFeatureProvider` (`core.spi`).
+
+- `core`: Kotlin stdlib + SLF4J API only. No OpenFeature, vendor SDK, Spring, HTTP client or logging implementation.
 - `openfeature`: core + OpenFeature Java SDK. Anti-corruption layer. Never merged into core.
 - `provider-growthbook` / `provider-posthog`: core + openfeature + vendor SDK. They must not depend on each other.
-- `spring*`: outermost layer. No Spring annotations in core, application code or provider modules.
+- `spring*`: outermost layer. No Spring annotations in `core`, `openfeature` or provider modules.
 - No `FeatureFlag` entity, no repositories, no domain events. No static mutable state. No global OpenFeature shutdown.
 - One OpenFeature **domain per runtime instance**; never replace the default provider.
 - Never `growthBook.setAttributes(...)` then `feature(...)` on a shared instance (see spec §8.1).
 - The caller-supplied default value is authoritative on failed evaluation.
-- Never log secrets or full user contexts.
+- Never log secrets or full user contexts. Logging is via the SLF4J API only (never a logging implementation in any main/published classpath); see `docs/adr/0007-logging.md`.
 
 ## Workflow
 
@@ -53,6 +65,8 @@ Fixes after a release are patch versions (`0.2.1`).
 `<type>(<scope>): <subject>` — types: `feat fix docs style refactor perf test build ci chore revert`.
 Scopes: `core openfeature growthbook posthog spring boot3 boot4 samples build ci docs`.
 Imperative, lowercase subject, no trailing period. Reference issues: `Refs #12` / `Closes #12` in the footer.
+Subagents never commit; the lead reviews then commits one commit per issue once the epic's sub-tasks are done.
+When the epic is complete, push the `integration-*` branch and open the PR into `develop` (never merge it yourself).
 Breaking change: `feat(core)!:` plus a `BREAKING CHANGE:` footer. Document any public API change.
 
 ### Model usage (project-wide rule)
@@ -72,13 +86,13 @@ When in doubt, start one tier lower and escalate only if the result is inadequat
 ## Commands
 
 ```
-./gradlew build            # compile + test + checks
+./gradlew build            # compile + test + checks (run Gradle on JDK 21: JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64)
 ./gradlew test
 ./gradlew :core:test
 ```
 
-(The wrapper is added in epic 0.)
+
 
 ## Definition of done for any issue
 
-Compiles, tests added and passing, architecture checks passing, docs updated, no new dependency in `core`.
+Compiles, tests added and passing, architecture checks passing, docs updated (including `docs/STATUS.md`), no new dependency in `core`.

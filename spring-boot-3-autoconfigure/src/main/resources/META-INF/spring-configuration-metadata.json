@@ -1,0 +1,136 @@
+{
+  "groups": [
+    {
+      "name": "tally",
+      "type": "io.github.kdanzoff.tally.spring.boot3.TallyProperties",
+      "sourceType": "io.github.kdanzoff.tally.spring.boot3.TallyProperties"
+    }
+  ],
+  "properties": [
+    {
+      "name": "tally.enabled",
+      "type": "java.lang.Boolean",
+      "description": "Master switch. When false nothing is registered.",
+      "sourceType": "io.github.kdanzoff.tally.spring.boot3.TallyProperties",
+      "defaultValue": true
+    },
+    {
+      "name": "tally.provider",
+      "type": "java.lang.String",
+      "description": "Provider to use: growthbook or posthog. Required while Tally is enabled.",
+      "sourceType": "io.github.kdanzoff.tally.spring.boot3.TallyProperties"
+    },
+    {
+      "name": "tally.name",
+      "type": "java.lang.String",
+      "description": "Unique name of this runtime (also the prefix of its OpenFeature domain) (1..128 characters of [A-Za-z0-9._-]).",
+      "sourceType": "io.github.kdanzoff.tally.spring.boot3.TallyProperties"
+    },
+    {
+      "name": "tally.initialization.fail-fast",
+      "type": "java.lang.Boolean",
+      "description": "Whether a failed initialization aborts the application context.",
+      "sourceType": "io.github.kdanzoff.tally.spring.boot3.TallyProperties",
+      "defaultValue": true
+    },
+    {
+      "name": "tally.initialization.timeout",
+      "type": "java.time.Duration",
+      "description": "Maximum time to wait for initialization. When unset the core default (10s) applies.",
+      "sourceType": "io.github.kdanzoff.tally.spring.boot3.TallyProperties",
+      "defaultValue": "10s"
+    },
+    {
+      "name": "tally.evaluation.timeout",
+      "type": "java.time.Duration",
+      "description": "Maximum time one evaluation may take before the caller default is returned. When unset evaluations are not bounded.",
+      "sourceType": "io.github.kdanzoff.tally.spring.boot3.TallyProperties"
+    },
+    {
+      "name": "tally.context.attributes",
+      "type": "java.util.Map<java.lang.String,java.lang.Object>",
+      "description": "Default targeting attributes merged under every invocation context. Values may be strings, booleans, numbers, lists or nested maps.",
+      "sourceType": "io.github.kdanzoff.tally.spring.boot3.TallyProperties"
+    },
+    {
+      "name": "tally.growthbook.client-key",
+      "type": "java.lang.String",
+      "description": "GrowthBook SDK client key (secret, never logged).",
+      "sourceType": "io.github.kdanzoff.tally.spring.boot3.TallyProperties"
+    },
+    {
+      "name": "tally.growthbook.api-host",
+      "type": "java.lang.String",
+      "description": "Base URL of the GrowthBook CDN / API.",
+      "sourceType": "io.github.kdanzoff.tally.spring.boot3.TallyProperties",
+      "defaultValue": "https://cdn.growthbook.io"
+    },
+    {
+      "name": "tally.growthbook.decryption-key",
+      "type": "java.lang.String",
+      "description": "Key for encrypted feature payloads (secret, never logged).",
+      "sourceType": "io.github.kdanzoff.tally.spring.boot3.TallyProperties"
+    },
+    {
+      "name": "tally.growthbook.refresh-interval",
+      "type": "java.time.Duration",
+      "description": "Background refresh interval (at least 1s).",
+      "sourceType": "io.github.kdanzoff.tally.spring.boot3.TallyProperties",
+      "defaultValue": "60s"
+    },
+    {
+      "name": "tally.growthbook.request-timeout",
+      "type": "java.time.Duration",
+      "description": "Bound for the initial feature fetch.",
+      "sourceType": "io.github.kdanzoff.tally.spring.boot3.TallyProperties",
+      "defaultValue": "10s"
+    },
+    {
+      "name": "tally.posthog.project-api-key",
+      "type": "java.lang.String",
+      "description": "PostHog project API key (secret, never logged).",
+      "sourceType": "io.github.kdanzoff.tally.spring.boot3.TallyProperties"
+    },
+    {
+      "name": "tally.posthog.cloud.region",
+      "type": "java.lang.String",
+      "description": "PostHog Cloud region of your project: us or eu. A project key only works on its own region. Mutually exclusive with tally.posthog.self-hosted.url.",
+      "sourceType": "io.github.kdanzoff.tally.spring.boot3.TallyProperties",
+      "defaultValue": "us"
+    },
+    {
+      "name": "tally.posthog.self-hosted.url",
+      "type": "java.lang.String",
+      "description": "URL of your self-hosted PostHog server (absolute http or https URL without credentials). Mutually exclusive with tally.posthog.cloud.region.",
+      "sourceType": "io.github.kdanzoff.tally.spring.boot3.TallyProperties"
+    },
+    {
+      "name": "tally.posthog.default-distinct-id",
+      "type": "java.lang.String",
+      "description": "Distinct id used when an evaluation context has no targeting key.",
+      "sourceType": "io.github.kdanzoff.tally.spring.boot3.TallyProperties"
+    },
+    {
+      "name": "tally.posthog.send-feature-flag-events",
+      "type": "java.lang.Boolean",
+      "description": "Whether PostHog captures a $feature_flag_called event per evaluation.",
+      "sourceType": "io.github.kdanzoff.tally.spring.boot3.TallyProperties",
+      "defaultValue": true
+    }
+  ],
+  "hints": [
+    {
+      "name": "tally.provider",
+      "values": [
+        {
+          "value": "growthbook",
+          "description": "GrowthBook (module tallyff-provider-growthbook, plus the GrowthBook Java SDK)."
+        },
+        {
+          "value": "posthog",
+          "description": "PostHog (module tallyff-provider-posthog)."
+        }
+      ]
+    }
+  ]
+}

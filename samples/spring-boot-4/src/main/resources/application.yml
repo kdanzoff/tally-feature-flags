@@ -1,0 +1,10 @@
+# Keys come from the environment; the defaults are harmless placeholders (no real key, unreachable local host).
+tally:
+  provider: posthog
+  name: sample-boot-4
+  initialization:
+    timeout: 5s
+  posthog:
+    project-api-key: ${POSTHOG_PROJECT_API_KEY:phc_sample_not_a_real_key}
+    self-hosted:
+      url: ${POSTHOG_HOST:http://127.0.0.1:9}

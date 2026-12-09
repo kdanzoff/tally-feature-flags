@@ -1,0 +1,41 @@
+name: Release dry run
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: release-dry-run-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  dry-run:
+    name: Check release readiness
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Check version is not a SNAPSHOT
+        run: |
+          version="$(sed -n 's/^version=//p' gradle.properties)"
+          if [[ -z "$version" || "$version" == *-SNAPSHOT ]]; then
+            echo "::error::PRs into main must carry a release version, found '${version}'. Run scripts/prepare-release.sh."
+            exit 1
+          fi
+
+      - name: Publish to local Maven repository
+        run: ./gradlew publishToMavenLocal --no-daemon

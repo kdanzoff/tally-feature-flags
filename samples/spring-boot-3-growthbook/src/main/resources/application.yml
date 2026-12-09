@@ -1,0 +1,12 @@
+# Key and host come from the environment; the defaults are harmless placeholders (no real key, unreachable local host).
+tally:
+  provider: growthbook
+  name: sample-boot-3-growthbook
+  initialization:
+    # false: an unreachable GrowthBook is logged at ERROR and the caller defaults are used, instead of aborting start-up.
+    fail-fast: false
+    timeout: 5s
+  growthbook:
+    client-key: ${GROWTHBOOK_CLIENT_KEY:sdk_sample_not_a_real_key}
+    api-host: ${GROWTHBOOK_API_HOST:http://127.0.0.1:9}
+    request-timeout: 2s
