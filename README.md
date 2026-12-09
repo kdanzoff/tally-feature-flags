@@ -5,6 +5,7 @@ Unified Kotlin/JVM API for feature-flag evaluation. Tally adapts [OpenFeature Ja
 - One small API (`FeatureToggle`): boolean, string, int, long, double and structured flags.
 - Evaluation never throws for provider or runtime problems; **your default value is always the fallback**.
 - Several independent runtimes can live in one JVM (one OpenFeature domain each); Tally never touches the global default provider or calls the global OpenFeature shutdown.
+- Requires **Java 21 or newer** at runtime (also with Spring Boot 3; see [ADR 0008](docs/adr/0008-java-21-minimum.md)).
 - Licensed under Apache-2.0 (see [`LICENSE`](LICENSE)).
 
 ## Status

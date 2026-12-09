@@ -2,6 +2,8 @@
 
 ## Dependencies
 
+Tally requires **Java 21 or newer** (all modules are compiled for Java 21, see [ADR 0008](../adr/0008-java-21-minimum.md)).
+
 One artifact is enough: `tallyff-provider-posthog` or `tallyff-provider-growthbook` (or a Spring Boot starter) brings `tallyff-openfeature` and `tallyff-core` transitively as `api` dependencies. Do not list them separately.
 
 ## Create a runtime
