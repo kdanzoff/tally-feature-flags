@@ -1,5 +1,6 @@
 package io.github.kdanzoff.tally.core
 
+import io.github.kdanzoff.tally.core.EvaluationSettings
 import io.github.kdanzoff.tally.core.FeatureContext
 import io.github.kdanzoff.tally.core.FeatureToggleConfiguration
 import io.github.kdanzoff.tally.core.FeatureToggleInitializationException
@@ -36,5 +37,13 @@ class FeatureToggleConfigurationTest {
         assertFailsWith<FeatureToggleInitializationException> { InitializationSettings(timeout = Duration.ZERO) }
         assertFailsWith<FeatureToggleInitializationException> { InitializationSettings(timeout = Duration.ofSeconds(-1)) }
         assertEquals(Duration.ofMillis(1), InitializationSettings(false, Duration.ofMillis(1)).timeout)
+    }
+
+    @Test
+    fun `evaluation timeout is optional and must be positive`() {
+        assertEquals(null, FeatureToggleConfiguration("n").evaluation.timeout)
+        assertEquals(Duration.ofMillis(250), EvaluationSettings(Duration.ofMillis(250)).timeout)
+        assertFailsWith<FeatureToggleInitializationException> { EvaluationSettings(Duration.ZERO) }
+        assertFailsWith<FeatureToggleInitializationException> { EvaluationSettings(Duration.ofSeconds(-1)) }
     }
 }

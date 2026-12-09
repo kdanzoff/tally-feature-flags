@@ -12,6 +12,8 @@ import io.github.kdanzoff.tally.core.FeatureValue
 import io.github.kdanzoff.tally.core.RuntimeState
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
+import java.util.concurrent.RejectedExecutionException
+import java.util.concurrent.TimeoutException
 import java.util.concurrent.atomic.AtomicReference
 import kotlin.math.abs
 import kotlin.math.round
@@ -27,6 +29,8 @@ import kotlin.math.round
  *   caller default, which is authoritative on failure. OpenFeature already converts provider exceptions into error
  *   details, so nothing is blanket-caught: only an [OpenFeatureError] that escapes the SDK yields the caller default;
  *   any other exception propagates.
+ * - With an evaluation timeout ([BoundedEvaluator]) each evaluation runs on a bounded worker pool; a timeout, a saturated pool
+ *   or an interrupt yields the caller default (ADR 0009).
  * - `Long` is evaluated through a double evaluation and converted exactly (integral and `|v| <= 2^53`), otherwise
  *   the caller default is returned.
  *
@@ -41,6 +45,7 @@ internal class OpenFeatureAdapter(
     private val defaultContext: FeatureContext,
     private val lifecycle: RuntimeLifecycle,
     private val runtimeName: String = "unnamed",
+    private val bounded: BoundedEvaluator? = null,
 ) : FeatureToggle {
     /** The failure kind already logged at WARN since the last success; `null` after a success (or before any failure). */
     private val lastWarned = AtomicReference<String?>(null)
@@ -92,7 +97,7 @@ internal class OpenFeatureAdapter(
         return value.asFeatureValue()
     }
 
-    private inline fun <T : Any> resolve(
+    private fun <T : Any> resolve(
         key: FeatureKey,
         defaultValue: T,
         context: FeatureContext?,
@@ -100,7 +105,7 @@ internal class OpenFeatureAdapter(
     ): T = resolveOrNull(key, context, call) ?: defaultValue
 
     /** The resolved value, or `null` when the caller default must be used (not ready, error, no value). */
-    private inline fun <T : Any> resolveOrNull(
+    private fun <T : Any> resolveOrNull(
         key: FeatureKey,
         context: FeatureContext?,
         call: (EvaluationContext) -> FlagEvaluationDetails<T>,
@@ -114,13 +119,7 @@ internal class OpenFeatureAdapter(
             )
             return null
         }
-        val details =
-            try {
-                call(defaultContext.merge(context).asEvaluationContext())
-            } catch (e: OpenFeatureError) {
-                logFailure(key, e.errorCode.name, e.message, e)
-                return null
-            }
+        val details = evaluate(key, context, call) ?: return null
         val code = details.errorCode
         val failed = code != null || details.reason == Reason.ERROR.name
         val value = if (failed) null else details.value
@@ -135,6 +134,35 @@ internal class OpenFeatureAdapter(
             logFailure(key, code?.name ?: NO_VALUE, details.errorMessage, null)
         }
         return value
+    }
+
+    /** Runs [call] (bounded when an evaluation timeout is configured); `null` when it failed and the failure was logged. */
+    private fun <T : Any> evaluate(
+        key: FeatureKey,
+        context: FeatureContext?,
+        call: (EvaluationContext) -> FlagEvaluationDetails<T>,
+    ): FlagEvaluationDetails<T>? {
+        val evaluationContext = defaultContext.merge(context).asEvaluationContext()
+        return try {
+            if (bounded == null) call(evaluationContext) else bounded.run { call(evaluationContext) }
+        } catch (e: OpenFeatureError) {
+            logFailure(key, e.errorCode.name, e.message, e)
+            null
+        } catch (
+            @Suppress("SwallowedException") _: TimeoutException,
+        ) {
+            logFailure(key, TIMEOUT, "evaluation exceeded the configured evaluation timeout", null)
+            null
+        } catch (
+            @Suppress("SwallowedException") _: RejectedExecutionException,
+        ) {
+            logFailure(key, REJECTED, "too many evaluations in flight (provider slow or hung) or runtime closed", null)
+            null
+        } catch (e: InterruptedException) {
+            Thread.currentThread().interrupt()
+            logFailure(key, INTERRUPTED, "evaluating thread was interrupted", e)
+            null
+        }
     }
 
     private fun logFailure(
@@ -159,6 +187,9 @@ internal class OpenFeatureAdapter(
     private companion object {
         const val MAX_SAFE_LONG: Double = 9_007_199_254_740_992.0
         const val NO_VALUE: String = "NO_VALUE"
+        const val TIMEOUT: String = "TIMEOUT"
+        const val REJECTED: String = "REJECTED"
+        const val INTERRUPTED: String = "INTERRUPTED"
         const val FLAG_NOT_FOUND: String = "FLAG_NOT_FOUND"
         const val NOT_FOUND_HINT: String =
             " The flag may not exist, or the provider's backend rejected or did not answer the request " +

@@ -10,12 +10,14 @@ import java.time.Duration
  *   chars, `[A-Za-z0-9._-]+`.
  * @property defaultContext base context merged under each invocation context.
  * @property initialization start-up behaviour.
+ * @property evaluation per-evaluation behaviour (optional timeout).
  * @throws FeatureToggleInitializationException if the name is invalid.
  */
 public data class FeatureToggleConfiguration(
     val name: String,
     val defaultContext: FeatureContext = FeatureContext.EMPTY,
     val initialization: InitializationSettings = InitializationSettings(),
+    val evaluation: EvaluationSettings = EvaluationSettings(),
 ) {
     init {
         if (name.length > MAX_NAME_LENGTH || !NAME_PATTERN.matches(name)) {
@@ -64,5 +66,24 @@ public data class InitializationSettings(
 
     public companion object {
         private const val DEFAULT_TIMEOUT_SECONDS: Long = 10
+    }
+}
+
+/**
+ * Per-evaluation behaviour.
+ *
+ * @property timeout maximum time a single evaluation may take before the caller default is returned; `null` (default) means
+ *   evaluations are not bounded and run on the caller's thread. Remote-evaluating providers (PostHog) block the caller for the
+ *   duration of a network call, so set a timeout when evaluating on a latency-sensitive path. Must be positive when set.
+ * @throws FeatureToggleInitializationException if [timeout] is zero or negative.
+ */
+public data class EvaluationSettings(
+    val timeout: Duration? = null,
+) {
+    init {
+        if (timeout != null && (timeout.isZero || timeout.isNegative)) {
+            LoggerFactory.getLogger(EvaluationSettings::class.java).debug("Rejected evaluation settings: timeout must be positive")
+            throw FeatureToggleInitializationException("Evaluation timeout must be positive")
+        }
     }
 }

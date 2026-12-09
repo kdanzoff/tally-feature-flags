@@ -1,5 +1,6 @@
 package io.github.kdanzoff.tally.spring.boot3
 
+import io.github.kdanzoff.tally.core.EvaluationSettings
 import io.github.kdanzoff.tally.core.FeatureContext
 import io.github.kdanzoff.tally.core.FeatureToggle
 import io.github.kdanzoff.tally.core.FeatureToggleConfiguration
@@ -45,6 +46,7 @@ public class TallyAutoConfiguration {
                     failFast = properties.initialization.failFast,
                     timeout = properties.initialization.timeout ?: defaults.timeout,
                 ),
+            evaluation = EvaluationSettings(timeout = properties.evaluation.timeout),
         )
     }
 

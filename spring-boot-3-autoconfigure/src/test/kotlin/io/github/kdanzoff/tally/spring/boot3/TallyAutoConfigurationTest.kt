@@ -274,6 +274,23 @@ class TallyAutoConfigurationTest {
     }
 
     @Test
+    fun `evaluation timeout property is bound into the configuration`() {
+        runner.withFake().withPropertyValues("tally.name=ff", "tally.evaluation.timeout=250ms").run { ctx ->
+            assertTrue(ctx.startupFailure == null)
+            assertEquals(
+                250,
+                ctx
+                    .getBean(FeatureToggleConfiguration::class.java)
+                    .evaluation.timeout!!
+                    .toMillis(),
+            )
+        }
+        runner.withFake().withPropertyValues("tally.name=ff").run { ctx ->
+            assertEquals(null, ctx.getBean(FeatureToggleConfiguration::class.java).evaluation.timeout)
+        }
+    }
+
+    @Test
     fun `fail-fast property is bound into the configuration`() {
         runner.withFake().withPropertyValues("tally.name=ff", "tally.initialization.fail-fast=false").run { ctx ->
             assertTrue(ctx.startupFailure == null)
@@ -335,6 +352,7 @@ class TallyAutoConfigurationTest {
             "name",
             "initialization.fail-fast",
             "initialization.timeout",
+            "evaluation.timeout",
             "context.attributes",
             "growthbook.client-key",
             "growthbook.api-host",

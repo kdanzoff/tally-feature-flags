@@ -41,6 +41,12 @@
       "defaultValue": "10s"
     },
     {
+      "name": "tally.evaluation.timeout",
+      "type": "java.time.Duration",
+      "description": "Maximum time one evaluation may take before the caller default is returned. When unset evaluations are not bounded.",
+      "sourceType": "io.github.kdanzoff.tally.spring.boot3.TallyProperties"
+    },
+    {
       "name": "tally.context.attributes",
       "type": "java.util.Map<java.lang.String,java.lang.Object>",
       "description": "Default targeting attributes merged under every invocation context. Values may be strings, booleans, numbers, lists or nested maps.",
