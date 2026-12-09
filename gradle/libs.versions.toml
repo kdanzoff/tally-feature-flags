@@ -18,7 +18,7 @@ slf4j = "2.0.20"
 # Test-only: ListAppender for the log assertions (never on a main/published classpath).
 logback = "1.5.38"
 # Spring Framework 6.2.x line (latest patch on Maven Central): the spring module compiles against it and works with 7.x too.
-spring-framework = "6.2.19"
+spring-framework = "7.1.0"
 # Boot generations are never on one classpath (docs/design/e6-spring.md S7).
 spring-boot-3 = "3.5.16"
 spring-boot-4 = "4.2.0"
