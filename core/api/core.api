@@ -1,10 +1,4 @@
 public final class io/github/kdanzoff/tally/core/EvaluationSettings {
-	public fun <init> ()V
-	public fun <init> (Ljava/time/Duration;)V
-	public synthetic fun <init> (Ljava/time/Duration;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public final fun component1 ()Ljava/time/Duration;
-	public final fun copy (Ljava/time/Duration;)Lio/github/kdanzoff/tally/core/EvaluationSettings;
-	public static synthetic fun copy$default (Lio/github/kdanzoff/tally/core/EvaluationSettings;Ljava/time/Duration;ILjava/lang/Object;)Lio/github/kdanzoff/tally/core/EvaluationSettings;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getTimeout ()Ljava/time/Duration;
 	public fun hashCode ()I
@@ -78,24 +72,28 @@ public final class io/github/kdanzoff/tally/core/FeatureToggle$DefaultImpls {
 public final class io/github/kdanzoff/tally/core/FeatureToggleConfiguration {
 	public static final field Companion Lio/github/kdanzoff/tally/core/FeatureToggleConfiguration$Companion;
 	public static final field MAX_NAME_LENGTH I
-	public fun <init> (Ljava/lang/String;Lio/github/kdanzoff/tally/core/FeatureContext;Lio/github/kdanzoff/tally/core/InitializationSettings;Lio/github/kdanzoff/tally/core/EvaluationSettings;)V
-	public synthetic fun <init> (Ljava/lang/String;Lio/github/kdanzoff/tally/core/FeatureContext;Lio/github/kdanzoff/tally/core/InitializationSettings;Lio/github/kdanzoff/tally/core/EvaluationSettings;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public final fun component1 ()Ljava/lang/String;
-	public final fun component2 ()Lio/github/kdanzoff/tally/core/FeatureContext;
-	public final fun component3 ()Lio/github/kdanzoff/tally/core/InitializationSettings;
-	public final fun component4 ()Lio/github/kdanzoff/tally/core/EvaluationSettings;
-	public final fun copy (Ljava/lang/String;Lio/github/kdanzoff/tally/core/FeatureContext;Lio/github/kdanzoff/tally/core/InitializationSettings;Lio/github/kdanzoff/tally/core/EvaluationSettings;)Lio/github/kdanzoff/tally/core/FeatureToggleConfiguration;
-	public static synthetic fun copy$default (Lio/github/kdanzoff/tally/core/FeatureToggleConfiguration;Ljava/lang/String;Lio/github/kdanzoff/tally/core/FeatureContext;Lio/github/kdanzoff/tally/core/InitializationSettings;Lio/github/kdanzoff/tally/core/EvaluationSettings;ILjava/lang/Object;)Lio/github/kdanzoff/tally/core/FeatureToggleConfiguration;
+	public fun <init> (Ljava/lang/String;)V
+	public static final fun builder (Ljava/lang/String;)Lio/github/kdanzoff/tally/core/FeatureToggleConfiguration$Builder;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getDefaultContext ()Lio/github/kdanzoff/tally/core/FeatureContext;
 	public final fun getEvaluation ()Lio/github/kdanzoff/tally/core/EvaluationSettings;
 	public final fun getInitialization ()Lio/github/kdanzoff/tally/core/InitializationSettings;
 	public final fun getName ()Ljava/lang/String;
 	public fun hashCode ()I
+	public final fun toBuilder ()Lio/github/kdanzoff/tally/core/FeatureToggleConfiguration$Builder;
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class io/github/kdanzoff/tally/core/FeatureToggleConfiguration$Builder {
+	public final fun build ()Lio/github/kdanzoff/tally/core/FeatureToggleConfiguration;
+	public final fun defaultContext (Lio/github/kdanzoff/tally/core/FeatureContext;)Lio/github/kdanzoff/tally/core/FeatureToggleConfiguration$Builder;
+	public final fun evaluationTimeout (Ljava/time/Duration;)Lio/github/kdanzoff/tally/core/FeatureToggleConfiguration$Builder;
+	public final fun failFast (Z)Lio/github/kdanzoff/tally/core/FeatureToggleConfiguration$Builder;
+	public final fun initializationTimeout (Ljava/time/Duration;)Lio/github/kdanzoff/tally/core/FeatureToggleConfiguration$Builder;
+}
+
 public final class io/github/kdanzoff/tally/core/FeatureToggleConfiguration$Companion {
+	public final fun builder (Ljava/lang/String;)Lio/github/kdanzoff/tally/core/FeatureToggleConfiguration$Builder;
 }
 
 public class io/github/kdanzoff/tally/core/FeatureToggleException : java/lang/RuntimeException {
@@ -193,22 +191,11 @@ public final class io/github/kdanzoff/tally/core/FeatureValue$StringValue : io/g
 }
 
 public final class io/github/kdanzoff/tally/core/InitializationSettings {
-	public static final field Companion Lio/github/kdanzoff/tally/core/InitializationSettings$Companion;
-	public fun <init> ()V
-	public fun <init> (ZLjava/time/Duration;)V
-	public synthetic fun <init> (ZLjava/time/Duration;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public final fun component1 ()Z
-	public final fun component2 ()Ljava/time/Duration;
-	public final fun copy (ZLjava/time/Duration;)Lio/github/kdanzoff/tally/core/InitializationSettings;
-	public static synthetic fun copy$default (Lio/github/kdanzoff/tally/core/InitializationSettings;ZLjava/time/Duration;ILjava/lang/Object;)Lio/github/kdanzoff/tally/core/InitializationSettings;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getFailFast ()Z
 	public final fun getTimeout ()Ljava/time/Duration;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
-}
-
-public final class io/github/kdanzoff/tally/core/InitializationSettings$Companion {
 }
 
 public final class io/github/kdanzoff/tally/core/InvalidFeatureContextException : io/github/kdanzoff/tally/core/FeatureToggleException {

@@ -34,7 +34,7 @@ There is no `FeatureFlag` entity, no repository and no domain event: the flag de
 - `FeatureKey` (value object): non-blank, no leading/trailing whitespace, no control characters, at most 256 characters. Invalid input throws `InvalidFeatureKeyException` at construction.
 - `FeatureContext` (immutable): optional `targetingKey` plus attributes. Supported attribute values: `String`, `Boolean`, `Int`, `Long`, `Float`, `Double`, `Instant`, and `List` / `Map<String, ...>` of those, nested. `null` or other types throw `InvalidFeatureContextException` (naming the attribute path, never the value). The input is deep-copied. `toString()` prints no names or values.
 - `FeatureValue` (sealed): `StringValue`, `BooleanValue`, `NumberValue` (double), `ObjectValue`, `ArrayValue`, `NullValue`; `FeatureValue.of(plain)` converts plain Kotlin values.
-- `FeatureToggleConfiguration(name, defaultContext, initialization)` and `InitializationSettings(failFast = true, timeout = 10s)`.
+- `FeatureToggleConfiguration.builder(name)` with `defaultContext`, `failFast` (default true), `initializationTimeout` (10 s) and `evaluationTimeout` (none); read-only `InitializationSettings` / `EvaluationSettings` views.
 - Exceptions (all unchecked, root `FeatureToggleException`): `InvalidFeatureKeyException`, `InvalidFeatureContextException`, `UnsupportedFeatureValueException`, `FeatureToggleInitializationException`, `FeatureProviderException`, `FeatureToggleStateException`.
 
 ## Ports and adapters

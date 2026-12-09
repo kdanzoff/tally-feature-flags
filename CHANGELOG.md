@@ -14,6 +14,7 @@ project uses [Semantic Versioning](https://semver.org/). Nothing has been publis
 - `SECURITY.md`, this changelog, ADR 0008 (Java 21 minimum) and ADR 0009.
 
 ### Changed
+- **Breaking (pre-1.0):** `FeatureToggleConfiguration`, `InitializationSettings`, `EvaluationSettings`, `PostHogFeatureProviderConfiguration` and `GrowthBookFeatureProviderConfiguration` are no longer data classes: no `copy`/`componentN`, no constructor default arguments. Use `FeatureToggleConfiguration("name")`, `builder(...)` and `toBuilder()`; `initialization`/`evaluation` are read-only. New options can now be added compatibly.
 - Java 21 or newer is required at runtime for every module, including the Spring Boot 3 integration (ADR 0008).
 
 ## Pre-1.0 milestones (tag-only, never released)

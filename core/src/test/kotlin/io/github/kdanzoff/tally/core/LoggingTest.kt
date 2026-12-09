@@ -32,11 +32,12 @@ class LoggingTest {
     fun `building a configuration logs DEBUG without the default context`() {
         val events =
             capture {
-                FeatureToggleConfiguration(
-                    "main",
-                    FeatureContext("secret-user", mapOf("a" to "secret-attr")),
-                    InitializationSettings(false, Duration.ofSeconds(3)),
-                )
+                FeatureToggleConfiguration
+                    .builder("main")
+                    .defaultContext(FeatureContext("secret-user", mapOf("a" to "secret-attr")))
+                    .failFast(false)
+                    .initializationTimeout(Duration.ofSeconds(3))
+                    .build()
             }
         val line = events.single().formattedMessage
         assertEquals(Level.DEBUG, events.single().level)

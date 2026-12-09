@@ -7,7 +7,6 @@ import io.github.kdanzoff.tally.core.FeatureToggleConfiguration
 import io.github.kdanzoff.tally.core.FeatureToggleException
 import io.github.kdanzoff.tally.core.FeatureToggleInitializationException
 import io.github.kdanzoff.tally.core.FeatureToggleStateException
-import io.github.kdanzoff.tally.core.InitializationSettings
 import io.github.kdanzoff.tally.core.RuntimeHealth
 import io.github.kdanzoff.tally.core.RuntimeState
 import io.github.kdanzoff.tally.openfeature.OpenFeatureRuntime
@@ -32,7 +31,11 @@ class OpenFeatureRuntimeTest {
         failFast: Boolean = true,
         timeout: Duration = Duration.ofSeconds(5),
         name: String = "rt",
-    ) = FeatureToggleConfiguration(name, FeatureContext.EMPTY, InitializationSettings(failFast, timeout))
+    ) = FeatureToggleConfiguration
+        .builder(name)
+        .failFast(failFast)
+        .initializationTimeout(timeout)
+        .build()
 
     private fun runtime(
         managed: TestManaged,
@@ -205,7 +208,11 @@ class OpenFeatureRuntimeTest {
                 seen = c
                 true
             }
-        val cfg = FeatureToggleConfiguration("rt", FeatureContext("base", mapOf("a" to "1", "b" to "2")))
+        val cfg =
+            FeatureToggleConfiguration
+                .builder("rt")
+                .defaultContext(FeatureContext("base", mapOf("a" to "1", "b" to "2")))
+                .build()
         OpenFeatureRuntime(cfg, TestManaged(p), api).use { rt ->
             rt.initialize()
             rt.featureToggle.isEnabled(flag, false, FeatureContext(null, mapOf("b" to "override")))

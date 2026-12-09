@@ -1,12 +1,10 @@
 package io.github.kdanzoff.tally.spring.boot4
 
-import io.github.kdanzoff.tally.core.EvaluationSettings
 import io.github.kdanzoff.tally.core.FeatureContext
 import io.github.kdanzoff.tally.core.FeatureToggle
 import io.github.kdanzoff.tally.core.FeatureToggleConfiguration
 import io.github.kdanzoff.tally.core.FeatureToggleInitializationException
 import io.github.kdanzoff.tally.core.FeatureToggleRuntime
-import io.github.kdanzoff.tally.core.InitializationSettings
 import io.github.kdanzoff.tally.core.InvalidFeatureContextException
 import io.github.kdanzoff.tally.core.spi.FeatureProviderConfiguration
 import io.github.kdanzoff.tally.openfeature.OpenFeatureToggleRuntimeFactory
@@ -37,17 +35,14 @@ public class TallyAutoConfiguration {
     @ConditionalOnMissingBean
     public fun tallyFeatureToggleConfiguration(properties: TallyProperties): FeatureToggleConfiguration {
         val name = properties.name ?: throw FeatureToggleInitializationException("tally.name must be set")
-        val defaults = InitializationSettings()
-        return FeatureToggleConfiguration(
-            name = name,
-            defaultContext = defaultContext(properties),
-            initialization =
-                InitializationSettings(
-                    failFast = properties.initialization.failFast,
-                    timeout = properties.initialization.timeout ?: defaults.timeout,
-                ),
-            evaluation = EvaluationSettings(timeout = properties.evaluation.timeout),
-        )
+        val builder =
+            FeatureToggleConfiguration
+                .builder(name)
+                .defaultContext(defaultContext(properties))
+                .failFast(properties.initialization.failFast)
+                .evaluationTimeout(properties.evaluation.timeout)
+        properties.initialization.timeout?.let(builder::initializationTimeout)
+        return builder.build()
     }
 
     /** Validation failures name the attribute path (never the value) and point at the property that holds it. */

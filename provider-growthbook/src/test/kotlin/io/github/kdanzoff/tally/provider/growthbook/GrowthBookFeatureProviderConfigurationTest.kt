@@ -20,7 +20,12 @@ class GrowthBookFeatureProviderConfigurationTest {
 
     @Test
     fun `toString redacts the client key and the decryption key`() {
-        val text = GrowthBookFeatureProviderConfiguration("sdk-secret-key", decryptionKey = "decrypt-secret").toString()
+        val text =
+            GrowthBookFeatureProviderConfiguration
+                .builder("sdk-secret-key")
+                .decryptionKey("decrypt-secret")
+                .build()
+                .toString()
         assertFalse("sdk-secret-key" in text, text)
         assertFalse("decrypt-secret" in text, text)
         assertEquals(true, "https://cdn.growthbook.io" in text)
@@ -31,18 +36,18 @@ class GrowthBookFeatureProviderConfigurationTest {
         listOf(
             { GrowthBookFeatureProviderConfiguration("") },
             { GrowthBookFeatureProviderConfiguration("  ") },
-            { GrowthBookFeatureProviderConfiguration("k", decryptionKey = " ") },
-            { GrowthBookFeatureProviderConfiguration("k", apiHost = "ftp://host") },
-            { GrowthBookFeatureProviderConfiguration("k", apiHost = "not a url") },
-            { GrowthBookFeatureProviderConfiguration("k", apiHost = "https://") },
-            { GrowthBookFeatureProviderConfiguration("k", refreshInterval = Duration.ofMillis(999)) },
-            { GrowthBookFeatureProviderConfiguration("k", refreshInterval = Duration.ofSeconds(Int.MAX_VALUE + 1L)) },
-            { GrowthBookFeatureProviderConfiguration("k", requestTimeout = Duration.ZERO) },
-            { GrowthBookFeatureProviderConfiguration("k", requestTimeout = Duration.ofSeconds(-1)) },
+            { GrowthBookFeatureProviderConfiguration.builder("k").decryptionKey(" ").build() },
+            { GrowthBookFeatureProviderConfiguration("k", "ftp://host") },
+            { GrowthBookFeatureProviderConfiguration("k", "not a url") },
+            { GrowthBookFeatureProviderConfiguration("k", "https://") },
+            { GrowthBookFeatureProviderConfiguration.builder("k").refreshInterval(Duration.ofMillis(999)).build() },
+            { GrowthBookFeatureProviderConfiguration.builder("k").refreshInterval(Duration.ofSeconds(Int.MAX_VALUE + 1L)).build() },
+            { GrowthBookFeatureProviderConfiguration.builder("k").requestTimeout(Duration.ZERO).build() },
+            { GrowthBookFeatureProviderConfiguration.builder("k").requestTimeout(Duration.ofSeconds(-1)).build() },
         ).forEach { create -> assertFailsWith<FeatureToggleInitializationException> { create() } }
         val e =
             assertFailsWith<FeatureToggleInitializationException> {
-                GrowthBookFeatureProviderConfiguration("super-secret", apiHost = "ftp://x")
+                GrowthBookFeatureProviderConfiguration("super-secret", "ftp://x")
             }
         assertFalse("super-secret" in e.message.orEmpty())
     }

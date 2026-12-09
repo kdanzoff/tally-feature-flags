@@ -1,7 +1,6 @@
 package io.github.kdanzoff.tally.samples.growthbook
 
 import io.github.kdanzoff.tally.core.FeatureToggleConfiguration
-import io.github.kdanzoff.tally.core.InitializationSettings
 import io.github.kdanzoff.tally.core.RuntimeState
 import io.github.kdanzoff.tally.openfeature.OpenFeatureToggleRuntimeFactory
 import io.github.kdanzoff.tally.provider.growthbook.GrowthBookFeatureProviderConfiguration
@@ -20,15 +19,16 @@ class MainTest {
                 .register(GrowthBookFeatureProviderFactory())
                 .build()
                 .create(
-                    FeatureToggleConfiguration(
-                        name = "sample-growthbook-test",
-                        initialization = InitializationSettings(failFast = false, timeout = Duration.ofSeconds(5)),
-                    ),
-                    GrowthBookFeatureProviderConfiguration(
-                        clientKey = "sdk_test_not_real",
-                        apiHost = "http://127.0.0.1:9",
-                        requestTimeout = Duration.ofSeconds(2),
-                    ),
+                    FeatureToggleConfiguration
+                        .builder("sample-growthbook-test")
+                        .failFast(false)
+                        .initializationTimeout(Duration.ofSeconds(5))
+                        .build(),
+                    GrowthBookFeatureProviderConfiguration
+                        .builder("sdk_test_not_real")
+                        .apiHost("http://127.0.0.1:9")
+                        .requestTimeout(Duration.ofSeconds(2))
+                        .build(),
                 )
         runtime.initialize()
         assertFalse(checkoutEnabled(runtime.featureToggle))

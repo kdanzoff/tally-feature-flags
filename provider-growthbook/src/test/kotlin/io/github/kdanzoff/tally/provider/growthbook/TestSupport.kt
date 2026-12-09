@@ -9,7 +9,12 @@ fun config(
     server: FeatureServer,
     refreshInterval: Duration = Duration.ofSeconds(60),
     requestTimeout: Duration = Duration.ofSeconds(10),
-) = GrowthBookFeatureProviderConfiguration(server.key, server.apiHost, null, refreshInterval, requestTimeout)
+) = GrowthBookFeatureProviderConfiguration
+    .builder(server.key)
+    .apiHost(server.apiHost)
+    .refreshInterval(refreshInterval)
+    .requestTimeout(requestTimeout)
+    .build()
 
 fun managed(configuration: GrowthBookFeatureProviderConfiguration): OpenFeatureManagedProvider =
     GrowthBookFeatureProviderFactory().create(configuration) as OpenFeatureManagedProvider

@@ -83,7 +83,7 @@ Outside `READY`, `featureToggle` returns caller defaults. This is enforced by Ta
 
 ## Evaluation timeout
 
-PostHog evaluates remotely, so `isEnabled(...)` blocks for a network call, and the PostHog SDK has no request timeout. Set `evaluation = EvaluationSettings(timeout = Duration.ofMillis(300))` (Spring: `tally.evaluation.timeout=300ms`) on latency-sensitive paths: an evaluation slower than that returns the caller default (logged once at WARN as `TIMEOUT`, then DEBUG). Unset (default) means no bound and no overhead, which suits GrowthBook's local evaluation. A bounded runtime runs evaluations on at most 64 daemon worker threads; if a provider hangs and ignores interrupts until they are all busy, further evaluations return the default immediately. See [ADR 0009](../adr/0009-evaluation-timeout.md).
+PostHog evaluates remotely, so `isEnabled(...)` blocks for a network call, and the PostHog SDK has no request timeout. Set `FeatureToggleConfiguration.builder("checkout").evaluationTimeout(Duration.ofMillis(300)).build()` (Spring: `tally.evaluation.timeout=300ms`) on latency-sensitive paths: an evaluation slower than that returns the caller default (logged once at WARN as `TIMEOUT`, then DEBUG). Unset (default) means no bound and no overhead, which suits GrowthBook's local evaluation. A bounded runtime runs evaluations on at most 64 daemon worker threads; if a provider hangs and ignores interrupts until they are all busy, further evaluations return the default immediately. See [ADR 0009](../adr/0009-evaluation-timeout.md).
 
 ## Several runtimes
 

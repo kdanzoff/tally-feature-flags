@@ -35,7 +35,11 @@ class PostHogFeatureProviderFactoryTest {
             val runtime =
                 factory.create(
                     FeatureToggleConfiguration("posthog-factory"),
-                    PostHogFeatureProviderConfiguration("phc_x", server.host, "anon"),
+                    PostHogFeatureProviderConfiguration
+                        .builder("phc_x")
+                        .host(server.host)
+                        .defaultDistinctId("anon")
+                        .build(),
                 )
             assertEquals(RuntimeState.CREATED, runtime.state)
             runtime.initialize()

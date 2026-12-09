@@ -31,12 +31,10 @@ public class TallyGrowthBookConfiguration {
     public fun tallyGrowthBookProviderConfiguration(properties: TallyProperties): GrowthBookFeatureProviderConfiguration {
         val growthBook = properties.growthbook
         val key = growthBook.clientKey ?: throw FeatureToggleInitializationException("tally.growthbook.client-key must be set")
-        return GrowthBookFeatureProviderConfiguration(
-            clientKey = key,
-            apiHost = growthBook.apiHost ?: GrowthBookFeatureProviderConfiguration.DEFAULT_API_HOST,
-            decryptionKey = growthBook.decryptionKey,
-            refreshInterval = growthBook.refreshInterval ?: GrowthBookFeatureProviderConfiguration.DEFAULT_REFRESH_INTERVAL,
-            requestTimeout = growthBook.requestTimeout ?: GrowthBookFeatureProviderConfiguration.DEFAULT_REQUEST_TIMEOUT,
-        )
+        val builder = GrowthBookFeatureProviderConfiguration.builder(key).decryptionKey(growthBook.decryptionKey)
+        growthBook.apiHost?.let(builder::apiHost)
+        growthBook.refreshInterval?.let(builder::refreshInterval)
+        growthBook.requestTimeout?.let(builder::requestTimeout)
+        return builder.build()
     }
 }

@@ -1,11 +1,8 @@
 package io.github.kdanzoff.tally.openfeature
 
 import dev.openfeature.sdk.OpenFeatureAPI
-import io.github.kdanzoff.tally.core.EvaluationSettings
-import io.github.kdanzoff.tally.core.FeatureContext
 import io.github.kdanzoff.tally.core.FeatureKey
 import io.github.kdanzoff.tally.core.FeatureToggleConfiguration
-import io.github.kdanzoff.tally.core.InitializationSettings
 import java.time.Duration
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
@@ -22,13 +19,7 @@ class EvaluationTimeoutTest {
         timeout: Duration?,
         resolver: (String, dev.openfeature.sdk.EvaluationContext?) -> Any?,
     ): OpenFeatureRuntime {
-        val config =
-            FeatureToggleConfiguration(
-                "eval-timeout",
-                FeatureContext.EMPTY,
-                InitializationSettings(),
-                EvaluationSettings(timeout),
-            )
+        val config = FeatureToggleConfiguration.builder("eval-timeout").evaluationTimeout(timeout).build()
         return OpenFeatureRuntime(config, TestManaged(ScriptedProvider(resolver = resolver)), api).also { it.initialize() }
     }
 

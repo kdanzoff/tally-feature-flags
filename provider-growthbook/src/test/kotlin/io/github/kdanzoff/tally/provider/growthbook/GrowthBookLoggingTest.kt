@@ -4,7 +4,6 @@ import ch.qos.logback.classic.Level
 import io.github.kdanzoff.tally.core.FeatureContext
 import io.github.kdanzoff.tally.core.FeatureKey
 import io.github.kdanzoff.tally.core.FeatureToggleConfiguration
-import io.github.kdanzoff.tally.core.InitializationSettings
 import io.github.kdanzoff.tally.openfeature.OpenFeatureRuntime
 import io.github.kdanzoff.tally.openfeature.spi.OpenFeatureManagedProvider
 import io.github.kdanzoff.tally.openfeature.testing.LogCapture
@@ -24,20 +23,20 @@ class GrowthBookLoggingTest {
     fun `an unreachable endpoint logs ERROR with the cause and never a key`() {
         LogCapture().use { logs ->
             val configuration =
-                GrowthBookFeatureProviderConfiguration(
-                    secretClientKey,
-                    "http://127.0.0.1:9",
-                    secretDecryption,
-                    requestTimeout = Duration.ofSeconds(2),
-                )
+                GrowthBookFeatureProviderConfiguration
+                    .builder(secretClientKey)
+                    .apiHost("http://127.0.0.1:9")
+                    .decryptionKey(secretDecryption)
+                    .requestTimeout(Duration.ofSeconds(2))
+                    .build()
             val managed = GrowthBookFeatureProviderFactory().create(configuration) as OpenFeatureManagedProvider
             val runtime =
                 OpenFeatureRuntime(
-                    FeatureToggleConfiguration(
-                        "gb-down",
-                        FeatureContext.EMPTY,
-                        InitializationSettings(failFast = false, timeout = Duration.ofSeconds(5)),
-                    ),
+                    FeatureToggleConfiguration
+                        .builder("gb-down")
+                        .failFast(false)
+                        .initializationTimeout(Duration.ofSeconds(5))
+                        .build(),
                     managed,
                 )
             runtime.initialize()

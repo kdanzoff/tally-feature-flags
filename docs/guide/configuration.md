@@ -2,7 +2,7 @@
 
 ## Programmatic (`core`)
 
-`FeatureToggleConfiguration(name, defaultContext = FeatureContext.EMPTY, initialization = InitializationSettings(), evaluation = EvaluationSettings())`
+`FeatureToggleConfiguration("name")` for the defaults, or `FeatureToggleConfiguration.builder("name").defaultContext(ctx).failFast(false).initializationTimeout(Duration.ofSeconds(5)).evaluationTimeout(Duration.ofMillis(300)).build()`. The configuration and provider-configuration types are final classes (not data classes) so options can be added without breaking binary compatibility: use `builder(...)` / `toBuilder()`; `initialization` and `evaluation` are read-only views
 
 | Field | Default | Notes |
 |---|---|---|
@@ -19,7 +19,7 @@ Invalid values throw `FeatureToggleInitializationException`.
 | Field | Default | Notes |
 |---|---|---|
 | `projectApiKey` | required | non-blank; redacted in `toString` |
-| `host` | `https://us.i.posthog.com` | URL of **your self-hosted PostHog server** (absolute http/https, no credentials). Not for choosing a cloud region: for PostHog Cloud use the constructor `PostHogFeatureProviderConfiguration(key, PostHogRegion.EU)` (`US`/`EU`) |
+| `host` | `https://us.i.posthog.com` | URL of **your self-hosted PostHog server** (absolute http/https, no credentials). Not for choosing a cloud region: for PostHog Cloud use `PostHogFeatureProviderConfiguration(key, PostHogRegion.EU)` or `builder(key).region(PostHogRegion.EU)` (`US`/`EU`) |
 | `defaultDistinctId` | `null` | used when the context has no targeting key; `null` means such evaluations return the caller default |
 | `sendFeatureFlagEvents` | `true` | PostHog captures a `$feature_flag_called` event per evaluation |
 

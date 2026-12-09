@@ -6,7 +6,6 @@ import dev.openfeature.sdk.OpenFeatureAPI
 import io.github.kdanzoff.tally.core.FeatureContext
 import io.github.kdanzoff.tally.core.FeatureKey
 import io.github.kdanzoff.tally.core.FeatureToggleConfiguration
-import io.github.kdanzoff.tally.core.InitializationSettings
 import io.github.kdanzoff.tally.openfeature.testing.LogCapture
 import java.time.Duration
 import kotlin.test.Test
@@ -27,7 +26,12 @@ class LoggingTest {
         failFast: Boolean = true,
         defaultContext: FeatureContext = FeatureContext.EMPTY,
     ) = OpenFeatureRuntime(
-        FeatureToggleConfiguration("logs", defaultContext, InitializationSettings(failFast, Duration.ofSeconds(5))),
+        FeatureToggleConfiguration
+            .builder("logs")
+            .defaultContext(defaultContext)
+            .failFast(failFast)
+            .initializationTimeout(Duration.ofSeconds(5))
+            .build(),
         TestManaged(provider),
         api,
     )

@@ -6,7 +6,6 @@ import io.github.kdanzoff.tally.core.FeatureContext
 import io.github.kdanzoff.tally.core.FeatureKey
 import io.github.kdanzoff.tally.core.FeatureToggleConfiguration
 import io.github.kdanzoff.tally.core.FeatureToggleRuntime
-import io.github.kdanzoff.tally.core.InitializationSettings
 import io.github.kdanzoff.tally.core.RuntimeState
 import io.github.kdanzoff.tally.openfeature.OpenFeatureRuntime
 import io.github.kdanzoff.tally.openfeature.OpenFeatureToggleRuntimeFactory
@@ -58,7 +57,11 @@ class ConcurrencyTest {
 
     private fun config(defaultContext: FeatureContext = FeatureContext.EMPTY) =
         // The SAME configured name for every runtime on purpose: the runtime makes it unique.
-        FeatureToggleConfiguration("quality", defaultContext, InitializationSettings(true, Duration.ofSeconds(20)))
+        FeatureToggleConfiguration
+            .builder("quality")
+            .defaultContext(defaultContext)
+            .initializationTimeout(Duration.ofSeconds(20))
+            .build()
 
     private fun postHog(
         prefix: String,
@@ -72,7 +75,11 @@ class ConcurrencyTest {
                 .build()
                 .create(
                     config(defaultContext),
-                    PostHogFeatureProviderConfiguration("phc_quality_$prefix", server.host, sendFeatureFlagEvents = false),
+                    PostHogFeatureProviderConfiguration
+                        .builder("phc_quality_$prefix")
+                        .host(server.host)
+                        .sendFeatureFlagEvents(false)
+                        .build(),
                 ).also(closeables::add)
         runtime.initialize()
         return Backend(prefix, runtime, server)
@@ -87,13 +94,7 @@ class ConcurrencyTest {
                 .build()
                 .create(
                     config(),
-                    GrowthBookFeatureProviderConfiguration(
-                        server.key,
-                        server.apiHost,
-                        null,
-                        Duration.ofSeconds(60),
-                        Duration.ofSeconds(10),
-                    ),
+                    GrowthBookFeatureProviderConfiguration(server.key, server.apiHost),
                 ).also(closeables::add)
         runtime.initialize()
         return Backend(prefix, runtime)

@@ -25,7 +25,13 @@ class PostHogFeatureProviderConfigurationTest {
 
     @Test
     fun `toString redacts the key and the distinct id`() {
-        val s = PostHogFeatureProviderConfiguration("phc_SECRET_KEY", "https://eu.i.posthog.com", "anon-id").toString()
+        val s =
+            PostHogFeatureProviderConfiguration
+                .builder("phc_SECRET_KEY")
+                .host("https://eu.i.posthog.com")
+                .defaultDistinctId("anon-id")
+                .build()
+                .toString()
         assertFalse("phc_SECRET_KEY" in s, s)
         assertFalse("anon-id" in s, s)
         assertTrue("<redacted>" in s, s)
@@ -54,7 +60,9 @@ class PostHogFeatureProviderConfigurationTest {
 
     @Test
     fun `blank default distinct id is rejected`() {
-        assertFailsWith<FeatureToggleInitializationException> { PostHogFeatureProviderConfiguration("phc_x", defaultDistinctId = " ") }
+        assertFailsWith<FeatureToggleInitializationException> {
+            PostHogFeatureProviderConfiguration.builder("phc_x").defaultDistinctId(" ").build()
+        }
     }
 
     @Test
