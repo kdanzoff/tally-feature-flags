@@ -7,12 +7,12 @@ Each epic is one minor version (E1 = `0.1.0`, E2 = `0.2.0`, ...). `develop` carr
 1. Epic done: open a PR `integration-NN-slug` -> `develop` and merge it.
 2. On a clean, up-to-date `develop`: `scripts/prepare-release.sh X.Y.0`. It validates SemVer and the tree, sets `version=X.Y.0` in `gradle.properties` and creates the commit `chore(release): X.Y.0`. It does not push.
 3. `git push origin develop`, then open a PR `develop` -> `main`. The `Release dry run` workflow checks the version is not a SNAPSHOT and runs `./gradlew publishToMavenLocal`.
-4. Merge the PR. The `Release` workflow (environment `release`, may require approval) guards against SNAPSHOT versions and existing tags, runs `./gradlew build`, then `./gradlew publishAndReleaseToMavenCentral`, creates the tag `vX.Y.Z` and a GitHub Release with generated notes, and finally polls Maven Central for `tallyff-core`.
+4. Merge the PR. The `Release` workflow (environment `release`, may require approval) guards against SNAPSHOT versions and existing tags, runs `./gradlew build`, then `./gradlew publishToMavenCentral` (uploads and validates the deployment, like `tgauth4j`), creates the tag `vX.Y.Z` and a GitHub Release (pre-release when the version has a suffix) with generated notes, and prints a notice. **You then publish the deployment by hand** at https://central.sonatype.com/publishing/deployments (check it is VALIDATED, press Publish). If you drop it instead, delete the tag and GitHub Release and bump the version. To release automatically instead, switch the workflow step to `publishAndReleaseToMavenCentral`.
 5. After success, on `develop` (merge `main` back first if needed): `scripts/next-snapshot.sh X.(Y+1).0` creates `chore(release): start X.(Y+1).0-SNAPSHOT`; push it.
 
 Fixes after a release use patch versions (`X.Y.1`) via the same flow.
 
-The final verify step only warns if the artifact is not visible after ~20 minutes: Maven Central sync can lag. Check the deployment in the Central Portal before assuming failure.
+Maven Central sync can lag a few minutes after you press Publish: check https://repo1.maven.org/maven2/io/github/kdanzoff/ before assuming failure.
 
 ## Pre-releases (`1.0.0-rc.1`)
 
@@ -24,14 +24,14 @@ The final verify step only warns if the artifact is not visible after ~20 minute
 
 ## Required secrets
 
-Create a GitHub environment named `release` (Settings -> Environments), optionally with required reviewers and restricted to branch `main`, and add these environment secrets. They are passed to Gradle only as `ORG_GRADLE_PROJECT_*` env vars.
+Create a GitHub environment named `release` (Settings -> Environments), optionally with required reviewers and restricted to branch `main`, and add these secrets (environment or repository level). They are the same four values `tgauth4j` uses (same `io.github.kdanzoff` namespace, same Central user token, same GPG key); secret values cannot be read back from GitHub, so set them again from your own copy. They are passed to Gradle only as `ORG_GRADLE_PROJECT_*` env vars.
 
 | Secret | Env var | Content |
 |---|---|---|
 | `MAVEN_CENTRAL_USERNAME` | `ORG_GRADLE_PROJECT_mavenCentralUsername` | Central Portal user token username |
 | `MAVEN_CENTRAL_PASSWORD` | `ORG_GRADLE_PROJECT_mavenCentralPassword` | Central Portal user token password |
 | `SIGNING_KEY` | `ORG_GRADLE_PROJECT_signingInMemoryKey` | ASCII-armored GPG private key |
-| `SIGNING_KEY_PASSWORD` | `ORG_GRADLE_PROJECT_signingInMemoryKeyPassword` | GPG key passphrase |
+| `SIGNING_PASSWORD` | `ORG_GRADLE_PROJECT_signingInMemoryKeyPassword` | GPG key passphrase |
 
 Signing is enabled only when `signingInMemoryKey` is set, so local builds and PR CI work without secrets.
 
@@ -65,5 +65,5 @@ Never commit key material (`*.gpg` and `*.asc` are git-ignored).
 - 401/403 from the Portal: wrong or expired user token, or namespace not verified.
 - Signing errors: the key must be the full armored private key including header/footer lines; check the passphrase.
 - Deployment stuck or rejected: open the deployment in the Central Portal for validation errors (missing POM fields, signatures, sources/javadoc jars).
-- Build published but verify step warns: wait for Central sync and re-check https://repo1.maven.org/maven2/io/github/kdanzoff/.
+- Published in the Portal but not visible yet: wait for Central sync and re-check https://repo1.maven.org/maven2/io/github/kdanzoff/.
 - Tag creation failed after publishing: the artifacts are already public and immutable; create the tag/release manually and do not re-run the publish.

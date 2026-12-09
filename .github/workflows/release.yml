@@ -22,7 +22,7 @@ jobs:
       ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
       ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
       ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.SIGNING_KEY }}
-      ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.SIGNING_KEY_PASSWORD }}
+      ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.SIGNING_PASSWORD }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -59,8 +59,9 @@ jobs:
       - name: Build
         run: ./gradlew build --no-daemon
 
-      - name: Publish to Maven Central
-        run: ./gradlew publishAndReleaseToMavenCentral --no-daemon
+      # Uploads and validates the deployment only (same as tgauth4j); release it by hand in the Central Portal.
+      - name: Upload to Maven Central (manual release in the Portal)
+        run: ./gradlew publishToMavenCentral --no-daemon
 
       - name: Create tag and GitHub Release
         env:
@@ -72,17 +73,8 @@ jobs:
           if [[ "$VERSION" == *-* ]]; then flags+=(--prerelease); fi
           gh release create "v${VERSION}" "${flags[@]}" --target "$GITHUB_SHA" --title "v${VERSION}" --generate-notes
 
-      - name: Verify artifact on Maven Central (non-fatal)
+      - name: Next step
         env:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
-          url="https://repo1.maven.org/maven2/io/github/kdanzoff/tallyff-core/${VERSION}/tallyff-core-${VERSION}.pom"
-          # Central sync can lag after publishing; poll up to ~20 minutes, then only warn.
-          for _ in $(seq 1 40); do
-            if curl -fsSI "$url" >/dev/null; then
-              echo "Found tallyff-core ${VERSION} on Maven Central"
-              exit 0
-            fi
-            sleep 30
-          done
-          echo "::warning::tallyff-core ${VERSION} not yet visible on Maven Central; check the Central Portal deployment"
+          echo "::notice::tallyff ${VERSION} was uploaded. Open https://central.sonatype.com/publishing/deployments, check it is VALIDATED and press Publish."
