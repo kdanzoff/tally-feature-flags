@@ -8,6 +8,7 @@ import io.github.kdanzoff.tally.core.FeatureToggleException
 import io.github.kdanzoff.tally.core.FeatureToggleInitializationException
 import io.github.kdanzoff.tally.core.FeatureToggleStateException
 import io.github.kdanzoff.tally.core.InitializationSettings
+import io.github.kdanzoff.tally.core.RuntimeHealth
 import io.github.kdanzoff.tally.core.RuntimeState
 import io.github.kdanzoff.tally.openfeature.OpenFeatureRuntime
 import io.github.kdanzoff.tally.openfeature.ScriptedProvider
@@ -49,9 +50,11 @@ class OpenFeatureRuntimeTest {
         val managed = TestManaged(provider())
         runtime(managed).use { rt ->
             assertEquals(RuntimeState.CREATED, rt.state)
+            assertEquals(RuntimeHealth.DOWN, rt.health)
             assertEquals(false, rt.featureToggle.isEnabled(flag, false))
             rt.initialize()
             assertEquals(RuntimeState.READY, rt.state)
+            assertEquals(RuntimeHealth.UP, rt.health)
             assertEquals(true, rt.featureToggle.isEnabled(flag, false))
             assertNull(rt.initializationError)
         }
@@ -110,11 +113,13 @@ class OpenFeatureRuntimeTest {
         rt.initialize()
         assertEquals(RuntimeState.READY, rt.state)
         assertNotNull(rt.initializationError)
+        assertEquals(RuntimeHealth.DEGRADED, rt.health)
         assertEquals(false, rt.featureToggle.isEnabled(flag, false))
         assertEquals("d", rt.featureToggle.getString(flag, "d"))
         rt.close()
         assertEquals(1, managed.closes.get())
         assertEquals(RuntimeState.CLOSED, rt.state)
+        assertEquals(RuntimeHealth.DOWN, rt.health)
     }
 
     @Test

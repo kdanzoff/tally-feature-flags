@@ -15,6 +15,12 @@ public interface FeatureToggleRuntime : AutoCloseable {
     public val state: RuntimeState
 
     /**
+     * Whether evaluations can currently reach the provider. With `failFast = false` a runtime whose initialization failed is
+     * [RuntimeState.READY] but [RuntimeHealth.DEGRADED]: every evaluation returns the caller default.
+     */
+    public val health: RuntimeHealth
+
+    /**
      * Initializes the runtime. A second call while READY is a no-op.
      *
      * @throws FeatureToggleInitializationException if start-up fails;
@@ -43,4 +49,16 @@ public enum class RuntimeState {
 
     /** Terminal. */
     CLOSED,
+}
+
+/** Whether a [FeatureToggleRuntime] is actually serving provider values. */
+public enum class RuntimeHealth {
+    /** READY and initialized successfully: evaluations reach the provider. */
+    UP,
+
+    /** READY, but initialization failed (`failFast = false`): evaluations return the caller defaults. */
+    DEGRADED,
+
+    /** Not READY (created, initializing, closing or closed): evaluations return the caller defaults. */
+    DOWN,
 }

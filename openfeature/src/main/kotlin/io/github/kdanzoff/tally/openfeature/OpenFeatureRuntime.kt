@@ -8,6 +8,7 @@ import io.github.kdanzoff.tally.core.FeatureToggleConfiguration
 import io.github.kdanzoff.tally.core.FeatureToggleException
 import io.github.kdanzoff.tally.core.FeatureToggleInitializationException
 import io.github.kdanzoff.tally.core.FeatureToggleRuntime
+import io.github.kdanzoff.tally.core.RuntimeHealth
 import io.github.kdanzoff.tally.core.FeatureToggleStateException
 import io.github.kdanzoff.tally.core.RuntimeState
 import io.github.kdanzoff.tally.openfeature.spi.OpenFeatureManagedProvider
@@ -61,6 +62,14 @@ public class OpenFeatureRuntime
             OpenFeatureAdapter(api.getClient(openFeatureDomain), configuration.defaultContext, lifecycle, configuration.name)
 
         override val state: RuntimeState get() = lifecycle.state
+
+        override val health: RuntimeHealth
+            get() =
+                when {
+                    lifecycle.state != RuntimeState.READY -> RuntimeHealth.DOWN
+                    failure != null -> RuntimeHealth.DEGRADED
+                    else -> RuntimeHealth.UP
+                }
 
         override fun initialize() {
             if (!lifecycle.beginInitialize()) return
