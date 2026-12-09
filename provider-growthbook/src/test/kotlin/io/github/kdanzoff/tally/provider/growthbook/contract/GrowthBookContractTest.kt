@@ -3,7 +3,6 @@ package io.github.kdanzoff.tally.provider.growthbook.contract
 import com.google.gson.GsonBuilder
 import io.github.kdanzoff.tally.core.FeatureToggleConfiguration
 import io.github.kdanzoff.tally.core.FeatureToggleRuntime
-import io.github.kdanzoff.tally.core.InitializationSettings
 import io.github.kdanzoff.tally.openfeature.OpenFeatureToggleRuntimeFactory
 import io.github.kdanzoff.tally.openfeature.contract.ContractBackend
 import io.github.kdanzoff.tally.openfeature.contract.ContractFlags
@@ -75,20 +74,36 @@ class GrowthBookContractTest : FeatureProviderContract() {
             .register(GrowthBookFeatureProviderFactory())
             .build()
             .create(
-                FeatureToggleConfiguration("contract", initialization = InitializationSettings(failFast, Duration.ofSeconds(5))),
+                FeatureToggleConfiguration
+                    .builder("contract")
+                    .failFast(failFast)
+                    .initializationTimeout(Duration.ofSeconds(5))
+                    .build(),
                 configuration,
             )
 
     override fun newRuntime(backend: ContractBackend): FeatureToggleRuntime {
         val server = servers.getValue(backend)
         return runtime(
-            GrowthBookFeatureProviderConfiguration(server.key, server.apiHost, requestTimeout = Duration.ofSeconds(4)),
+            GrowthBookFeatureProviderConfiguration
+                .builder(
+                    server.key,
+                ).apiHost(server.apiHost)
+                .requestTimeout(Duration.ofSeconds(4))
+                .build(),
             failFast = true,
         )
     }
 
     override fun newUnreachableRuntime(failFast: Boolean): FeatureToggleRuntime {
         val dead = FeatureServer("{}").also { it.close() }
-        return runtime(GrowthBookFeatureProviderConfiguration(dead.key, dead.apiHost, requestTimeout = Duration.ofSeconds(2)), failFast)
+        return runtime(
+            GrowthBookFeatureProviderConfiguration
+                .builder(dead.key)
+                .apiHost(dead.apiHost)
+                .requestTimeout(Duration.ofSeconds(2))
+                .build(),
+            failFast,
+        )
     }
 }

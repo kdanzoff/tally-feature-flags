@@ -1,9 +1,7 @@
 package io.github.kdanzoff.tally.provider.posthog.contract
 
-import io.github.kdanzoff.tally.core.FeatureContext
 import io.github.kdanzoff.tally.core.FeatureToggleConfiguration
 import io.github.kdanzoff.tally.core.FeatureToggleRuntime
-import io.github.kdanzoff.tally.core.InitializationSettings
 import io.github.kdanzoff.tally.openfeature.OpenFeatureToggleRuntimeFactory
 import io.github.kdanzoff.tally.openfeature.contract.ContractBackend
 import io.github.kdanzoff.tally.openfeature.contract.ContractFlags
@@ -32,8 +30,16 @@ class PostHogContractTest : FeatureProviderContract() {
         failFast: Boolean,
     ): FeatureToggleRuntime =
         factory.create(
-            FeatureToggleConfiguration("contract-posthog", FeatureContext.EMPTY, InitializationSettings(failFast, Duration.ofSeconds(5))),
-            PostHogFeatureProviderConfiguration(projectApiKey = "phc_contract", host = host, defaultDistinctId = "anonymous"),
+            FeatureToggleConfiguration
+                .builder("contract-posthog")
+                .failFast(failFast)
+                .initializationTimeout(Duration.ofSeconds(5))
+                .build(),
+            PostHogFeatureProviderConfiguration
+                .builder("phc_contract")
+                .host(host)
+                .defaultDistinctId("anonymous")
+                .build(),
         )
 
     override fun newRuntime(backend: ContractBackend): FeatureToggleRuntime = runtime((backend as MockPostHogServer).host, failFast = true)

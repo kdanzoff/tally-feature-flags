@@ -6,6 +6,8 @@
 | `tallyff-spring-boot-3-autoconfigure` / `-starter` | Spring Boot 3.5.x (built against 3.5.16) | `tally.*` properties |
 | `tallyff-spring-boot-4-autoconfigure` / `-starter` | Spring Boot 4.x (built against 4.2.0, Spring 7) | same properties |
 
+**Java 21 or newer is required, also for Spring Boot 3** (Boot 3 itself runs on 17, but Tally is compiled for 21; [ADR 0008](../adr/0008-java-21-minimum.md)).
+
 Boot 3 and Boot 4 modules are separate artifacts and never share a classpath. Spring is `compileOnly` everywhere: your application supplies it. Starters are POM-only and do **not** include a provider: add `tallyff-provider-posthog` or `tallyff-provider-growthbook` (plus the JitPack SDK, see [providers](providers.md#growthbook)) yourself.
 
 ## Spring Framework (no Boot)

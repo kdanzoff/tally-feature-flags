@@ -118,7 +118,11 @@ class PostHogManagedFeatureProviderTest {
     ): OpenFeatureRuntime {
         val managed =
             PostHogFeatureProviderFactory().create(
-                PostHogFeatureProviderConfiguration("phc_x", server.host, defaultDistinctId),
+                PostHogFeatureProviderConfiguration
+                    .builder("phc_x")
+                    .host(server.host)
+                    .defaultDistinctId(defaultDistinctId)
+                    .build(),
             ) as PostHogManagedFeatureProvider
         return OpenFeatureRuntime(FeatureToggleConfiguration("posthog-lifecycle"), managed).also { it.initialize() }
     }

@@ -5,7 +5,6 @@ import io.github.kdanzoff.tally.core.FeatureToggle
 import io.github.kdanzoff.tally.core.FeatureToggleConfiguration
 import io.github.kdanzoff.tally.core.FeatureToggleInitializationException
 import io.github.kdanzoff.tally.core.FeatureToggleRuntime
-import io.github.kdanzoff.tally.core.InitializationSettings
 import io.github.kdanzoff.tally.core.RuntimeState
 import io.github.kdanzoff.tally.core.spi.FeatureProviderConfiguration
 import io.github.kdanzoff.tally.openfeature.OpenFeatureToggleRuntimeFactory
@@ -39,7 +38,7 @@ class TallyConfigurationTest {
             "featureToggleConfiguration",
             FeatureToggleConfiguration::class.java,
             Supplier {
-                FeatureToggleConfiguration(name, initialization = InitializationSettings(failFast = failFast))
+                FeatureToggleConfiguration.builder(name).failFast(failFast).build()
             },
         )
         registerBean("providerConfiguration", FeatureProviderConfiguration::class.java, Supplier { provider })

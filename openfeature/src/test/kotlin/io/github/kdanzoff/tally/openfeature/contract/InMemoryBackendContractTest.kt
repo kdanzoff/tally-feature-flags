@@ -1,9 +1,7 @@
 package io.github.kdanzoff.tally.openfeature.contract
 
-import io.github.kdanzoff.tally.core.FeatureContext
 import io.github.kdanzoff.tally.core.FeatureToggleConfiguration
 import io.github.kdanzoff.tally.core.FeatureToggleRuntime
-import io.github.kdanzoff.tally.core.InitializationSettings
 import io.github.kdanzoff.tally.openfeature.OpenFeatureRuntime
 import io.github.kdanzoff.tally.openfeature.TestManaged
 import java.time.Duration
@@ -34,7 +32,11 @@ class InMemoryBackendContractTest : FeatureProviderContract() {
         failFast: Boolean,
     ): FeatureToggleRuntime =
         OpenFeatureRuntime(
-            FeatureToggleConfiguration("contract", FeatureContext.EMPTY, InitializationSettings(failFast, Duration.ofSeconds(5))),
+            FeatureToggleConfiguration
+                .builder("contract")
+                .failFast(failFast)
+                .initializationTimeout(Duration.ofSeconds(5))
+                .build(),
             TestManaged(provider),
         )
 

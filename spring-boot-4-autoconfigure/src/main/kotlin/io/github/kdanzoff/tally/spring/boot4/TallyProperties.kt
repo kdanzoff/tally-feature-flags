@@ -24,6 +24,9 @@ public class TallyProperties {
     /** Start-up behaviour. */
     public val initialization: Initialization = Initialization()
 
+    /** Per-evaluation behaviour. */
+    public val evaluation: Evaluation = Evaluation()
+
     /** Base evaluation context. */
     public val context: Context = Context()
 
@@ -44,6 +47,14 @@ public class TallyProperties {
         public var timeout: Duration? = null
 
         override fun toString(): String = "Initialization(failFast=$failFast, timeout=$timeout)"
+    }
+
+    /** Per-evaluation behaviour. */
+    public class Evaluation {
+        /** Maximum time one evaluation may take before the caller default is returned. Unset: evaluations are not bounded. */
+        public var timeout: Duration? = null
+
+        override fun toString(): String = "Evaluation(timeout=$timeout)"
     }
 
     /** Base evaluation context. */

@@ -14,6 +14,14 @@ Fixes after a release use patch versions (`X.Y.1`) via the same flow.
 
 The final verify step only warns if the artifact is not visible after ~20 minutes: Maven Central sync can lag. Check the deployment in the Central Portal before assuming failure.
 
+## Pre-releases (`1.0.0-rc.1`)
+
+`scripts/prepare-release.sh 1.0.0-rc.1` accepts `X.Y.Z-(alpha|beta|rc).N`. The Release workflow marks such a version as a GitHub pre-release; Maven Central treats it as a normal version (Gradle and Maven order `1.0.0-rc.1` before `1.0.0`). After the rc, `scripts/next-snapshot.sh` takes a plain `X.Y.Z`.
+
+## Verified locally (rc1 readiness, #78)
+
+`./gradlew publishToMavenLocal -Dmaven.repo.local=<scratch dir>` publishes all nine modules with `.jar`, `-sources.jar`, `-javadoc.jar`, `.pom` and `.module`. Checked: POM name/description/URL/license/developer/scm are present; `provider-growthbook` has no GrowthBook SDK dependency; no `testFixtures`, Logback or other test artifact appears in any POM or module file; SLF4J is a runtime dependency only. Limitation: the javadoc jars contain only a manifest (no Dokka); Central accepts them. Not verifiable without the maintainer: Central namespace, Portal token, GPG signing, the `release` environment, workflows (disabled), tags.
+
 ## Required secrets
 
 Create a GitHub environment named `release` (Settings -> Environments), optionally with required reviewers and restricted to branch `main`, and add these environment secrets. They are passed to Gradle only as `ORG_GRADLE_PROJECT_*` env vars.

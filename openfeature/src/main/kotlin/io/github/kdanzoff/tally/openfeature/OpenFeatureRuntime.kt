@@ -9,6 +9,7 @@ import io.github.kdanzoff.tally.core.FeatureToggleException
 import io.github.kdanzoff.tally.core.FeatureToggleInitializationException
 import io.github.kdanzoff.tally.core.FeatureToggleRuntime
 import io.github.kdanzoff.tally.core.FeatureToggleStateException
+import io.github.kdanzoff.tally.core.RuntimeHealth
 import io.github.kdanzoff.tally.core.RuntimeState
 import io.github.kdanzoff.tally.openfeature.spi.OpenFeatureManagedProvider
 import org.slf4j.Logger
@@ -57,10 +58,21 @@ public class OpenFeatureRuntime
         /** Why initialization failed when `failFast = false`; `null` otherwise. */
         public val initializationError: Throwable? get() = failure
 
+        private val bounded: BoundedEvaluator? =
+            configuration.evaluation.timeout?.let { BoundedEvaluator(it, configuration.name) }
+
         override val featureToggle: FeatureToggle =
-            OpenFeatureAdapter(api.getClient(openFeatureDomain), configuration.defaultContext, lifecycle, configuration.name)
+            OpenFeatureAdapter(api.getClient(openFeatureDomain), configuration.defaultContext, lifecycle, configuration.name, bounded)
 
         override val state: RuntimeState get() = lifecycle.state
+
+        override val health: RuntimeHealth
+            get() =
+                when {
+                    lifecycle.state != RuntimeState.READY -> RuntimeHealth.DOWN
+                    failure != null -> RuntimeHealth.DEGRADED
+                    else -> RuntimeHealth.UP
+                }
 
         override fun initialize() {
             if (!lifecycle.beginInitialize()) return
@@ -164,6 +176,7 @@ public class OpenFeatureRuntime
             logger.debug("Releasing domain '{}' and provider {}", openFeatureDomain, provider.providerId)
             runCatching { api.setProviderAndWait(openFeatureDomain, defaultValueProvider) }.onFailure { errors += it }
             runCatching { provider.close() }.onFailure { errors += it }
+            runCatching { bounded?.close() }.onFailure { errors += it }
             return errors
         }
 

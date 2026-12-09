@@ -2,6 +2,8 @@
 
 ## Dependencies
 
+Tally requires **Java 21 or newer** (all modules are compiled for Java 21, see [ADR 0008](../adr/0008-java-21-minimum.md)).
+
 One artifact is enough: `tallyff-provider-posthog` or `tallyff-provider-growthbook` (or a Spring Boot starter) brings `tallyff-openfeature` and `tallyff-core` transitively as `api` dependencies. Do not list them separately.
 
 ## Create a runtime
@@ -70,10 +72,18 @@ States of `FeatureToggleRuntime.state`: `CREATED -> INITIALIZING -> READY -> CLO
 |---|---|
 | `initialize()` | `CREATED`: binds the provider and waits at most `initialization.timeout` (default 10 s). Second call while `READY`: no-op. Calling in `INITIALIZING`, `CLOSING` or `CLOSED` throws `FeatureToggleStateException`. |
 | failed or timed-out initialization, `failFast = true` (default) | Resources are released, the state becomes `CLOSED` and `FeatureToggleInitializationException` is thrown. |
-| failed or timed-out initialization, `failFast = false` | No exception: the runtime becomes `READY`, `OpenFeatureRuntime.initializationError` holds the cause, and evaluations return the caller defaults. |
+| failed or timed-out initialization, `failFast = false` | No exception: the runtime becomes `READY`, `OpenFeatureRuntime.initializationError` holds the cause, `health` is `DEGRADED`, and evaluations return the caller defaults. |
 | `close()` | Idempotent and thread-safe. Releases only this runtime's domain and provider (never a global shutdown). If releasing fails, one `FeatureToggleException` with suppressed causes is thrown after everything was released. |
 
+### Health
+
+`FeatureToggleRuntime.health` tells whether evaluations really reach the provider: `UP` (`READY`, initialized), `DEGRADED` (`READY` after a failed initialization with `failFast = false`: every evaluation returns the caller default) and `DOWN` (any other state). Use it for readiness checks; in Spring inject the `FeatureToggleRuntime` bean and read `runtime.health` (an Actuator `HealthIndicator` is not provided yet).
+
 Outside `READY`, `featureToggle` returns caller defaults. This is enforced by Tally, because vendor SDKs keep answering after close. `FeatureToggleRuntime` is `AutoCloseable`, so `use { }` works. In Spring the container calls `initialize` and `close` for you.
+
+## Evaluation timeout
+
+PostHog evaluates remotely, so `isEnabled(...)` blocks for a network call, and the PostHog SDK has no request timeout. Set `FeatureToggleConfiguration.builder("checkout").evaluationTimeout(Duration.ofMillis(300)).build()` (Spring: `tally.evaluation.timeout=300ms`) on latency-sensitive paths: an evaluation slower than that returns the caller default (logged once at WARN as `TIMEOUT`, then DEBUG). Unset (default) means no bound and no overhead, which suits GrowthBook's local evaluation. A bounded runtime runs evaluations on at most 64 daemon worker threads; if a provider hangs and ignores interrupts until they are all busy, further evaluations return the default immediately. See [ADR 0009](../adr/0009-evaluation-timeout.md).
 
 ## Several runtimes
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Usage: scripts/prepare-release.sh <version>   (e.g. 0.1.0)
+# Usage: scripts/prepare-release.sh <version>   (e.g. 0.1.0 or the pre-release 1.0.0-rc.1)
 # Sets gradle.properties to the release version on a clean develop branch and commits it locally.
 set -euo pipefail
 
@@ -9,9 +9,10 @@ if [[ $# -ne 1 ]]; then
 fi
 
 version="$1"
-semver='^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$'
+# X.Y.Z, optionally with a pre-release suffix of alpha/beta/rc (e.g. 1.0.0-rc.1). -SNAPSHOT is rejected.
+semver='^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-(alpha|beta|rc)\.[1-9][0-9]*)?$'
 if [[ ! "$version" =~ $semver ]]; then
-  echo "error: '$version' is not a plain SemVer version (X.Y.Z)" >&2
+  echo "error: '$version' is not X.Y.Z or X.Y.Z-(alpha|beta|rc).N" >&2
   exit 1
 fi
 

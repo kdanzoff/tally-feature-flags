@@ -25,7 +25,13 @@ class PostHogFeatureProviderConfigurationTest {
 
     @Test
     fun `toString redacts the key and the distinct id`() {
-        val s = PostHogFeatureProviderConfiguration("phc_SECRET_KEY", "https://eu.i.posthog.com", "anon-id").toString()
+        val s =
+            PostHogFeatureProviderConfiguration
+                .builder("phc_SECRET_KEY")
+                .host("https://eu.i.posthog.com")
+                .defaultDistinctId("anon-id")
+                .build()
+                .toString()
         assertFalse("phc_SECRET_KEY" in s, s)
         assertFalse("anon-id" in s, s)
         assertTrue("<redacted>" in s, s)
@@ -54,12 +60,28 @@ class PostHogFeatureProviderConfigurationTest {
 
     @Test
     fun `blank default distinct id is rejected`() {
-        assertFailsWith<FeatureToggleInitializationException> { PostHogFeatureProviderConfiguration("phc_x", defaultDistinctId = " ") }
+        assertFailsWith<FeatureToggleInitializationException> {
+            PostHogFeatureProviderConfiguration.builder("phc_x").defaultDistinctId(" ").build()
+        }
     }
 
     @Test
     fun `key is not part of any exception message`() {
         val e = assertFailsWith<FeatureToggleInitializationException> { PostHogFeatureProviderConfiguration("phc_LEAK", "nope") }
         assertFalse("phc_LEAK" in e.message.orEmpty())
+    }
+
+    @Test
+    fun `builder and toBuilder round trip with value semantics`() {
+        val a =
+            PostHogFeatureProviderConfiguration
+                .builder("phc_x")
+                .region(PostHogRegion.EU)
+                .defaultDistinctId("anon")
+                .build()
+        assertEquals(a, a.toBuilder().build())
+        assertEquals(a.hashCode(), a.toBuilder().build().hashCode())
+        assertEquals(false, a.toBuilder().sendFeatureFlagEvents(false).build() == a)
+        assertEquals(PostHogFeatureProviderConfiguration("phc_x", PostHogRegion.US), PostHogFeatureProviderConfiguration("phc_x"))
     }
 }

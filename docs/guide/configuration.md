@@ -2,7 +2,7 @@
 
 ## Programmatic (`core`)
 
-`FeatureToggleConfiguration(name, defaultContext = FeatureContext.EMPTY, initialization = InitializationSettings())`
+`FeatureToggleConfiguration("name")` for the defaults, or `FeatureToggleConfiguration.builder("name").defaultContext(ctx).failFast(false).initializationTimeout(Duration.ofSeconds(5)).evaluationTimeout(Duration.ofMillis(300)).build()`. The configuration and provider-configuration types are final classes (not data classes) so options can be added without breaking binary compatibility: use `builder(...)` / `toBuilder()`; `initialization` and `evaluation` are read-only views
 
 | Field | Default | Notes |
 |---|---|---|
@@ -10,6 +10,7 @@
 | `defaultContext` | empty | merged under every invocation context |
 | `initialization.failFast` | `true` | `false`: failed start-up does not throw, defaults are returned |
 | `initialization.timeout` | 10 s | must be positive |
+| `evaluation.timeout` | none (unbounded) | optional, must be positive: a slower evaluation returns the caller default (see [usage](usage.md#evaluation-timeout)) |
 
 Invalid values throw `FeatureToggleInitializationException`.
 
@@ -18,7 +19,7 @@ Invalid values throw `FeatureToggleInitializationException`.
 | Field | Default | Notes |
 |---|---|---|
 | `projectApiKey` | required | non-blank; redacted in `toString` |
-| `host` | `https://us.i.posthog.com` | URL of **your self-hosted PostHog server** (absolute http/https, no credentials). Not for choosing a cloud region: for PostHog Cloud use the constructor `PostHogFeatureProviderConfiguration(key, PostHogRegion.EU)` (`US`/`EU`) |
+| `host` | `https://us.i.posthog.com` | URL of **your self-hosted PostHog server** (absolute http/https, no credentials). Not for choosing a cloud region: for PostHog Cloud use `PostHogFeatureProviderConfiguration(key, PostHogRegion.EU)` or `builder(key).region(PostHogRegion.EU)` (`US`/`EU`) |
 | `defaultDistinctId` | `null` | used when the context has no targeting key; `null` means such evaluations return the caller default |
 | `sendFeatureFlagEvents` | `true` | PostHog captures a `$feature_flag_called` event per evaluation |
 
@@ -43,6 +44,7 @@ Identical in the Boot 3 and Boot 4 modules (same names, types, defaults and fail
 | `tally.name` | none | Required. Unique runtime name (prefix of its OpenFeature domain), `[A-Za-z0-9._-]{1,128}` |
 | `tally.initialization.fail-fast` | `true` | A failed initialization aborts context start-up |
 | `tally.initialization.timeout` | 10 s | Duration (`10s`, `PT10S`) |
+| `tally.evaluation.timeout` | unset | Duration; unset = evaluations are not bounded |
 | `tally.context.attributes.<name>` | empty | Default attributes merged under every invocation context |
 | `tally.posthog.project-api-key` | none | Required for `posthog`. Secret |
 | `tally.posthog.cloud.region` | `us` | `us` or `eu`: **PostHog Cloud** region of your project. A project key only works on its own region. Exclusive with `self-hosted.url` |

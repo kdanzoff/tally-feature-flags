@@ -29,12 +29,12 @@ public class TallyPostHogConfiguration {
     public fun tallyPostHogProviderConfiguration(properties: TallyProperties): PostHogFeatureProviderConfiguration {
         val posthog = properties.posthog
         val key = posthog.projectApiKey ?: throw FeatureToggleInitializationException("tally.posthog.project-api-key must be set")
-        return PostHogFeatureProviderConfiguration(
-            projectApiKey = key,
-            host = resolveHost(posthog.cloud.region, posthog.selfHosted.url),
-            defaultDistinctId = posthog.defaultDistinctId,
-            sendFeatureFlagEvents = posthog.sendFeatureFlagEvents,
-        )
+        return PostHogFeatureProviderConfiguration
+            .builder(key)
+            .host(resolveHost(posthog.cloud.region, posthog.selfHosted.url))
+            .defaultDistinctId(posthog.defaultDistinctId)
+            .sendFeatureFlagEvents(posthog.sendFeatureFlagEvents)
+            .build()
     }
 
     private fun resolveHost(

@@ -295,6 +295,27 @@ class TallyAutoConfigurationTest {
     }
 
     @Test
+    fun `evaluation timeout property is bound into the configuration`() {
+        runner()
+            .withPropertyValues("tally.name=boot4-eval", "tally.evaluation.timeout=250ms")
+            .withUserConfiguration(FakeProviderApp::class.java)
+            .run { ctx ->
+                assertNull(ctx.startupFailure)
+                assertEquals(
+                    250,
+                    ctx
+                        .getBean(FeatureToggleConfiguration::class.java)
+                        .evaluation.timeout!!
+                        .toMillis(),
+                )
+            }
+        runner()
+            .withPropertyValues("tally.name=boot4-eval2")
+            .withUserConfiguration(FakeProviderApp::class.java)
+            .run { ctx -> assertNull(ctx.getBean(FeatureToggleConfiguration::class.java).evaluation.timeout) }
+    }
+
+    @Test
     fun `failFast false keeps the context alive and returns defaults`() {
         runner()
             .withPropertyValues("tally.name=boot4-nff", "tally.initialization.fail-fast=false")

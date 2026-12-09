@@ -4,7 +4,6 @@ import io.github.kdanzoff.tally.core.FeatureContext
 import io.github.kdanzoff.tally.core.FeatureKey
 import io.github.kdanzoff.tally.core.FeatureToggle
 import io.github.kdanzoff.tally.core.FeatureToggleConfiguration
-import io.github.kdanzoff.tally.core.InitializationSettings
 import io.github.kdanzoff.tally.openfeature.OpenFeatureToggleRuntimeFactory
 import io.github.kdanzoff.tally.provider.growthbook.GrowthBookFeatureProviderConfiguration
 import io.github.kdanzoff.tally.provider.growthbook.GrowthBookFeatureProviderFactory
@@ -30,15 +29,16 @@ fun main() {
     val runtime =
         factory.create(
             // failFast = false: an unreachable GrowthBook is logged at ERROR and the caller defaults are used, instead of failing.
-            FeatureToggleConfiguration(
-                name = "sample-growthbook",
-                initialization = InitializationSettings(failFast = false, timeout = INIT_TIMEOUT),
-            ),
-            GrowthBookFeatureProviderConfiguration(
-                clientKey = env("GROWTHBOOK_CLIENT_KEY", "sdk_sample_not_a_real_key"),
-                apiHost = env("GROWTHBOOK_API_HOST", "http://127.0.0.1:9"),
-                requestTimeout = FETCH_TIMEOUT,
-            ),
+            FeatureToggleConfiguration
+                .builder("sample-growthbook")
+                .failFast(false)
+                .initializationTimeout(INIT_TIMEOUT)
+                .build(),
+            GrowthBookFeatureProviderConfiguration
+                .builder(env("GROWTHBOOK_CLIENT_KEY", "sdk_sample_not_a_real_key"))
+                .apiHost(env("GROWTHBOOK_API_HOST", "http://127.0.0.1:9"))
+                .requestTimeout(FETCH_TIMEOUT)
+                .build(),
         )
     runtime.use {
         it.initialize()

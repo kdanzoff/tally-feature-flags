@@ -19,7 +19,7 @@ Behaviour:
 
 Which server? Pick **one** of the two:
 - **PostHog Cloud**: choose the region of your project (a key only works on its own region). Code: `PostHogFeatureProviderConfiguration(key, PostHogRegion.EU)`; Boot: `tally.posthog.cloud.region: eu`. `us` is the default.
-- **Self-hosted PostHog** (your own server): give its URL as `host`. Code: `PostHogFeatureProviderConfiguration(projectApiKey = key, host = "https://posthog.mycompany.com")`; Boot: `tally.posthog.self-hosted.url: https://posthog.mycompany.com`.
+- **Self-hosted PostHog** (your own server): give its URL as `host`. Code: `PostHogFeatureProviderConfiguration(key, "https://posthog.mycompany.com")` (or `builder(key).host(...)`); Boot: `tally.posthog.self-hosted.url: https://posthog.mycompany.com`.
 
 In Boot the two are separate property groups, `cloud.*` and `self-hosted.*`; setting both is rejected at start-up. In code, `host` is the self-hosted URL; choose a cloud region with `PostHogRegion`.
 

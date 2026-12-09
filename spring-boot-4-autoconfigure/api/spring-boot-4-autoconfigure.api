@@ -1,0 +1,101 @@
+public final class io/github/kdanzoff/tally/spring/boot4/TallyAutoConfiguration {
+	public fun <init> ()V
+	public final fun tallyFeatureRuntimeFactory (Lio/github/kdanzoff/tally/spring/boot4/TallyProperties;Lorg/springframework/core/io/ResourceLoader;)Lio/github/kdanzoff/tally/openfeature/OpenFeatureToggleRuntimeFactory;
+	public final fun tallyFeatureToggle (Lio/github/kdanzoff/tally/core/FeatureToggleRuntime;)Lio/github/kdanzoff/tally/core/FeatureToggle;
+	public final fun tallyFeatureToggleConfiguration (Lio/github/kdanzoff/tally/spring/boot4/TallyProperties;)Lio/github/kdanzoff/tally/core/FeatureToggleConfiguration;
+	public final fun tallyFeatureToggleRuntime (Lio/github/kdanzoff/tally/openfeature/OpenFeatureToggleRuntimeFactory;Lio/github/kdanzoff/tally/core/FeatureToggleConfiguration;Lio/github/kdanzoff/tally/core/spi/FeatureProviderConfiguration;)Lio/github/kdanzoff/tally/core/FeatureToggleRuntime;
+	public final fun tallyProviderConfiguration (Lio/github/kdanzoff/tally/spring/boot4/TallyProperties;Lorg/springframework/core/io/ResourceLoader;)Lio/github/kdanzoff/tally/core/spi/FeatureProviderConfiguration;
+}
+
+public final class io/github/kdanzoff/tally/spring/boot4/TallyGrowthBookConfiguration {
+	public fun <init> ()V
+	public final fun tallyGrowthBookProviderConfiguration (Lio/github/kdanzoff/tally/spring/boot4/TallyProperties;)Lio/github/kdanzoff/tally/provider/growthbook/GrowthBookFeatureProviderConfiguration;
+	public final fun tallyGrowthBookRuntimeFactory ()Lio/github/kdanzoff/tally/openfeature/OpenFeatureToggleRuntimeFactory;
+}
+
+public final class io/github/kdanzoff/tally/spring/boot4/TallyPostHogConfiguration {
+	public fun <init> ()V
+	public final fun tallyPostHogProviderConfiguration (Lio/github/kdanzoff/tally/spring/boot4/TallyProperties;)Lio/github/kdanzoff/tally/provider/posthog/PostHogFeatureProviderConfiguration;
+	public final fun tallyPostHogRuntimeFactory ()Lio/github/kdanzoff/tally/openfeature/OpenFeatureToggleRuntimeFactory;
+}
+
+public final class io/github/kdanzoff/tally/spring/boot4/TallyProperties {
+	public fun <init> ()V
+	public final fun getContext ()Lio/github/kdanzoff/tally/spring/boot4/TallyProperties$Context;
+	public final fun getEnabled ()Z
+	public final fun getEvaluation ()Lio/github/kdanzoff/tally/spring/boot4/TallyProperties$Evaluation;
+	public final fun getGrowthbook ()Lio/github/kdanzoff/tally/spring/boot4/TallyProperties$GrowthBook;
+	public final fun getInitialization ()Lio/github/kdanzoff/tally/spring/boot4/TallyProperties$Initialization;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getPosthog ()Lio/github/kdanzoff/tally/spring/boot4/TallyProperties$PostHog;
+	public final fun getProvider ()Ljava/lang/String;
+	public final fun setEnabled (Z)V
+	public final fun setName (Ljava/lang/String;)V
+	public final fun setProvider (Ljava/lang/String;)V
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/kdanzoff/tally/spring/boot4/TallyProperties$Cloud {
+	public fun <init> ()V
+	public final fun getRegion ()Ljava/lang/String;
+	public final fun setRegion (Ljava/lang/String;)V
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/kdanzoff/tally/spring/boot4/TallyProperties$Context {
+	public fun <init> ()V
+	public final fun getAttributes ()Ljava/util/Map;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/kdanzoff/tally/spring/boot4/TallyProperties$Evaluation {
+	public fun <init> ()V
+	public final fun getTimeout ()Ljava/time/Duration;
+	public final fun setTimeout (Ljava/time/Duration;)V
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/kdanzoff/tally/spring/boot4/TallyProperties$GrowthBook {
+	public fun <init> ()V
+	public final fun getApiHost ()Ljava/lang/String;
+	public final fun getClientKey ()Ljava/lang/String;
+	public final fun getDecryptionKey ()Ljava/lang/String;
+	public final fun getRefreshInterval ()Ljava/time/Duration;
+	public final fun getRequestTimeout ()Ljava/time/Duration;
+	public final fun setApiHost (Ljava/lang/String;)V
+	public final fun setClientKey (Ljava/lang/String;)V
+	public final fun setDecryptionKey (Ljava/lang/String;)V
+	public final fun setRefreshInterval (Ljava/time/Duration;)V
+	public final fun setRequestTimeout (Ljava/time/Duration;)V
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/kdanzoff/tally/spring/boot4/TallyProperties$Initialization {
+	public fun <init> ()V
+	public final fun getFailFast ()Z
+	public final fun getTimeout ()Ljava/time/Duration;
+	public final fun setFailFast (Z)V
+	public final fun setTimeout (Ljava/time/Duration;)V
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/kdanzoff/tally/spring/boot4/TallyProperties$PostHog {
+	public fun <init> ()V
+	public final fun getCloud ()Lio/github/kdanzoff/tally/spring/boot4/TallyProperties$Cloud;
+	public final fun getDefaultDistinctId ()Ljava/lang/String;
+	public final fun getProjectApiKey ()Ljava/lang/String;
+	public final fun getSelfHosted ()Lio/github/kdanzoff/tally/spring/boot4/TallyProperties$SelfHosted;
+	public final fun getSendFeatureFlagEvents ()Z
+	public final fun setDefaultDistinctId (Ljava/lang/String;)V
+	public final fun setProjectApiKey (Ljava/lang/String;)V
+	public final fun setSendFeatureFlagEvents (Z)V
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/kdanzoff/tally/spring/boot4/TallyProperties$SelfHosted {
+	public fun <init> ()V
+	public final fun getUrl ()Ljava/lang/String;
+	public final fun setUrl (Ljava/lang/String;)V
+	public fun toString ()Ljava/lang/String;
+}
+

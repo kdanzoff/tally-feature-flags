@@ -1,0 +1,9 @@
+public abstract interface annotation class io/github/kdanzoff/tally/spring/EnableTally : java/lang/annotation/Annotation {
+}
+
+public final class io/github/kdanzoff/tally/spring/TallyConfiguration {
+	public fun <init> ()V
+	public final fun tallyFeatureToggle (Lio/github/kdanzoff/tally/core/FeatureToggleRuntime;)Lio/github/kdanzoff/tally/core/FeatureToggle;
+	public final fun tallyFeatureToggleRuntime (Lio/github/kdanzoff/tally/openfeature/OpenFeatureToggleRuntimeFactory;Lio/github/kdanzoff/tally/core/FeatureToggleConfiguration;Lio/github/kdanzoff/tally/core/spi/FeatureProviderConfiguration;)Lio/github/kdanzoff/tally/core/FeatureToggleRuntime;
+}
+

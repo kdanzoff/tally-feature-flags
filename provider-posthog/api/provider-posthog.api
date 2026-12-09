@@ -1,0 +1,55 @@
+public final class io/github/kdanzoff/tally/provider/posthog/PostHogFeatureProviderConfiguration : io/github/kdanzoff/tally/core/spi/FeatureProviderConfiguration {
+	public static final field Companion Lio/github/kdanzoff/tally/provider/posthog/PostHogFeatureProviderConfiguration$Companion;
+	public fun <init> (Ljava/lang/String;)V
+	public fun <init> (Ljava/lang/String;Lio/github/kdanzoff/tally/provider/posthog/PostHogRegion;)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public static final fun builder (Ljava/lang/String;)Lio/github/kdanzoff/tally/provider/posthog/PostHogFeatureProviderConfiguration$Builder;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDefaultDistinctId ()Ljava/lang/String;
+	public final fun getHost ()Ljava/lang/String;
+	public final fun getProjectApiKey ()Ljava/lang/String;
+	public final fun getSendFeatureFlagEvents ()Z
+	public fun hashCode ()I
+	public final fun toBuilder ()Lio/github/kdanzoff/tally/provider/posthog/PostHogFeatureProviderConfiguration$Builder;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/kdanzoff/tally/provider/posthog/PostHogFeatureProviderConfiguration$Builder {
+	public final fun build ()Lio/github/kdanzoff/tally/provider/posthog/PostHogFeatureProviderConfiguration;
+	public final fun defaultDistinctId (Ljava/lang/String;)Lio/github/kdanzoff/tally/provider/posthog/PostHogFeatureProviderConfiguration$Builder;
+	public final fun host (Ljava/lang/String;)Lio/github/kdanzoff/tally/provider/posthog/PostHogFeatureProviderConfiguration$Builder;
+	public final fun region (Lio/github/kdanzoff/tally/provider/posthog/PostHogRegion;)Lio/github/kdanzoff/tally/provider/posthog/PostHogFeatureProviderConfiguration$Builder;
+	public final fun sendFeatureFlagEvents (Z)Lio/github/kdanzoff/tally/provider/posthog/PostHogFeatureProviderConfiguration$Builder;
+}
+
+public final class io/github/kdanzoff/tally/provider/posthog/PostHogFeatureProviderConfiguration$Companion {
+	public final fun builder (Ljava/lang/String;)Lio/github/kdanzoff/tally/provider/posthog/PostHogFeatureProviderConfiguration$Builder;
+	public final fun getDEFAULT_HOST ()Ljava/lang/String;
+}
+
+public final class io/github/kdanzoff/tally/provider/posthog/PostHogFeatureProviderFactory : io/github/kdanzoff/tally/core/spi/FeatureProviderFactory {
+	public fun <init> ()V
+	public synthetic fun create (Lio/github/kdanzoff/tally/core/spi/FeatureProviderConfiguration;)Lio/github/kdanzoff/tally/core/spi/ManagedFeatureProvider;
+	public fun create (Lio/github/kdanzoff/tally/provider/posthog/PostHogFeatureProviderConfiguration;)Lio/github/kdanzoff/tally/core/spi/ManagedFeatureProvider;
+}
+
+public final class io/github/kdanzoff/tally/provider/posthog/PostHogManagedFeatureProvider : io/github/kdanzoff/tally/openfeature/spi/OpenFeatureManagedProvider {
+	public static final field Companion Lio/github/kdanzoff/tally/provider/posthog/PostHogManagedFeatureProvider$Companion;
+	public static final field PROVIDER_ID Ljava/lang/String;
+	public fun close ()V
+	public fun getFeatureProvider ()Ldev/openfeature/sdk/FeatureProvider;
+	public fun getProviderId ()Ljava/lang/String;
+}
+
+public final class io/github/kdanzoff/tally/provider/posthog/PostHogManagedFeatureProvider$Companion {
+}
+
+public final class io/github/kdanzoff/tally/provider/posthog/PostHogRegion : java/lang/Enum {
+	public static final field EU Lio/github/kdanzoff/tally/provider/posthog/PostHogRegion;
+	public static final field US Lio/github/kdanzoff/tally/provider/posthog/PostHogRegion;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getHost ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/kdanzoff/tally/provider/posthog/PostHogRegion;
+	public static fun values ()[Lio/github/kdanzoff/tally/provider/posthog/PostHogRegion;
+}
+
