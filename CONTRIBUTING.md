@@ -37,6 +37,7 @@ Every commit subject in a pull request is checked by the `Commit lint` workflow.
 - Use the pull request template; link issues with `Closes #n`.
 - Definition of done: compiles, tests added and passing, architecture checks passing, docs updated, no new dependency in `core`.
 - Public API changes must be documented.
+- The public API is frozen by [binary-compatibility-validator](https://github.com/Kotlin/binary-compatibility-validator): `./gradlew build` runs `apiCheck` and fails on any difference from the committed `*/api/*.api` dumps. For an intentional change run `./gradlew apiDump`, commit the updated dumps with the change and explain it in the PR (a removal or signature change is breaking: `feat(scope)!:` + `BREAKING CHANGE:` footer). New public API must be `public` explicitly (explicit API mode) and documented.
 
 ## Running the build
 

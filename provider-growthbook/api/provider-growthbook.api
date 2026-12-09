@@ -1,0 +1,40 @@
+public final class io/github/kdanzoff/tally/provider/growthbook/GrowthBookFeatureProviderConfiguration : io/github/kdanzoff/tally/core/spi/FeatureProviderConfiguration {
+	public static final field Companion Lio/github/kdanzoff/tally/provider/growthbook/GrowthBookFeatureProviderConfiguration$Companion;
+	public static final field DEFAULT_API_HOST Ljava/lang/String;
+	public fun <init> (Ljava/lang/String;)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/time/Duration;)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/time/Duration;Ljava/time/Duration;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/time/Duration;Ljava/time/Duration;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/time/Duration;
+	public final fun component5 ()Ljava/time/Duration;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/time/Duration;Ljava/time/Duration;)Lio/github/kdanzoff/tally/provider/growthbook/GrowthBookFeatureProviderConfiguration;
+	public static synthetic fun copy$default (Lio/github/kdanzoff/tally/provider/growthbook/GrowthBookFeatureProviderConfiguration;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/time/Duration;Ljava/time/Duration;ILjava/lang/Object;)Lio/github/kdanzoff/tally/provider/growthbook/GrowthBookFeatureProviderConfiguration;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getApiHost ()Ljava/lang/String;
+	public final fun getClientKey ()Ljava/lang/String;
+	public final fun getDecryptionKey ()Ljava/lang/String;
+	public final fun getRefreshInterval ()Ljava/time/Duration;
+	public final fun getRequestTimeout ()Ljava/time/Duration;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/kdanzoff/tally/provider/growthbook/GrowthBookFeatureProviderConfiguration$Companion {
+	public final fun getDEFAULT_REFRESH_INTERVAL ()Ljava/time/Duration;
+	public final fun getDEFAULT_REQUEST_TIMEOUT ()Ljava/time/Duration;
+}
+
+public final class io/github/kdanzoff/tally/provider/growthbook/GrowthBookFeatureProviderFactory : io/github/kdanzoff/tally/core/spi/FeatureProviderFactory {
+	public static final field SDK_CLIENT_CLASS Ljava/lang/String;
+	public static final field SDK_COORDINATES Ljava/lang/String;
+	public static final field SDK_GROUP Ljava/lang/String;
+	public fun <init> ()V
+	public synthetic fun create (Lio/github/kdanzoff/tally/core/spi/FeatureProviderConfiguration;)Lio/github/kdanzoff/tally/core/spi/ManagedFeatureProvider;
+	public fun create (Lio/github/kdanzoff/tally/provider/growthbook/GrowthBookFeatureProviderConfiguration;)Lio/github/kdanzoff/tally/core/spi/ManagedFeatureProvider;
+}
+
